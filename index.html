@@ -158,7 +158,31 @@ const API_BASE = "https://api.github.com/repos/" + USUARIO + "/" + REPO;
       } finally {
         btn.disabled = false;
       }
-    }
+    }function gerarCodigoDart(nomeDoApp) {
+  return `
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: '${nomeDoApp}',
+      home: Scaffold(
+        appBar: AppBar(title: Text('${nomeDoApp}')),
+        body: Center(child: Text('Meu app feito na Fabrica!')),
+      ),
+    );
+  }
+}
+`;
+}
+
+// Pra testar, cola isso embaixo também:
+console.log(gerarCodigoDart("Meu Primeiro App"));
   </script>
 </body>
 </html>
