@@ -29,11 +29,9 @@ class _MeuDicionarioState extends State<MeuDicionario> {
   bool _isPlayingMusic = false;
   bool _isLoading = false;
 
-  // SISTEMA DE BLOQUEIO DE ASSINATURA
   bool _assinaturaValida = true;
   String _mensagemBloqueio = "";
 
-  // Suas 50 Frases e Palavras de referência rápida
   final Map<String, String> _dicionarioCompleto = {
     "saudade": "In English: 'I miss you' or 'Longing'.",
     "amor": "In English: 'Love'.",
@@ -104,7 +102,6 @@ class _MeuDicionarioState extends State<MeuDicionario> {
     }
   }
 
-  // Áudio em .MP3 leve e estável com som de violão calmo
   void _playBackgroundMusic() async {
     try {
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
@@ -182,7 +179,7 @@ class _MeuDicionarioState extends State<MeuDicionario> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        String traducaoGerada = data[0][0][0];
+        String traducaoGerada = data[0][0][0].toString();
         setState(() {
           _resultadoSignificado = "In English: '$traducaoGerada'";
           _isLoading = false;
@@ -218,7 +215,7 @@ class _MeuDicionarioState extends State<MeuDicionario> {
     _audioPlayer.dispose();
     _controller.dispose();
     super.dispose();
-   @override
+  }  @override
   Widget build(BuildContext context) {
     return Container(
       width: widget.width ?? double.infinity,
@@ -359,4 +356,4 @@ class _MeuDicionarioState extends State<MeuDicionario> {
     );
   }
 }
- }
+
