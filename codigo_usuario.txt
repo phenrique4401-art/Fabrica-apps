@@ -102,16 +102,32 @@ class _MeuDicionarioState extends State<MeuDicionario> {
     }
   }
 
-  void _playBackgroundMusic() async {
+    void _playBackgroundMusic() async {
     try {
+      await Future.delayed(const Duration(seconds: 1));
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
       await _audioPlayer.setVolume(0.25);
-      await _audioPlayer.play(UrlSource('https://soundhelix.com'));
+      await _audioPlayer.play(
+             UrlSource('https://soundhelix.com'),
+ 
+      );
       if (mounted) setState(() => _isPlayingMusic = true);
     } catch (e) {
       if (mounted) setState(() => _isPlayingMusic = false);
     }
   }
+
+    
+    
+          
+      
+           
+   
+
+
+      
+    
+
 
   void _alternarMusica() async {
     try {
