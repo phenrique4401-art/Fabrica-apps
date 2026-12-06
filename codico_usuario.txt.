@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const InglesFacilApp());
 }
 
@@ -48,8 +49,8 @@ class MeuDicionario extends StatefulWidget {
 
 class _MeuDicionarioState extends State<MeuDicionario> {
   final TextEditingController _controller = TextEditingController();
-  final FlutterTts _flutterTts = FlutterTts();
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  FlutterTts? _flutterTts;
+  AudioPlayer? _audioPlayer;
 
   String _palavraBuscada = "";
   String _resultadoSignificado = "";
@@ -115,67 +116,84 @@ class _MeuDicionarioState extends State<MeuDicionario> {
   @override
   void initState() {
     super.initState();
-    _initTts();
-    _playBackgroundMusic();
-    _verificarBloqueioAssinatura();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _iniciarRecursosComSeguranca();
+    });
   }
 
-  void _initTts() async {
+  Future<void> _iniciarRecursosComSeguranca() async {
+    await _verificarBloqueioAssinatura();
+    await _initTts();
+    // Inicia a música suavemente 2 segundos após a tela já estar visível
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        _playBackgroundMusic();
+      }
+    });
+  }
+
+  Future<void> _initTts() async {
     try {
-      await _flutterTts.setLanguage("en-US");
-      await _flutterTts.setSpeechRate(0.45);
+      _flutterTts = FlutterTts();
+      await _flutterTts?.setLanguage("en-US");
+      await _flutterTts?.setSpeechRate(0.45);
     } catch (e) {
       debugPrint("Erro voz: $e");
     }
   }
 
-  void _playBackgroundMusic() async {
+  Future<void> _playBackgroundMusic() async {
     try {
-      await _audioPlayer.setReleaseMode(ReleaseMode.loop);
-      await _audioPlayer.setVolume(0.25);
-      await _audioPlayer.play(UrlSource('https://soundhelix.com'));
+      _audioPlayer ??= AudioPlayer();
+      await _audioPlayer?.setReleaseMode(ReleaseMode.loop);
+      await _audioPlayer?.setVolume(0.25);
+      await _audioPlayer?.play(
+        UrlSource('https://soundhelix.com'),
+      );
       if (mounted) setState(() => _isPlayingMusic = true);
     } catch (e) {
       if (mounted) setState(() => _isPlayingMusic = false);
     }
   }
 
-  void _alternarMusica() async {
+  Future<void> _alternarMusica() async {
     try {
       if (_isPlayingMusic) {
-        await _audioPlayer.pause();
-        setState(() => _isPlayingMusic = false);
+        await _audioPlayer?.pause();
+        if (mounted) setState(() => _isPlayingMusic = false);
       } else {
-        await _audioPlayer.resume();
-        setState(() => _isPlayingMusic = true);
+        await _playBackgroundMusic();
       }
     } catch (e) {
-      _playBackgroundMusic();
+      debugPrint("Erro musica: $e");
     }
   }
 
   Future<void> _verificarBloqueioAssinatura() async {
-    final prefs = await SharedPreferences.getInstance();
-    int? ultimoAcessoLong = prefs.getInt('ultimo_acesso_internet');
-    if (ultimoAcessoLong == null) {
-      ultimoAcessoLong = DateTime.now().millisecondsSinceEpoch;
-      await prefs.setInt('ultimo_acesso_internet', ultimoAcessoLong);
-    }
-    DateTime dataUltimoAcesso = DateTime.fromMillisecondsSinceEpoch(ultimoAcessoLong);
-    int diferencaDias = DateTime.now().difference(dataUltimoAcesso).inDays;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      int? ultimoAcessoLong = prefs.getInt('ultimo_acesso_internet');
+      if (ultimoAcessoLong == null) {
+        ultimoAcessoLong = DateTime.now().millisecondsSinceEpoch;
+        await prefs.setInt('ultimo_acesso_internet', ultimoAcessoLong);
+      }
+      DateTime dataUltimoAcesso = DateTime.fromMillisecondsSinceEpoch(ultimoAcessoLong);
+      int diferencaDias = DateTime.now().difference(dataUltimoAcesso).inDays;
 
-    if (mounted) {
-      setState(() {
-        if (diferencaDias > 14) {
-          _assinaturaValida = false;
-          _mensagemBloqueio = "Por favor, conecte-se à internet por 5 segundos para validar sua assinatura mensal.";
-        } else {
-          _assinaturaValida = true;
-        }
-      });
+      if (mounted) {
+        setState(() {
+          if (diferencaDias > 14) {
+            _assinaturaValida = false;
+            _mensagemBloqueio = "Por favor, conecte-se à internet por 5 segundos para validar sua assinatura mensal.";
+          } else {
+            _assinaturaValida = true;
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint("Erro prefs: $e");
     }
   }
-
   Future<void> _buscarETraduzir() async {
     if (!_assinaturaValida) return;
 
@@ -202,13 +220,13 @@ class _MeuDicionarioState extends State<MeuDicionario> {
 
     try {
       final url = Uri.parse(
-        "https://googleapis.com{Uri.encodeComponent(p)}",
+        "https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(p)}&langpair=pt|en",
       );
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        String traducaoGerada = data;
+        String traducaoGerada = data['responseData']['translatedText'] ?? "Sem tradução";
         setState(() {
           _resultadoSignificado = "In English: '$traducaoGerada'";
           _isLoading = false;
@@ -227,12 +245,13 @@ class _MeuDicionarioState extends State<MeuDicionario> {
     }
   }
 
-  void _falarTraducao() async {
+  Future<void> _falarTraducao() async {
     if (!_assinaturaValida || _resultadoSignificado.isEmpty) return;
 
     try {
+      _flutterTts ??= FlutterTts();
       String textoParaFalar = _resultadoSignificado.replaceAll("In English:", "").replaceAll("'", "").trim();
-      await _flutterTts.speak(textoParaFalar);
+      await _flutterTts?.speak(textoParaFalar);
     } catch (e) {
       debugPrint("Erro áudio: $e");
     }
@@ -240,11 +259,12 @@ class _MeuDicionarioState extends State<MeuDicionario> {
 
   @override
   void dispose() {
-    _flutterTts.stop();
-    _audioPlayer.dispose();
+    _flutterTts?.stop();
+    _audioPlayer?.dispose();
     _controller.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -370,11 +390,12 @@ class _MeuDicionarioState extends State<MeuDicionario> {
                   const SizedBox(width: 5),
                   Text(
                     _isPlayingMusic ? "Música ativa (Toque para pausar)" : "Música pausada (Toque para ativar)",
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF9A3412), fontStyle: FontStyle.italic),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF9A3412), fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
