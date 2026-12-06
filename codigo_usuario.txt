@@ -239,7 +239,7 @@
       audio.play().catch(function() {});
     }
 
-    function falarIngles() {
+    function falarIngles() 
       falarTexto(textoAtualIngles, "en-US");
     }
 
