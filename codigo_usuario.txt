@@ -204,7 +204,8 @@
       btn.textContent = "TRADUZINDO...";
 
       try {
-        const url = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
+               const url = "https://api.mymemory." + "translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
+ 
         const res = await fetch(url);
         const data = await res.json();
         const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
@@ -219,25 +220,25 @@
         btn.textContent = "TRADUZIR AGORA";
       }
     }
-
-    function falarTexto(texto, idioma) {
+function falarTexto(texto, idioma) {
       if (!texto) return;
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const msg = new SpeechSynthesisUtterance(texto);
-          msg.lang = idioma;
-          msg.rate = 0.85;
-          window.speechSynthesis.speak(msg);
-          return;
-        }
-      } catch (e) {}
-      // Plano B caso o WebView bloqueie speechSynthesis
-      const langCode = idioma.startsWith("en") ? "en" : "pt";
-      const ttsUrl = "https://google.com" + langCode + "&q=" + encodeURIComponent(texto);
+      const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
+      const ttsUrl = "https://api.streamelements." + "com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
-      audio.play().catch(function() {});
+      audio.play().catch(function() {
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(texto);
+            msg.lang = idioma;
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+          }
+        } catch (e) {}
+      });
     }
+    
+    
 
     function falarIngles() 
       falarTexto(textoAtualIngles, "en-US");
