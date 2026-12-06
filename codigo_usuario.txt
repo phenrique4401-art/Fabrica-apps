@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,34 +8,56 @@
   <title>Inglês Fácil</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 20px; background-color: #FFF7ED; color: #1F2937; }
-    .container { max-width: 480px; margin: 0 auto; text-align: center; }
-    h1 { color: #EA580C; font-size: 28px; margin: 20px 0 4px; letter-spacing: 1.5px; }
-    .subtitle { color: #9A3412; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+    body { margin: 0; padding: 18px; background-color: #FFF7ED; color: #1F2937; }
+    .container { max-width: 500px; margin: 0 auto; text-align: center; padding-bottom: 40px; }
+    h1 { color: #EA580C; font-size: 28px; margin: 14px 0 4px; letter-spacing: 1.5px; }
+    .subtitle { color: #9A3412; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
     input[type="text"] {
-      width: 100%; padding: 16px; font-size: 17px; border-radius: 12px;
-      border: 2px solid #FDBA74; outline: none; background: #FFFFFF; margin-bottom: 14px;
+      width: 100%; padding: 15px; font-size: 16px; border-radius: 12px;
+      border: 2px solid #FDBA74; outline: none; background: #FFFFFF; margin-bottom: 12px;
     }
     input[type="text"]:focus { border-color: #EA580C; }
     .btn-primary {
-      width: 100%; padding: 16px; font-size: 16px; font-weight: bold; color: #FFFFFF;
+      width: 100%; padding: 15px; font-size: 16px; font-weight: bold; color: #FFFFFF;
       background-color: #EA580C; border: none; border-radius: 12px; cursor: pointer;
+      box-shadow: 0 3px 6px rgba(234, 88, 12, 0.25);
     }
+    .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.6; }
-    .result-box {
-      margin-top: 24px; padding: 20px; background: #FFFFFF;
-      border: 2px solid #FDBA74; border-radius: 15px; display: none;
-    }
-    .searched-word { color: #6B7280; font-style: italic; font-size: 16px; margin-bottom: 8px; }
-    .translation-text { color: #9A3412; font-size: 20px; font-weight: bold; margin-bottom: 16px; }
-    .btn-speak {
-      background-color: #16A34A; color: #FFFFFF; border: none; padding: 12px 20px;
-      font-size: 15px; font-weight: bold; border-radius: 10px; cursor: pointer;
-    }
     .music-toggle {
-      margin-top: 30px; background: none; border: none; color: #9A3412;
-      font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px;
+      margin-top: 14px; background: #FFEDD5; border: 1.5px solid #FDBA74; color: #9A3412;
+      font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 16px; border-radius: 20px;
     }
+    .result-box {
+      margin-top: 18px; padding: 18px; background: #FFFFFF;
+      border: 2px solid #EA580C; border-radius: 15px; display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .searched-word { color: #4B5563; font-style: italic; font-size: 15px; margin-bottom: 6px; }
+    .translation-text { color: #9A3412; font-size: 20px; font-weight: bold; margin-bottom: 14px; }
+    .voice-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-speak-en {
+      flex: 1; min-width: 130px; background-color: #16A34A; color: #FFFFFF; border: none;
+      padding: 12px 14px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer;
+    }
+    .btn-speak-pt {
+      flex: 1; min-width: 130px; background-color: #2563EB; color: #FFFFFF; border: none;
+      padding: 12px 14px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer;
+    }
+    .section-title {
+      margin-top: 26px; margin-bottom: 12px; font-size: 16px; font-weight: bold;
+      color: #9A3412; text-align: left; border-bottom: 2px solid #FDBA74; padding-bottom: 6px;
+    }
+    .phrases-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .phrase-card {
+      background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; transition: background 0.15s;
+    }
+    .phrase-card:active { background: #FFEDD5; }
+    .phrase-pt { font-weight: 700; color: #1F2937; font-size: 15px; }
+    .phrase-en { color: #EA580C; font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .phrase-icon { font-size: 18px; color: #16A34A; padding-left: 10px; }
     .blocked-box {
       background: #FFFFFF; border: 2px solid #DC2626; color: #DC2626;
       padding: 20px; border-radius: 15px; font-weight: bold; display: none;
@@ -44,7 +67,7 @@
 <body>
   <div class="container">
     <h1>INGLÊS FÁCIL</h1>
-    <div class="subtitle">DICIONÁRIO DE INGLÊS</div>
+    <div class="subtitle">DICIONÁRIO &amp; PRONÚNCIA</div>
 
     <div id="blockedBox" class="blocked-box">
       Por favor, conecte-se à internet por 5 segundos para validar sua assinatura mensal.
@@ -54,115 +77,126 @@
       <input type="text" id="wordInput" placeholder="Digite QUALQUER frase em português..." onkeypress="if(event.key==='Enter') buscarETraduzir()" />
       <button id="btnTraduzir" class="btn-primary" onclick="buscarETraduzir()">TRADUZIR AGORA</button>
 
+      <button id="btnMusic" class="music-toggle" onclick="alternarMusica()">
+        🎸 Violão desligado (Toque para ligar)
+      </button>
+
       <div id="resultBox" class="result-box">
         <div id="searchedWord" class="searched-word"></div>
         <div id="translationText" class="translation-text"></div>
-        <button class="btn-speak" onclick="falarTraducao()">🔊 Ouvir Pronúncia</button>
+        <div class="voice-buttons">
+          <button class="btn-speak-en" onclick="falarIngles()">🔊 Ouvir em Inglês</button>
+          <button class="btn-speak-pt" onclick="falarPortugues()">🇧🇷 Ouvir em Português</button>
+        </div>
       </div>
+
+      <div class="section-title">📚 50 Frases Prontas (Toque para ouvir)</div>
+      <div id="phrasesList" class="phrases-list"></div>
     </div>
-
-    <button id="btnMusic" class="music-toggle" onclick="alternarMusica()">
-      🎵 Música pausada (Toque para ativar)
-    </button>
   </div>
-
-  <audio id="bgMusic" loop preload="none">
-    <source src="https://soundhelix.com" type="audio/mpeg" />
-  </audio>
-
   <script>
     const dicionarioCompleto = {
-      "saudade": "In English: 'I miss you' or 'Longing'.",
-      "amor": "In English: 'Love'.",
-      "amizade": "In English: 'Friendship'.",
-      "felicidade": "In English: 'Happiness'.",
-      "esperança": "In English: 'Hope'.",
-      "coragem": "In English: 'Courage'.",
-      "paz": "In English: 'Peace'.",
-      "família": "In English: 'Family'.",
-      "fé": "In English: 'Faith'.",
-      "vida": "In English: 'Life'.",
-      "bom dia": "In English: 'Good morning'.",
-      "boa tarde": "In English: 'Good afternoon'.",
-      "boa noite": "In English: 'Good night'.",
-      "olá, como você está?": "In English: 'Hello, how are you?'.",
-      "estou bem, obrigado": "In English: 'I am fine, thank you'.",
-      "qual é o seu nome?": "In English: 'What is your name?'.",
-      "meu nome é": "In English: 'My name is'.",
-      "prazer em conhecer você": "In English: 'Nice to meet you'.",
-      "por favor": "In English: 'Please'.",
-      "obrigado": "In English: 'Thank you'.",
-      "de nada": "In English: 'You are welcome'.",
-      "com licença": "In English: 'Excuse me'.",
-      "desculpe": "In English: 'I am sorry'.",
-      "onde fica o banheiro?": "In English: 'Where is the restroom?'.",
-      "quanto custa isso?": "In English: 'How much is this?'.",
-      "você pode me ajudar?": "In English: 'Can you help me?'.",
-      "fale mais devagar, por favor": "In English: 'Speak slower, please'.",
-      "eu não entendo": "In English: 'I don't understand'.",
-      "você fala inglês?": "In English: 'Do you speak English?'.",
-      "eu falo um pouco de inglês": "In English: 'I speak a little English'.",
-      "onde estamos?": "In English: 'Where are we?'.",
-      "que horas são?": "In English: 'What time is it?'.",
-      "estou com fome": "In English: 'I am hungry'.",
-      "estou com sede": "In English: 'I am thirsty'.",
-      "eu te amo": "In English: 'I love you'.",
-      "tchau": "In English: 'Goodbye'.",
-      "até logo": "In English: 'See you later'.",
-      "tenha um bom dia": "In English: 'Have a nice day'.",
-      "boa sorte": "In English: 'Good luck'.",
-      "o que você está fazendo?": "In English: 'What are you doing?'.",
-      "eu preciso de ajuda": "In English: 'I need help'.",
-      "estou muito cansado": "In English: 'I am very tired'.",
-      "está um lindo dia": "In English: 'It is a beautiful day'.",
-      "gostei muito disso": "In English: 'I really liked this'.",
-      "vamos lá": "In English: 'Let's go'.",
-      "sem problemas": "In English: 'No problem'.",
-      "tudo bem": "In English: 'All right'.",
-      "está frio hoje": "In English: 'It is cold today'.",
-      "está calor hoje": "In English: 'It is hot today'.",
-      "bem-vindo": "In English: 'Welcome'."
+      "saudade": "I miss you",
+      "amor": "Love",
+      "amizade": "Friendship",
+      "felicidade": "Happiness",
+      "esperança": "Hope",
+      "coragem": "Courage",
+      "paz": "Peace",
+      "família": "Family",
+      "fé": "Faith",
+      "vida": "Life",
+      "bom dia": "Good morning",
+      "boa tarde": "Good afternoon",
+      "boa noite": "Good night",
+      "olá, como você está?": "Hello, how are you?",
+      "estou bem, obrigado": "I am fine, thank you",
+      "qual é o seu nome?": "What is your name?",
+      "meu nome é": "My name is",
+      "prazer em conhecer você": "Nice to meet you",
+      "por favor": "Please",
+      "obrigado": "Thank you",
+      "de nada": "You are welcome",
+      "com licença": "Excuse me",
+      "desculpe": "I am sorry",
+      "onde fica o banheiro?": "Where is the restroom?",
+      "quanto custa isso?": "How much is this?",
+      "você pode me ajudar?": "Can you help me?",
+      "fale mais devagar, por favor": "Speak slower, please",
+      "eu não entendo": "I don't understand",
+      "você fala inglês?": "Do you speak English?",
+      "eu falo um pouco de inglês": "I speak a little English",
+      "onde estamos?": "Where are we?",
+      "que horas são?": "What time is it?",
+      "estou com fome": "I am hungry",
+      "estou com sede": "I am thirsty",
+      "eu te amo": "I love you",
+      "tchau": "Goodbye",
+      "até logo": "See you later",
+      "tenha um bom dia": "Have a nice day",
+      "boa sorte": "Good luck",
+      "o que você está fazendo?": "What are you doing?",
+      "eu preciso de ajuda": "I need help",
+      "estou muito cansado": "I am very tired",
+      "está um lindo dia": "It is a beautiful day",
+      "gostei muito disso": "I really liked this",
+      "vamos lá": "Let's go",
+      "sem problemas": "No problem",
+      "tudo bem": "All right",
+      "está frio hoje": "It is cold today",
+      "está calor hoje": "It is hot today",
+      "bem-vindo": "Welcome"
     };
 
     let textoAtualIngles = "";
+    let textoAtualPortugues = "";
+    let audioCtx = null;
+    let musicaIntervalo = null;
     let musicaTocando = false;
 
-    function verificarAssinatura() {
-      let ultimo = localStorage.getItem("ultimo_acesso_internet");
-      if (!ultimo) {
-        ultimo = Date.now();
-        localStorage.setItem("ultimo_acesso_internet", ultimo);
-      }
-      const dias = Math.floor((Date.now() - Number(ultimo)) / (1000 * 60 * 60 * 24));
-      if (dias > 14 && !navigator.onLine) {
-        document.getElementById("blockedBox").style.display = "block";
-        document.getElementById("appContent").style.display = "none";
-      } else if (navigator.onLine) {
-        localStorage.setItem("ultimo_acesso_internet", Date.now());
-      }
+    function montarListaFrases() {
+      const lista = document.getElementById("phrasesList");
+      lista.innerHTML = "";
+      Object.keys(dicionarioCompleto).forEach(function(pt) {
+        const en = dicionarioCompleto[pt];
+        const ptFormatado = pt.charAt(0).toUpperCase() + pt.slice(1);
+        const card = document.createElement("div");
+        card.className = "phrase-card";
+        card.innerHTML = '<div><div class="phrase-pt">' + ptFormatado + '</div><div class="phrase-en">' + en + '</div></div><div class="phrase-icon">🔊</div>';
+        card.onclick = function() {
+          document.getElementById("wordInput").value = ptFormatado;
+          mostrarResultado(ptFormatado, en);
+          falarIngles();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        lista.appendChild(card);
+      });
+    }
+
+    function mostrarResultado(pt, en) {
+      textoAtualPortugues = pt;
+      textoAtualIngles = en;
+      document.getElementById("searchedWord").textContent = 'Português: "' + pt + '"';
+      document.getElementById("translationText").textContent = "Inglês: '" + en + "'";
+      document.getElementById("resultBox").style.display = "block";
     }
 
     async function buscarETraduzir() {
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
-      const resultBox = document.getElementById("resultBox");
-      const searchedWord = document.getElementById("searchedWord");
-      const translationText = document.getElementById("translationText");
       const btn = document.getElementById("btnTraduzir");
 
       if (!p) {
-        searchedWord.textContent = "";
-        translationText.textContent = "Por favor, digite uma palavra ou frase primeiro!";
-        resultBox.style.display = "block";
+        document.getElementById("searchedWord").textContent = "";
+        document.getElementById("translationText").textContent = "Por favor, digite uma palavra ou frase primeiro!";
+        document.getElementById("resultBox").style.display = "block";
         return;
       }
 
       const busca = p.toLowerCase();
       if (dicionarioCompleto[busca]) {
-        searchedWord.textContent = `"${p}"`;
-        translationText.textContent = dicionarioCompleto[busca];
-        textoAtualIngles = dicionarioCompleto[busca].replace("In English:", "").replace(/'/g, "").trim();
-        resultBox.style.display = "block";
+        mostrarResultado(p, dicionarioCompleto[busca]);
+        falarIngles();
         return;
       }
 
@@ -170,55 +204,105 @@
       btn.textContent = "TRADUZINDO...";
 
       try {
-        const apiUrl = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
-        const res = await fetch(apiUrl);
+        const url = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
+        const res = await fetch(url);
         const data = await res.json();
-        const trad = data.responseData.translatedText || "Sem tradução";
-        searchedWord.textContent = `"${p}"`;
-        translationText.textContent = "In English: '" + trad + "'";
-        textoAtualIngles = trad;
-        resultBox.style.display = "block";
+        const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
+        mostrarResultado(p, trad);
+        falarIngles();
       } catch (e) {
-        searchedWord.textContent = `"${p}"`;
-        translationText.textContent = "Conecte-se à internet para pesquisar novas frases.";
-        resultBox.style.display = "block";
+        document.getElementById("searchedWord").textContent = '"' + p + '"';
+        document.getElementById("translationText").textContent = "Conecte-se à internet para pesquisar novas frases.";
+        document.getElementById("resultBox").style.display = "block";
       } finally {
         btn.disabled = false;
         btn.textContent = "TRADUZIR AGORA";
       }
     }
 
-    function falarTraducao() {
-      if (!textoAtualIngles) return;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const msg = new SpeechSynthesisUtterance(textoAtualIngles);
-        msg.lang = "en-US";
-        msg.rate = 0.85;
-        window.speechSynthesis.speak(msg);
-      }
+    function falarTexto(texto, idioma) {
+      if (!texto) return;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(texto);
+          msg.lang = idioma;
+          msg.rate = 0.85;
+          window.speechSynthesis.speak(msg);
+          return;
+        }
+      } catch (e) {}
+      // Plano B caso o WebView bloqueie speechSynthesis
+      const langCode = idioma.startsWith("en") ? "en" : "pt";
+      const ttsUrl = "https://google.com" + langCode + "&q=" + encodeURIComponent(texto);
+      const audio = new Audio(ttsUrl);
+      audio.play().catch(function() {});
+    }
+
+    function falarIngles() {
+      falarTexto(textoAtualIngles, "en-US");
+    }
+
+    function falarPortugues() {
+      falarTexto(textoAtualPortugues, "pt-BR");
+    }
+
+    // Sintetizador de trilha sonora suave de violão (funciona 100% offline sem MP3 externo)
+    function tocarNotaViolao(freq, duracao) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duracao);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duracao);
     }
 
     function alternarMusica() {
-      const audio = document.getElementById("bgMusic");
       const btn = document.getElementById("btnMusic");
-      audio.volume = 0.25;
       if (musicaTocando) {
-        audio.pause();
+        clearInterval(musicaIntervalo);
         musicaTocando = false;
-        btn.textContent = "🎵 Música pausada (Toque para ativar)";
+        btn.textContent = "🎸 Violão desligado (Toque para ligar)";
       } else {
-        audio.play().then(() => {
-          musicaTocando = true;
-          btn.textContent = "🎶 Música ativa (Toque para pausar)";
-        }).catch(() => {
-          btn.textContent = "🎵 Toque novamente para ativar";
-        });
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notas = [261.63, 329.63, 392.00, 329.63, 220.00, 261.63, 329.63, 261.63, 174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 293.66, 246.94];
+        let passo = 0;
+        tocarNotaViolao(notas[0], 1.2);
+        musicaIntervalo = setInterval(function() {
+          passo = (passo + 1) % notas.length;
+          tocarNotaViolao(notas[passo], 1.2);
+        }, 650);
+        musicaTocando = true;
+        btn.textContent = "🎶 Violão tocando (Toque para pausar)";
       }
     }
 
+    function verificarAssinatura() {
+      try {
+        let ultimo = localStorage.getItem("ultimo_acesso_internet");
+        if (!ultimo) {
+          ultimo = Date.now();
+          localStorage.setItem("ultimo_acesso_internet", ultimo);
+        }
+        const dias = Math.floor((Date.now() - Number(ultimo)) / (1000 * 60 * 60 * 24));
+        if (dias > 14 && !navigator.onLine) {
+          document.getElementById("blockedBox").style.display = "block";
+          document.getElementById("appContent").style.display = "none";
+        } else if (navigator.onLine) {
+          localStorage.setItem("ultimo_acesso_internet", Date.now());
+        }
+      } catch (e) {}
+    }
+
     verificarAssinatura();
+    montarListaFrases();
   </script>
 </body>
 </html>
-
