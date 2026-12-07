@@ -193,8 +193,7 @@
       document.getElementById("searchedWord").textContent = 'Português: "' + pt + '"';
       document.getElementById("translationText").textContent = "Inglês: '" + en + "'";
       document.getElementById("resultBox").style.display = "block";
-    }
-    async function buscarETraduzir() {
+    }    async function buscarETraduzir() {
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
       const btn = document.getElementById("btnTraduzir");
@@ -275,8 +274,7 @@
 
     function falarPortugues() {
       falarTexto(textoAtualPortugues, "pt-BR");
-    }
-    function tocarNotaViolao(freq, duracao) {
+    }    function tocarNotaViolao(freq, duracao) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -405,3 +403,5 @@
   </script>
 </body>
 </html>
+
+
