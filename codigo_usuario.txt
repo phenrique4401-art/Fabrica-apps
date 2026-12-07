@@ -57,8 +57,15 @@
     .phrase-en { color: #EA580C; font-size: 13px; font-weight: 600; margin-top: 2px; }
     .phrase-icon { font-size: 18px; color: #16A34A; padding-left: 10px; }
     .blocked-box {
-      background: #FFFFFF; border: 2px solid #DC2626; color: #DC2626;
-      padding: 20px; border-radius: 15px; font-weight: bold; display: none;
+      background: #FFFFFF; border: 2px solid #EA580C; color: #1F2937;
+      padding: 22px 18px; border-radius: 15px; display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .blocked-title { color: #DC2626; font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+    .blocked-desc { font-size: 14px; color: #4B5563; margin-bottom: 18px; line-height: 1.4; }
+    .btn-restore {
+      margin-top: 10px; width: 100%; padding: 12px; font-size: 13px; font-weight: bold;
+      color: #9A3412; background: #FFEDD5; border: 1px solid #FDBA74; border-radius: 10px; cursor: pointer;
     }
   </style>
 </head>
@@ -68,7 +75,12 @@
     <div class="subtitle">DICIONÁRIO &amp; PRONÚNCIA</div>
 
     <div id="blockedBox" class="blocked-box">
-      Por favor, conecte-se à internet por 5 segundos para validar sua assinatura mensal.
+      <div class="blocked-title">Acesso Exclusivo para Assinantes</div>
+      <div id="blockedMsg" class="blocked-desc">
+        Assine o plano mensal na Google Play Store para liberar acesso ilimitado ao tradutor e às pronúncias.
+      </div>
+      <button id="btnAssinar" class="btn-primary" onclick="assinarMensal()">ASSINAR AGORA</button>
+      <button class="btn-restore" onclick="restaurarAssinatura()">Já sou assinante (Verificar)</button>
     </div>
 
     <div id="appContent">
@@ -92,7 +104,11 @@
       <div id="phrasesList" class="phrases-list"></div>
     </div>
   </div>
+
   <script>
+    const REVENUECAT_API_KEY = "SUA_CHAVE_PUBLICA_GOOGLE_REVENUECAT";
+    const ENTITLEMENT_ID = "pro";
+
     const dicionarioCompleto = {
       "saudade": "I miss you",
       "amor": "Love",
@@ -178,6 +194,7 @@
       document.getElementById("translationText").textContent = "Inglês: '" + en + "'";
       document.getElementById("resultBox").style.display = "block";
     }
+html
     async function buscarETraduzir() {
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
@@ -217,25 +234,45 @@
       }
     }
 
-    function falarTexto(texto, idioma) {
+    async function falarTexto(texto, idioma) {
       if (!texto) return;
+
+      // 1. Motor de voz nativo do Android (Capacitor TextToSpeech)
+      try {
+        const ttsPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+        if (ttsPlugin) {
+          await ttsPlugin.stop().catch(function() {});
+          await ttsPlugin.speak({
+            text: texto,
+            lang: idioma,
+            rate: 0.9,
+            pitch: 1.0,
+            volume: 1.0,
+            category: "ambient"
+          });
+          return;
+        }
+      } catch (e) {}
+
+      // 2. Reserva para navegador / WebView antiga
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(texto);
+          msg.lang = idioma;
+          msg.rate = 0.85;
+          window.speechSynthesis.speak(msg);
+          return;
+        }
+      } catch (e) {}
+
+      // 3. Última alternativa via áudio online
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
       const ttsUrl = "https://api.streamelements.com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
-      audio.play().catch(function() {
-        try {
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            const msg = new SpeechSynthesisUtterance(texto);
-            msg.lang = idioma;
-            msg.rate = 0.85;
-            window.speechSynthesis.speak(msg);
-          }
-        } catch (e) {}
-      });
+      audio.play().catch(function() {});
     }
 
-    // CORRIGIDO: faltava o { aqui, era isso que travava o botão
     function falarIngles() {
       falarTexto(textoAtualIngles, "en-US");
     }
@@ -280,24 +317,100 @@
       }
     }
 
-    function verificarAssinatura() {
+    function liberarApp() {
+      localStorage.setItem("assinatura_ativa", "true");
+      localStorage.setItem("ultimo_acesso_internet", Date.now());
+      document.getElementById("blockedBox").style.display = "none";
+      document.getElementById("appContent").style.display = "block";
+    }
+
+    function bloquearApp(mensagem) {
+      if (mensagem) document.getElementById("blockedMsg").textContent = mensagem;
+      document.getElementById("blockedBox").style.display = "block";
+      document.getElementById("appContent").style.display = "none";
+    }
+
+    async function inicializarAssinatura() {
+      const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+
+      if (!Purchases || REVENUECAT_API_KEY === "SUA_CHAVE_PUBLICA_GOOGLE_REVENUECAT") {
+        return;
+      }
+
       try {
-        let ultimo = localStorage.getItem("ultimo_acesso_internet");
-        if (!ultimo) {
-          ultimo = Date.now();
-          localStorage.setItem("ultimo_acesso_internet", ultimo);
-        }
-        const dias = Math.floor((Date.now() - Number(ultimo)) / (1000 * 60 * 60 * 24));
-        if (dias > 14 && !navigator.onLine) {
-          document.getElementById("blockedBox").style.display = "block";
-          document.getElementById("appContent").style.display = "none";
-        } else if (navigator.onLine) {
-          localStorage.setItem("ultimo_acesso_internet", Date.now());
+        await Purchases.configure({ apiKey: REVENUECAT_API_KEY });
+
+        if (navigator.onLine) {
+          const info = await Purchases.getCustomerInfo();
+          const ativo = info && info.customerInfo && info.customerInfo.entitlements && info.customerInfo.entitlements.active[ENTITLEMENT_ID];
+          if (ativo) {
+            liberarApp();
+          } else {
+            localStorage.setItem("assinatura_ativa", "false");
+            bloquearApp("Sua assinatura não está ativa. Assine o plano mensal na Google Play Store para continuar.");
+          }
+        } else {
+          const tinhaAssinatura = localStorage.getItem("assinatura_ativa") === "true";
+          const ultimo = Number(localStorage.getItem("ultimo_acesso_internet") || 0);
+          const dias = Math.floor((Date.now() - ultimo) / (1000 * 60 * 60 * 24));
+          if (tinhaAssinatura && dias <= 14) {
+            liberarApp();
+          } else {
+            bloquearApp("Por favor, conecte-se à internet por 5 segundos para validar sua assinatura mensal.");
+          }
         }
       } catch (e) {}
     }
 
-    verificarAssinatura();
+    async function assinarMensal() {
+      const btn = document.getElementById("btnAssinar");
+      const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+      if (!Purchases) {
+        alert("Disponível apenas no aplicativo instalado pela Google Play Store.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "CARREGANDO PLAY STORE...";
+
+      try {
+        const offerings = await Purchases.getOfferings();
+        if (offerings && offerings.current && offerings.current.availablePackages.length > 0) {
+          const pacoteMensal = offerings.current.availablePackages[0];
+          const compra = await Purchases.purchasePackage({ aPackage: pacoteMensal });
+          if (compra && compra.customerInfo && compra.customerInfo.entitlements.active[ENTITLEMENT_ID]) {
+            liberarApp();
+          }
+        } else {
+          alert("Nenhum plano encontrado. Verifique se a assinatura está ativa no Google Play Console.");
+        }
+      } catch (e) {
+        if (!e.userCancelled) {
+          alert("Não foi possível concluir a assinatura. Tente novamente.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ASSINAR AGORA";
+      }
+    }
+
+    async function restaurarAssinatura() {
+      const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+      if (!Purchases) return;
+      try {
+        const info = await Purchases.restorePurchases();
+        if (info && info.customerInfo && info.customerInfo.entitlements.active[ENTITLEMENT_ID]) {
+          liberarApp();
+          alert("Assinatura confirmada com sucesso!");
+        } else {
+          alert("Nenhuma assinatura ativa encontrada nesta conta Google.");
+        }
+      } catch (e) {
+        alert("Conecte-se à internet para verificar sua assinatura.");
+      }
+    }
+
+    inicializarAssinatura();
     montarListaFrases();
   </script>
 </body>
