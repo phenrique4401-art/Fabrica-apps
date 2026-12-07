@@ -3,62 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Fácil</title>
+  <title>Inglês Fácil Pro</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 18px; background-color: #FFF7ED; color: #1F2937; }
-    .container { max-width: 500px; margin: 0 auto; text-align: center; padding-bottom: 40px; }
-    h1 { color: #EA580C; font-size: 28px; margin: 14px 0 4px; letter-spacing: 1.5px; }
-    .subtitle { color: #9A3412; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+    body { margin: 0; padding: 14px; background-color: #FFF7ED; color: #1F2937; }
+    .container { max-width: 500px; margin: 0 auto; padding-bottom: 40px; }
+    
+    /* Topo e Streak */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .brand { text-align: left; }
+    h1 { color: #EA580C; font-size: 24px; margin: 0; letter-spacing: 1px; }
+    .subtitle { color: #9A3412; font-size: 11px; font-weight: 700; }
+    .streak-badge {
+      background: #FEF3C7; border: 1.5px solid #F59E0B; color: #B45309;
+      padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Botão Violão */
+    .music-toggle {
+      width: 100%; margin-bottom: 12px; background: #FFEDD5; border: 1.5px solid #FDBA74; color: #9A3412;
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 14px; border-radius: 12px;
+    }
+
+    /* Abas de Navegação Principais */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+      background: #FED7AA; padding: 5px; border-radius: 14px;
+    }
+    .nav-btn {
+      background: transparent; border: none; padding: 10px 4px; border-radius: 10px;
+      font-size: 12px; font-weight: 800; color: #9A3412; cursor: pointer; transition: 0.2s;
+    }
+    .nav-btn.active { background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234,88,12,0.3); }
+
+    /* Palavra do Dia */
+    .wod-card {
+      background: linear-gradient(135deg, #EA580C, #C2410C); color: #FFFFFF;
+      border-radius: 15px; padding: 14px 16px; margin-bottom: 14px; text-align: left;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25);
+    }
+    .wod-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; font-weight: 700; }
+    .wod-main { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .wod-en { font-size: 19px; font-weight: 800; }
+    .wod-pt { font-size: 13px; opacity: 0.95; margin-top: 2px; }
+    .wod-speak {
+      background: rgba(255,255,255,0.2); border: none; color: #FFFFFF;
+      width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    }
+
+    /* Busca e Tradução */
     input[type="text"] {
-      width: 100%; padding: 15px; font-size: 16px; border-radius: 12px;
-      border: 2px solid #FDBA74; outline: none; background: #FFFFFF; margin-bottom: 12px;
+      width: 100%; padding: 14px; font-size: 15px; border-radius: 12px;
+      border: 2px solid #FDBA74; outline: none; background: #FFFFFF; margin-bottom: 10px;
     }
     input[type="text"]:focus { border-color: #EA580C; }
     .btn-primary {
-      width: 100%; padding: 15px; font-size: 16px; font-weight: bold; color: #FFFFFF;
+      width: 100%; padding: 14px; font-size: 15px; font-weight: bold; color: #FFFFFF;
       background-color: #EA580C; border: none; border-radius: 12px; cursor: pointer;
       box-shadow: 0 3px 6px rgba(234, 88, 12, 0.25);
     }
     .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.6; }
-    .music-toggle {
-      margin-top: 14px; background: #FFEDD5; border: 1.5px solid #FDBA74; color: #9A3412;
-      font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 16px; border-radius: 20px;
-    }
+
     .result-box {
-      margin-top: 18px; padding: 18px; background: #FFFFFF;
+      margin-top: 14px; padding: 16px; background: #FFFFFF;
       border: 2px solid #EA580C; border-radius: 15px; display: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center;
     }
-    .searched-word { color: #4B5563; font-style: italic; font-size: 15px; margin-bottom: 6px; }
-    .translation-text { color: #9A3412; font-size: 20px; font-weight: bold; margin-bottom: 14px; }
-    .voice-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .searched-word { color: #4B5563; font-style: italic; font-size: 14px; text-align: left; }
+    .btn-fav {
+      background: #FEF3C7; border: 1.5px solid #F59E0B; color: #B45309;
+      padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .translation-text { color: #9A3412; font-size: 20px; font-weight: bold; margin: 8px 0 14px; }
+    .voice-buttons { display: flex; gap: 8px; justify-content: center; }
     .btn-speak-en {
-      flex: 1; min-width: 130px; background-color: #16A34A; color: #FFFFFF; border: none;
-      padding: 12px 14px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer;
+      flex: 1; background-color: #16A34A; color: #FFFFFF; border: none;
+      padding: 12px 10px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer;
     }
     .btn-speak-pt {
-      flex: 1; min-width: 130px; background-color: #2563EB; color: #FFFFFF; border: none;
-      padding: 12px 14px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer;
+      flex: 1; background-color: #2563EB; color: #FFFFFF; border: none;
+      padding: 12px 10px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer;
     }
-    .section-title {
-      margin-top: 26px; margin-bottom: 12px; font-size: 16px; font-weight: bold;
-      color: #9A3412; text-align: left; border-bottom: 2px solid #FDBA74; padding-bottom: 6px;
+
+    /* Categorias de Frases */
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin: 14px 0 10px; }
+    .cat-pill {
+      background: #FFFFFF; border: 1.5px solid #FDBA74; color: #9A3412;
+      padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
     }
+    .cat-pill.active { background: #9A3412; color: #FFFFFF; border-color: #9A3412; }
+
+    /* Cards de Frases */
     .phrases-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
     .phrase-card {
       background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 12px;
-      padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between;
-      align-items: center; transition: background 0.15s;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .phrase-card:active { background: #FFEDD5; }
-    .phrase-pt { font-weight: 700; color: #1F2937; font-size: 15px; }
+    .phrase-info { flex: 1; cursor: pointer; }
+    .phrase-pt { font-weight: 700; color: #1F2937; font-size: 14px; }
     .phrase-en { color: #EA580C; font-size: 13px; font-weight: 600; margin-top: 2px; }
-    .phrase-icon { font-size: 18px; color: #16A34A; padding-left: 10px; }
+    .card-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px;
+      padding: 7px 9px; font-size: 15px; cursor: pointer;
+    }
+
+    /* Quiz */
+    .quiz-box {
+      background: #FFFFFF; border: 2px solid #EA580C; border-radius: 15px; padding: 18px;
+      text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; font-size: 13px; font-weight: 800;
+      color: #9A3412; margin-bottom: 14px; background: #FFEDD5; padding: 8px 12px; border-radius: 10px;
+    }
+    .quiz-question { font-size: 18px; font-weight: 800; color: #1F2937; margin-bottom: 16px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt {
+      width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #FED7AA;
+      background: #FFF7ED; color: #1F2937; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .quiz-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #15803D; }
+    .quiz-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #B91C1C; }
+    .quiz-feedback { margin-top: 12px; font-weight: 800; font-size: 14px; min-height: 20px; }
+
+    /* Tela de Bloqueio / Assinatura */
     .blocked-box {
       background: #FFFFFF; border: 2px solid #EA580C; color: #1F2937;
-      padding: 22px 18px; border-radius: 15px; display: none;
+      padding: 22px 18px; border-radius: 15px; display: none; text-align: center;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
     .blocked-title { color: #DC2626; font-size: 18px; font-weight: bold; margin-bottom: 10px; }
@@ -67,41 +143,104 @@
       margin-top: 10px; width: 100%; padding: 12px; font-size: 13px; font-weight: bold;
       color: #9A3412; background: #FFEDD5; border: 1px solid #FDBA74; border-radius: 10px; cursor: pointer;
     }
+    .empty-msg { text-align: center; color: #6B7280; font-size: 14px; padding: 24px 10px; background: #FFFFFF; border-radius: 12px; border: 1px dashed #FDBA74; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>INGLÊS FÁCIL</h1>
-    <div class="subtitle">DICIONÁRIO &amp; PRONÚNCIA</div>
+    <div class="top-bar">
+      <div class="brand">
+        <h1>INGLÊS FÁCIL</h1>
+        <div class="subtitle">TRADUTOR, VOZ &amp; TREINO</div>
+      </div>
+      <div class="streak-badge" id="streakBadge">🔥 1 dia</div>
+    </div>
 
     <div id="blockedBox" class="blocked-box">
       <div class="blocked-title">Acesso Exclusivo para Assinantes</div>
       <div id="blockedMsg" class="blocked-desc">
-        Assine o plano mensal na Google Play Store para liberar acesso ilimitado ao tradutor e às pronúncias.
+        Assine o plano mensal na Google Play Store para liberar traduções ilimitadas, pronúncia nativa, favoritos e modo treino.
       </div>
       <button id="btnAssinar" class="btn-primary" onclick="assinarMensal()">ASSINAR AGORA</button>
       <button class="btn-restore" onclick="restaurarAssinatura()">Já sou assinante (Verificar)</button>
     </div>
 
     <div id="appContent">
-      <input type="text" id="wordInput" placeholder="Digite QUALQUER frase em português..." onkeypress="if(event.key==='Enter') buscarETraduzir()" />
-      <button id="btnTraduzir" class="btn-primary" onclick="buscarETraduzir()">TRADUZIR AGORA</button>
-
       <button id="btnMusic" class="music-toggle" onclick="alternarMusica()">
         🎸 Violão desligado (Toque para ligar)
       </button>
 
-      <div id="resultBox" class="result-box">
-        <div id="searchedWord" class="searched-word"></div>
-        <div id="translationText" class="translation-text"></div>
-        <div class="voice-buttons">
-          <button class="btn-speak-en" onclick="falarIngles()">🔊 Ouvir em Inglês</button>
-          <button class="btn-speak-pt" onclick="falarPortugues()">🇧🇷 Ouvir em Português</button>
+      <!-- Menu de Abas -->
+      <div class="nav-tabs">
+        <button class="nav-btn active" id="tabTradutor" onclick="mudarAba('tradutor')">🔍 Traduzir</button>
+        <button class="nav-btn" id="tabQuiz" onclick="mudarAba('quiz')">🧠 Quiz</button>
+        <button class="nav-btn" id="tabFavoritos" onclick="mudarAba('favoritos')">⭐ Salvas</button>
+        <button class="nav-btn" id="tabHistorico" onclick="mudarAba('historico')">🕒 Histórico</button>
+      </div>
+
+      <!-- ABA 1: TRADUTOR E FRASES -->
+      <div id="secTradutor">
+        <div class="wod-card">
+          <div class="wod-label">✨ Palavra do Dia</div>
+          <div class="wod-main">
+            <div>
+              <div class="wod-en" id="wodEn">Never give up</div>
+              <div class="wod-pt" id="wodPt">Nunca desista</div>
+            </div>
+            <button class="wod-speak" onclick="falarPalavraDoDia()">🔊</button>
+          </div>
+        </div>
+
+        <input type="text" id="wordInput" placeholder="Digite qualquer palavra ou frase em português..." onkeypress="if(event.key==='Enter') buscarETraduzir()" />
+        <button id="btnTraduzir" class="btn-primary" onclick="buscarETraduzir()">TRADUZIR E OUVIR AGORA</button>
+
+        <div id="resultBox" class="result-box">
+          <div class="result-header">
+            <div id="searchedWord" class="searched-word"></div>
+            <button id="btnFavAtual" class="btn-fav" onclick="alternarFavoritoAtual()">⭐ Salvar</button>
+          </div>
+          <div id="translationText" class="translation-text"></div>
+          <div class="voice-buttons">
+            <button class="btn-speak-en" onclick="falarIngles()">🔊 Ouvir Inglês</button>
+            <button class="btn-speak-pt" onclick="falarPortugues()">🇧🇷 Ouvir Português</button>
+          </div>
+        </div>
+
+        <!-- Categorias de Frases -->
+        <div class="cat-pills">
+          <button class="cat-pill active" onclick="selecionarCategoria('essenciais', this)">🔥 Essenciais</button>
+          <button class="cat-pill" onclick="selecionarCategoria('viagem', this)">✈️ Viagem</button>
+          <button class="cat-pill" onclick="selecionarCategoria('trabalho', this)">💼 Trabalho</button>
+          <button class="cat-pill" onclick="selecionarCategoria('namoro', this)">❤️ Namoro</button>
+          <button class="cat-pill" onclick="selecionarCategoria('escola', this)">🎓 Escola</button>
+        </div>
+
+        <div id="phrasesList" class="phrases-list"></div>
+      </div>
+
+      <!-- ABA 2: MODO TREINO / QUIZ -->
+      <div id="secQuiz" style="display:none;">
+        <div class="quiz-box">
+          <div class="quiz-score">
+            <span id="quizPontos">🏆 Pontos: 0</span>
+            <span id="quizFonte">Modo: Geral</span>
+          </div>
+          <div class="quiz-question" id="quizPergunta">Carregando pergunta...</div>
+          <div class="quiz-options" id="quizOpcoes"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <button class="btn-primary" style="margin-top:14px;" onclick="gerarPerguntaQuiz()">PRÓXIMA PERGUNTA ➡️</button>
         </div>
       </div>
 
-      <div class="section-title">📚 50 Frases Prontas (Toque para ouvir)</div>
-      <div id="phrasesList" class="phrases-list"></div>
+      <!-- ABA 3: FAVORITOS -->
+      <div id="secFavoritos" style="display:none;">
+        <div id="favList" class="phrases-list"></div>
+      </div>
+
+      <!-- ABA 4: HISTÓRICO -->
+      <div id="secHistorico" style="display:none;">
+        <div id="histList" class="phrases-list"></div>
+      </div>
     </div>
   </div>
 
@@ -109,129 +248,497 @@
     const REVENUECAT_API_KEY = "SUA_CHAVE_PUBLICA_GOOGLE_REVENUECAT";
     const ENTITLEMENT_ID = "pro";
 
-    const dicionarioCompleto = {
-      "saudade": "I miss you",
-      "amor": "Love",
-      "amizade": "Friendship",
-      "felicidade": "Happiness",
-      "esperança": "Hope",
-      "coragem": "Courage",
-      "paz": "Peace",
-      "família": "Family",
-      "fé": "Faith",
-      "vida": "Life",
-      "bom dia": "Good morning",
-      "boa tarde": "Good afternoon",
-      "boa noite": "Good night",
-      "olá, como você está?": "Hello, how are you?",
-      "estou bem, obrigado": "I am fine, thank you",
-      "qual é o seu nome?": "What is your name?",
-      "meu nome é": "My name is",
-      "prazer em conhecer você": "Nice to meet you",
-      "por favor": "Please",
-      "obrigado": "Thank you",
-      "de nada": "You are welcome",
-      "com licença": "Excuse me",
-      "desculpe": "I am sorry",
-      "onde fica o banheiro?": "Where is the restroom?",
-      "quanto custa isso?": "How much is this?",
-      "você pode me ajudar?": "Can you help me?",
-      "fale mais devagar, por favor": "Speak slower, please",
-      "eu não entendo": "I don't understand",
-      "você fala inglês?": "Do you speak English?",
-      "eu falo um pouco de inglês": "I speak a little English",
-      "onde estamos?": "Where are we?",
-      "que horas são?": "What time is it?",
-      "estou com fome": "I am hungry",
-      "estou com sede": "I am thirsty",
-      "eu te amo": "I love you",
-      "tchau": "Goodbye",
-      "até logo": "See you later",
-      "tenha um bom dia": "Have a nice day",
-      "boa sorte": "Good luck",
-      "o que você está fazendo?": "What are you doing?",
-      "eu preciso de ajuda": "I need help",
-      "estou muito cansado": "I am very tired",
-      "está um lindo dia": "It is a beautiful day",
-      "gostei muito disso": "I really liked this",
-      "vamos lá": "Let's go",
-      "sem problemas": "No problem",
-      "tudo bem": "All right",
-      "está frio hoje": "It is cold today",
-      "está calor hoje": "It is hot today",
-      "bem-vindo": "Welcome"
+    const bancoCategorias = {
+      essenciais: [
+        { pt: "Bom dia", en: "Good morning" },
+        { pt: "Boa tarde", en: "Good afternoon" },
+        { pt: "Boa noite", en: "Good night" },
+        { pt: "Olá, como você está?", en: "Hello, how are you?" },
+        { pt: "Estou bem, obrigado", en: "I am fine, thank you" },
+        { pt: "Por favor", en: "Please" },
+        { pt: "Muito obrigado", en: "Thank you very much" },
+        { pt: "De nada", en: "You are welcome" },
+        { pt: "Com licença", en: "Excuse me" },
+        { pt: "Desculpe", en: "I am sorry" },
+        { pt: "Eu não entendo", en: "I don't understand" },
+        { pt: "Fale mais devagar, por favor", en: "Speak slower, please" },
+        { pt: "Você fala inglês?", en: "Do you speak English?" },
+        { pt: "Eu falo um pouco de inglês", en: "I speak a little English" },
+        { pt: "Eu preciso de ajuda", en: "I need help" },
+        { pt: "Quanto custa isso?", en: "How much is this?" },
+        { pt: "Sem problemas", en: "No problem" },
+        { pt: "Tudo bem", en: "All right" },
+        { pt: "Até logo", en: "See you later" },
+        { pt: "Tenha um bom dia", en: "Have a nice day" }
+      ],
+      viagem: [
+        { pt: "Onde fica o banheiro?", en: "Where is the restroom?" },
+        { pt: "Onde fica o aeroporto?", en: "Where is the airport?" },
+        { pt: "Eu tenho uma reserva", en: "I have a reservation" },
+        { pt: "Quero alugar um carro", en: "I want to rent a car" },
+        { pt: "Quanto custa a passagem?", en: "How much is the ticket?" },
+        { pt: "Estou perdido", en: "I am lost" },
+        { pt: "Você pode me mostrar no mapa?", en: "Can you show me on the map?" },
+        { pt: "A conta, por favor", en: "The check, please" },
+        { pt: "Eu gostaria de água", en: "I would like some water" },
+        { pt: "Qual é a senha do Wi-Fi?", en: "What is the Wi-Fi password?" },
+        { pt: "Que horas sai o voo?", en: "What time does the flight leave?" },
+        { pt: "Preciso de um táxi", en: "I need a taxi" },
+        { pt: "Onde fica o hotel?", en: "Where is the hotel?" },
+        { pt: "Aceita cartão de crédito?", en: "Do you accept credit cards?" },
+        { pt: "Estou com fome", en: "I am hungry" },
+        { pt: "Estou com sede", en: "I am thirsty" },
+        { pt: "Onde posso comprar isso?", en: "Where can I buy this?" },
+        { pt: "É longe daqui?", en: "Is it far from here?" },
+        { pt: "Vire à direita", en: "Turn right" },
+        { pt: "Vire à esquerda", en: "Turn left" }
+      ],
+      trabalho: [
+        { pt: "Tenho uma reunião agora", en: "I have a meeting now" },
+        { pt: "Vou te enviar um e-mail", en: "I will send you an email" },
+        { pt: "Qual é o prazo?", en: "What is the deadline?" },
+        { pt: "Estou trabalhando nisso", en: "I am working on it" },
+        { pt: "Podemos conversar amanhã?", en: "Can we talk tomorrow?" },
+        { pt: "Excelente trabalho!", en: "Great job!" },
+        { pt: "Preciso terminar este relatório", en: "I need to finish this report" },
+        { pt: "Qual é o seu cargo?", en: "What is your job title?" },
+        { pt: "Estou procurando emprego", en: "I am looking for a job" },
+        { pt: "Aqui está meu currículo", en: "Here is my resume" },
+        { pt: "Vamos agendar uma chamada", en: "Let's schedule a call" },
+        { pt: "Concordo com você", en: "I agree with you" },
+        { pt: "Precisamos de mais tempo", en: "We need more time" },
+        { pt: "O projeto está pronto", en: "The project is ready" },
+        { pt: "Bem-vindo à equipe", en: "Welcome to the team" },
+        { pt: "Estou ocupado no momento", en: "I am busy at the moment" },
+        { pt: "Te ligo mais tarde", en: "I will call you later" },
+        { pt: "Obrigado pela oportunidade", en: "Thank you for the opportunity" },
+        { pt: "Qual é o próximo passo?", en: "What is the next step?" },
+        { pt: "Bom fim de semana", en: "Have a nice weekend" }
+      ],
+      namoro: [
+        { pt: "Eu te amo", en: "I love you" },
+        { pt: "Estou com saudade de você", en: "I miss you" },
+        { pt: "Você é muito linda", en: "You are very beautiful" },
+        { pt: "Você é muito bonito", en: "You are very handsome" },
+        { pt: "Quer sair comigo?", en: "Do you want to go out with me?" },
+        { pt: "Estou pensando em você", en: "I am thinking about you" },
+        { pt: "Você tem um sorriso lindo", en: "You have a beautiful smile" },
+        { pt: "Adoro passar tempo com você", en: "I love spending time with you" },
+        { pt: "Você é especial para mim", en: "You are special to me" },
+        { pt: "Boa noite, meu amor", en: "Good night, my love" },
+        { pt: "Bom dia, meu bem", en: "Good morning, sweetheart" },
+        { pt: "Estou apaixonado por você", en: "I am in love with you" },
+        { pt: "Você quer jantar comigo?", en: "Would you like to have dinner with me?" },
+        { pt: "Gosto muito de você", en: "I really like you" },
+        { pt: "Você me faz feliz", en: "You make me happy" },
+        { pt: "Posso te dar um abraço?", en: "Can I give you a hug?" },
+        { pt: "Fica comigo", en: "Stay with me" },
+        { pt: "Você é o amor da minha vida", en: "You are the love of my life" },
+        { pt: "Mal posso esperar para te ver", en: "I can't wait to see you" },
+        { pt: "Cuide-se bem", en: "Take good care of yourself" }
+      ],
+      escola: [
+        { pt: "Como se diz isso em inglês?", en: "How do you say this in English?" },
+        { pt: "O que significa esta palavra?", en: "What does this word mean?" },
+        { pt: "Pode repetir, por favor?", en: "Can you repeat, please?" },
+        { pt: "Tenho uma dúvida", en: "I have a question" },
+        { pt: "Como se escreve isso?", en: "How do you spell that?" },
+        { pt: "Estou aprendendo inglês", en: "I am learning English" },
+        { pt: "Pratique todos os dias", en: "Practice every day" },
+        { pt: "Abra o seu livro", en: "Open your book" },
+        { pt: "Preste atenção", en: "Pay attention" },
+        { pt: "Eu fiz a lição de casa", en: "I did my homework" },
+        { pt: "Quando é a prova?", en: "When is the test?" },
+        { pt: "Eu entendi perfeitamente", en: "I understood perfectly" },
+        { pt: "Pode escrever no quadro?", en: "Can you write it on the board?" },
+        { pt: "Estou estudando para o exame", en: "I am studying for the exam" },
+        { pt: "Qual é a resposta?", en: "What is the answer?" },
+        { pt: "Você pode explicar de novo?", en: "Can you explain again?" },
+        { pt: "Estou melhorando a cada dia", en: "I am getting better every day" },
+        { pt: "A leitura ajuda muito", en: "Reading helps a lot" },
+        { pt: "Escute com atenção", en: "Listen carefully" },
+        { pt: "Parabéns pelo progresso!", en: "Congratulations on your progress!" }
+      ]
     };
 
+    const palavrasDoDia = [
+      { en: "Never give up", pt: "Nunca desista" },
+      { en: "Step by step", pt: "Passo a passo" },
+      { en: "Believe in yourself", pt: "Acredite em você mesmo" },
+      { en: "Make it happen", pt: "Faça acontecer" },
+      { en: "Knowledge is power", pt: "Conhecimento é poder" },
+      { en: "Keep going", pt: "Continue em frente" },
+      { en: "Everything is possible", pt: "Tudo é possível" }
+    ];
+
+    let categoriaAtual = "essenciais";
     let textoAtualIngles = "";
     let textoAtualPortugues = "";
     let audioCtx = null;
     let musicaIntervalo = null;
     let musicaTocando = false;
+    let pontosQuiz = Number(localStorage.getItem("quiz_pontos") || 0);
+    let respostaCertaAtual = "";
 
-    function montarListaFrases() {
+    // ==========================================
+    // STREAK (SEQUÊNCIA DE DIAS) E PALAVRA DO DIA
+    // ==========================================
+    function atualizarStreak() {
+      try {
+        const hoje = new Date().toDateString();
+        const ultimoDia = localStorage.getItem("streak_data");
+        let dias = Number(localStorage.getItem("streak_dias") || 1);
+
+        if (ultimoDia && ultimoDia !== hoje) {
+          const ontem = new Date(Date.now() - 86400000).toDateString();
+          if (ultimoDia === ontem) {
+            dias += 1;
+          } else {
+            dias = 1;
+          }
+        }
+        localStorage.setItem("streak_data", hoje);
+        localStorage.setItem("streak_dias", dias);
+        document.getElementById("streakBadge").textContent = "🔥 " + dias + (dias === 1 ? " dia" : " dias");
+      } catch (e) {}
+    }
+
+    function carregarPalavraDoDia() {
+      const idx = new Date().getDate() % palavrasDoDia.length;
+      const item = palavrasDoDia[idx];
+      document.getElementById("wodEn").textContent = item.en;
+      document.getElementById("wodPt").textContent = item.pt;
+    }
+
+    function falarPalavraDoDia() {
+      const en = document.getElementById("wodEn").textContent;
+      falarTexto(en, "en-US");
+    }
+
+    // ==========================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // ==========================================
+    function mudarAba(aba) {
+      document.getElementById("secTradutor").style.display = aba === "tradutor" ? "block" : "none";
+      document.getElementById("secQuiz").style.display = aba === "quiz" ? "block" : "none";
+      document.getElementById("secFavoritos").style.display = aba === "favoritos" ? "block" : "none";
+      document.getElementById("secHistorico").style.display = aba === "historico" ? "block" : "none";
+
+      document.getElementById("tabTradutor").classList.toggle("active", aba === "tradutor");
+      document.getElementById("tabQuiz").classList.toggle("active", aba === "quiz");
+      document.getElementById("tabFavoritos").classList.toggle("active", aba === "favoritos");
+      document.getElementById("tabHistorico").classList.toggle("active", aba === "historico");
+
+      if (aba === "quiz") gerarPerguntaQuiz();
+      if (aba === "favoritos") renderizarFavoritos();
+      if (aba === "historico") renderizarHistorico();
+    }
+
+    // ==========================================
+    // FAVORITOS E HISTÓRICO (LOCALSTORAGE)
+    // ==========================================
+    function obterLista(chave) {
+      try { return JSON.parse(localStorage.getItem(chave) || "[]"); } catch (e) { return []; }
+    }
+
+    function salvarLista(chave, lista) {
+      try { localStorage.setItem(chave, JSON.stringify(lista)); } catch (e) {}
+    }
+
+    function adicionarHistorico(pt, en) {
+      let hist = obterLista("ingles_historico");
+      hist = hist.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
+      hist.unshift({ pt: pt, en: en });
+      if (hist.length > 20) hist = hist.slice(0, 20);
+      salvarLista("ingles_historico", hist);
+    }
+
+    function alternarFavorito(pt, en) {
+      let favs = obterLista("ingles_favoritos");
+      const existe = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
+      if (existe) {
+        favs = favs.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
+      } else {
+        favs.unshift({ pt: pt, en: en });
+      }
+      salvarLista("ingles_favoritos", favs);
+      atualizarBotaoFavAtual();
+      renderizarCategorias();
+      renderizarFavoritos();
+    }
+
+    function alternarFavoritoAtual() {
+      if (textoAtualPortugues && textoAtualIngles) {
+        alternarFavorito(textoAtualPortugues, textoAtualIngles);
+      }
+    }
+
+    function atualizarBotaoFavAtual() {
+      const favs = obterLista("ingles_favoritos");
+      const existe = favs.some(function(item) { return item.pt.toLowerCase() === textoAtualPortugues.toLowerCase(); });
+      document.getElementById("btnFavAtual").textContent = existe ? "⭐ Salvo!" : "☆ Salvar";
+    }
+
+    // ==========================================
+    // RENDERIZAÇÃO DE LISTAS (CATEGORIAS, FAVS, HIST)
+    // ==========================================
+    function criarCardItem(pt, en, mostrarRemoverHist) {
+      const favs = obterLista("ingles_favoritos");
+      const ehFav = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
+
+      const card = document.createElement("div");
+      card.className = "phrase-card";
+
+      const info = document.createElement("div");
+      info.className = "phrase-info";
+      info.innerHTML = '<div class="phrase-pt">' + pt + '</div><div class="phrase-en">' + en + '</div>';
+      info.onclick = function() {
+        mudarAba("tradutor");
+        document.getElementById("wordInput").value = pt;
+        mostrarResultado(pt, en);
+        falarIngles();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const btnSpeak = document.createElement("button");
+      btnSpeak.className = "icon-btn";
+      btnSpeak.textContent = "🔊";
+      btnSpeak.onclick = function() {
+        textoAtualPortugues = pt;
+        textoAtualIngles = en;
+        falarIngles();
+      };
+
+      const btnStar = document.createElement("button");
+      btnStar.className = "icon-btn";
+      btnStar.textContent = ehFav ? "⭐" : "☆";
+      btnStar.onclick = function() {
+        alternarFavorito(pt, en);
+      };
+
+      actions.appendChild(btnSpeak);
+      actions.appendChild(btnStar);
+      card.appendChild(info);
+      card.appendChild(actions);
+      return card;
+    }
+
+    function selecionarCategoria(cat, el) {
+      categoriaAtual = cat;
+      document.querySelectorAll(".cat-pill").forEach(function(p) { p.classList.remove("active"); });
+      if (el) el.classList.add("active");
+      renderizarCategorias();
+    }
+
+    function renderizarCategorias() {
       const lista = document.getElementById("phrasesList");
       lista.innerHTML = "";
-      Object.keys(dicionarioCompleto).forEach(function(pt) {
-        const en = dicionarioCompleto[pt];
-        const ptFormatado = pt.charAt(0).toUpperCase() + pt.slice(1);
-        const card = document.createElement("div");
-        card.className = "phrase-card";
-        card.innerHTML = '<div><div class="phrase-pt">' + ptFormatado + '</div><div class="phrase-en">' + en + '</div></div><div class="phrase-icon">🔊</div>';
-        card.onclick = function() {
-          document.getElementById("wordInput").value = ptFormatado;
-          mostrarResultado(ptFormatado, en);
-          falarIngles();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        lista.appendChild(card);
+      const itens = bancoCategorias[categoriaAtual] || [];
+      itens.forEach(function(item) {
+        lista.appendChild(criarCardItem(item.pt, item.en));
       });
     }
 
+    function renderizarFavoritos() {
+      const lista = document.getElementById("favList");
+      lista.innerHTML = "";
+      const favs = obterLista("ingles_favoritos");
+      if (favs.length === 0) {
+        lista.innerHTML = '<div class="empty-msg">Você ainda não salvou nenhuma palavra.<br>Toque na estrela ⭐ ao lado de qualquer frase para guardar aqui e treinar no Quiz!</div>';
+        return;
+      }
+      favs.forEach(function(item) {
+        lista.appendChild(criarCardItem(item.pt, item.en));
+      });
+    }
+
+    function renderizarHistorico() {
+      const lista = document.getElementById("histList");
+      lista.innerHTML = "";
+      const hist = obterLista("ingles_historico");
+      if (hist.length === 0) {
+        lista.innerHTML = '<div class="empty-msg">Suas últimas 20 palavras pesquisadas na lupa aparecerão aqui.</div>';
+        return;
+      }
+      hist.forEach(function(item) {
+        lista.appendChild(criarCardItem(item.pt, item.en));
+      });
+    }
+
+    // ==========================================
+    // TRADUÇÃO BLINDADA (CAPACITOR HTTP + 2 APIS)
+    // ==========================================
     function mostrarResultado(pt, en) {
       textoAtualPortugues = pt;
       textoAtualIngles = en;
       document.getElementById("searchedWord").textContent = 'Português: "' + pt + '"';
-      document.getElementById("translationText").textContent = "Inglês: '" + en + "'";
+      document.getElementById("translationText").textContent = en;
       document.getElementById("resultBox").style.display = "block";
-    }    async function buscarETraduzir() {
+      atualizarBotaoFavAtual();
+      adicionarHistorico(pt, en);
+    }
+
+    async function fazerRequisicaoJson(url) {
+      // 1. Tenta via CapacitorHttp nativo (ignora bloqueio CORS do Android)
+      try {
+        const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+        if (capHttp) {
+          const resp = await capHttp.get({ url: url });
+          if (resp && resp.data) {
+            return typeof resp.data === "string" ? JSON.parse(resp.data) : resp.data;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Fallback via fetch padrão
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function buscarETraduzir() {
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
       const btn = document.getElementById("btnTraduzir");
 
       if (!p) {
         document.getElementById("searchedWord").textContent = "";
-        document.getElementById("translationText").textContent = "Por favor, digite uma palavra ou frase primeiro!";
+        document.getElementById("translationText").textContent = "Digite uma palavra ou frase acima primeiro!";
         document.getElementById("resultBox").style.display = "block";
         return;
       }
 
+      // Verifica primeiro no banco offline de todas as categorias
       const busca = p.toLowerCase();
-      if (dicionarioCompleto[busca]) {
-        mostrarResultado(p, dicionarioCompleto[busca]);
+      let achouOffline = null;
+      Object.keys(bancoCategorias).forEach(function(cat) {
+        bancoCategorias[cat].forEach(function(item) {
+          if (item.pt.toLowerCase() === busca) achouOffline = item.en;
+        });
+      });
+
+      if (achouOffline) {
+        mostrarResultado(p, achouOffline);
         falarIngles();
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "TRADUZINDO...";
+      btn.textContent = "TRADUZINDO E FALANDO...";
 
+      let traducaoFinal = "";
+
+      // Tentativa 1: Google Translate público (rápido e sem limite rígido)
       try {
-        const url = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
-        const res = await fetch(url);
-        const data = await res.json();
-        const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
-        mostrarResultado(p, trad);
+        const urlGoogle = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&q=" + encodeURIComponent(p);
+        const dataG = await fazerRequisicaoJson(urlGoogle);
+        if (dataG && dataG[0] && dataG[0][0] && dataG[0][0][0]) {
+          traducaoFinal = dataG[0].map(function(parte) { return parte[0]; }).join("");
+        }
+      } catch (e) {}
+
+      // Tentativa 2: MyMemory API (reserva)
+      if (!traducaoFinal) {
+        try {
+          const urlMy = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
+          const dataM = await fazerRequisicaoJson(urlMy);
+          if (dataM && dataM.responseData && dataM.responseData.translatedText) {
+            traducaoFinal = dataM.responseData.translatedText;
+          }
+        } catch (e) {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = "TRADUZIR E OUVIR AGORA";
+
+      if (traducaoFinal) {
+        mostrarResultado(p, traducaoFinal);
         falarIngles();
-      } catch (e) {
+      } else {
         document.getElementById("searchedWord").textContent = '"' + p + '"';
-        document.getElementById("translationText").textContent = "Conecte-se à internet para pesquisar novas frases.";
+        document.getElementById("translationText").textContent = "Não foi possível traduzir agora. Verifique sua conexão.";
         document.getElementById("resultBox").style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "TRADUZIR AGORA";
       }
     }
 
+    // ==========================================
+    // MODO TREINO / QUIZ DE MEMORIZAÇÃO
+    // ==========================================
+    function gerarPerguntaQuiz() {
+      document.getElementById("quizFeedback").textContent = "";
+      document.getElementById("quizPontos").textContent = "🏆 Pontos: " + pontosQuiz;
+
+      // Junta todas as frases das categorias + favoritos salvos pelo usuário
+      let pool = [];
+      Object.keys(bancoCategorias).forEach(function(cat) {
+        pool = pool.concat(bancoCategorias[cat]);
+      });
+
+      const favs = obterLista("ingles_favoritos");
+      if (favs.length >= 2) {
+        document.getElementById("quizFonte").textContent = "Modo: Favoritos + Geral";
+        pool = favs.concat(pool);
+      } else {
+        document.getElementById("quizFonte").textContent = "Modo: Geral";
+      }
+
+      // Escolhe a pergunta (prioriza favoritos se existirem)
+      const basePergunta = favs.length > 0 && Math.random() < 0.6 ? favs : pool;
+      const sorteada = basePergunta[Math.floor(Math.random() * basePergunta.length)];
+      respostaCertaAtual = sorteada.en;
+
+      document.getElementById("quizPergunta").textContent = 'Como se diz "' + sorteada.pt + '" em inglês?';
+
+      // Monta 3 opções erradas diferentes
+      let opcoes = [sorteada.en];
+      while (opcoes.length < 4) {
+        const candidata = pool[Math.floor(Math.random() * pool.length)].en;
+        if (!opcoes.includes(candidata)) {
+          opcoes.push(candidata);
+        }
+      }
+
+      // Embaralha as 4 opções
+      opcoes.sort(function() { return Math.random() - 0.5; });
+
+      const containerOpcoes = document.getElementById("quizOpcoes");
+      containerOpcoes.innerHTML = "";
+
+      opcoes.forEach(function(opt) {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt";
+        btn.textContent = opt;
+        btn.onclick = function() {
+          const todosBotoes = containerOpcoes.querySelectorAll(".quiz-opt");
+          todosBotoes.forEach(function(b) { b.disabled = true; });
+
+          if (opt === respostaCertaAtual) {
+            btn.classList.add("correct");
+            pontosQuiz += 10;
+            localStorage.setItem("quiz_pontos", pontosQuiz);
+            document.getElementById("quizPontos").textContent = "🏆 Pontos: " + pontosQuiz;
+            document.getElementById("quizFeedback").style.color = "#15803D";
+            document.getElementById("quizFeedback").textContent = "✅ Acertou! +10 pontos";
+            falarTexto(opt, "en-US");
+          } else {
+            btn.classList.add("wrong");
+            todosBotoes.forEach(function(b) {
+              if (b.textContent === respostaCertaAtual) b.classList.add("correct");
+            });
+            document.getElementById("quizFeedback").style.color = "#B91C1C";
+            document.getElementById("quizFeedback").textContent = "❌ Resposta certa: " + respostaCertaAtual;
+            falarTexto(respostaCertaAtual, "en-US");
+          }
+        };
+        containerOpcoes.appendChild(btn);
+      });
+    }
+
+    // ==========================================
+    // VOZ NATIVA ANDROID (CAPACITOR TTS)
+    // ==========================================
     async function falarTexto(texto, idioma) {
       if (!texto) return;
 
@@ -263,7 +770,7 @@
       } catch (e) {}
 
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
-      const ttsUrl = "https://streamelements.com" + voz + "&text=" + encodeURIComponent(texto);
+      const ttsUrl = "https://api.streamelements.com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
       audio.play().catch(function() {});
     }
@@ -275,6 +782,10 @@
     function falarPortugues() {
       falarTexto(textoAtualPortugues, "pt-BR");
     }
+
+    // ==========================================
+    // VIOLÃO SINTETIZADO (INTACTO)
+    // ==========================================
     function tocarNotaViolao(freq, duracao) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -311,6 +822,9 @@
       }
     }
 
+    // ==========================================
+    // CONTROLE DE ASSINATURA GOOGLE PLAY
+    // ==========================================
     function liberarApp() {
       localStorage.setItem("assinatura_ativa", "true");
       localStorage.setItem("ultimo_acesso_internet", Date.now());
@@ -399,9 +913,10 @@
       }
     }
 
+    atualizarStreak();
+    carregarPalavraDoDia();
+    renderizarCategorias();
     inicializarAssinatura();
-    montarListaFrases();
   </script>
 </body>
 </html>
-
