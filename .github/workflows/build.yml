@@ -43,7 +43,7 @@ jobs:
           cp codigo_usuario.txt app_web/www/index.html
           cd app_web
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.package_id }}" --web-dir=www
           npx cap add android
           cd android
