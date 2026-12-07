@@ -1,4 +1,5 @@
- name: Fabrica de Apps APK e AAB
+
+name: Fabrica de Apps APK e AAB
 
 on:
   workflow_dispatch:
