@@ -194,7 +194,6 @@
       document.getElementById("translationText").textContent = "Inglês: '" + en + "'";
       document.getElementById("resultBox").style.display = "block";
     }
-html
     async function buscarETraduzir() {
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
@@ -218,7 +217,7 @@ html
       btn.textContent = "TRADUZINDO...";
 
       try {
-        const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
+        const url = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
         const res = await fetch(url);
         const data = await res.json();
         const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
@@ -237,7 +236,6 @@ html
     async function falarTexto(texto, idioma) {
       if (!texto) return;
 
-      // 1. Motor de voz nativo do Android (Capacitor TextToSpeech)
       try {
         const ttsPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
         if (ttsPlugin) {
@@ -254,7 +252,6 @@ html
         }
       } catch (e) {}
 
-      // 2. Reserva para navegador / WebView antiga
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
@@ -266,9 +263,8 @@ html
         }
       } catch (e) {}
 
-      // 3. Última alternativa via áudio online
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
-      const ttsUrl = "https://api.streamelements.com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
+      const ttsUrl = "https://streamelements.com" + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
       audio.play().catch(function() {});
     }
@@ -280,7 +276,6 @@ html
     function falarPortugues() {
       falarTexto(textoAtualPortugues, "pt-BR");
     }
-
     function tocarNotaViolao(freq, duracao) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -332,14 +327,11 @@ html
 
     async function inicializarAssinatura() {
       const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
-
       if (!Purchases || REVENUECAT_API_KEY === "SUA_CHAVE_PUBLICA_GOOGLE_REVENUECAT") {
         return;
       }
-
       try {
         await Purchases.configure({ apiKey: REVENUECAT_API_KEY });
-
         if (navigator.onLine) {
           const info = await Purchases.getCustomerInfo();
           const ativo = info && info.customerInfo && info.customerInfo.entitlements && info.customerInfo.entitlements.active[ENTITLEMENT_ID];
@@ -369,10 +361,8 @@ html
         alert("Disponível apenas no aplicativo instalado pela Google Play Store.");
         return;
       }
-
       btn.disabled = true;
       btn.textContent = "CARREGANDO PLAY STORE...";
-
       try {
         const offerings = await Purchases.getOfferings();
         if (offerings && offerings.current && offerings.current.availablePackages.length > 0) {
