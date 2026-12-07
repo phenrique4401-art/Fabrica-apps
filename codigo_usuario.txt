@@ -204,8 +204,8 @@
       btn.textContent = "TRADUZINDO...";
 
       try {
-               
- const url = "https://api.mymemory." + "translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
+    const url = "https://api.mymemory." + "translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";           
+ 
         const res = await fetch(url);
         const data = await res.json();
         const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
@@ -237,7 +237,7 @@
           }
         } catch (e) {}
       });
-    } 
+    }
     
     
 
