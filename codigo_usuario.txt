@@ -274,7 +274,8 @@
 
     function falarPortugues() {
       falarTexto(textoAtualPortugues, "pt-BR");
-    }    function tocarNotaViolao(freq, duracao) {
+    }
+    function tocarNotaViolao(freq, duracao) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -403,5 +404,4 @@
   </script>
 </body>
 </html>
-
 
