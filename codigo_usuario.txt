@@ -204,8 +204,8 @@
       btn.textContent = "TRADUZINDO...";
 
       try {
-               const url = "https://api.mymemory." + "translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
- 
+               
+ const url = "https://api.mymemory." + "translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
         const res = await fetch(url);
         const data = await res.json();
         const trad = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "Sem tradução";
@@ -220,7 +220,8 @@
         btn.textContent = "TRADUZIR AGORA";
       }
     }
-function falarTexto(texto, idioma) {
+
+   function falarTexto(texto, idioma) {
       if (!texto) return;
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
       const ttsUrl = "https://api.streamelements." + "com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
@@ -236,7 +237,7 @@ function falarTexto(texto, idioma) {
           }
         } catch (e) {}
       });
-    }
+    } 
     
     
 
