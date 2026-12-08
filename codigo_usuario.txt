@@ -112,7 +112,7 @@
       padding: 7px 9px; font-size: 15px; cursor: pointer;
     }
 
-    /* Quiz */
+    /* Quiz e Verbos Desbloqueados */
     .quiz-box {
       background: #FFFFFF; border: 2px solid #EA580C; border-radius: 15px; padding: 18px;
       text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
@@ -130,6 +130,21 @@
     .quiz-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #15803D; }
     .quiz-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #B91C1C; }
     .quiz-feedback { margin-top: 12px; font-weight: 800; font-size: 14px; min-height: 20px; }
+
+    .verbos-box {
+      margin-top: 16px; background: #FFFFFF; border: 2px solid #FDBA74;
+      border-radius: 15px; padding: 16px; text-align: left;
+    }
+    .verbos-title { font-size: 15px; font-weight: 800; color: #9A3412; margin-bottom: 4px; }
+    .verbos-sub { font-size: 12px; color: #6B7280; margin-bottom: 12px; }
+    .verbo-card {
+      background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .verbo-card.locked { background: #F3F4F6; border-color: #D1D5DB; opacity: 0.8; }
+    .verbo-header { font-weight: 800; font-size: 14px; color: #EA580C; margin-bottom: 4px; }
+    .verbo-card.locked .verbo-header { color: #4B5563; }
+    .verbo-texto { font-size: 13px; color: #1F2937; line-height: 1.45; }
 
     /* Tela de Bloqueio / Assinatura */
     .blocked-box {
@@ -230,6 +245,13 @@
           <div class="quiz-feedback" id="quizFeedback"></div>
           <button class="btn-primary" style="margin-top:14px;" onclick="gerarPerguntaQuiz()">PRÓXIMA PERGUNTA ➡️</button>
         </div>
+
+        <!-- Verbos Desbloqueados a cada 300 pontos -->
+        <div class="verbos-box">
+          <div class="verbos-title">🔓 Verbos Desbloqueados</div>
+          <div class="verbos-sub">A cada 300 pontos no Quiz você desbloqueia 1 verbo com guia de uso!</div>
+          <div id="verbosList"></div>
+        </div>
       </div>
 
       <!-- ABA 3: FAVORITOS -->
@@ -247,6 +269,26 @@
   <script>
     const REVENUECAT_API_KEY = "SUA_CHAVE_PUBLICA_GOOGLE_REVENUECAT";
     const ENTITLEMENT_ID = "pro";
+
+    // Lista dos verbos - cada 300 pontos libera 1
+    const verbos = [
+      {
+        nome: "TO BE",
+        texto: "TO BE = SER / ESTAR. É o verbo mais importante do inglês e muda conforme a pessoa: I am (Eu sou/estou), You are (Você é/está), He/She is (Ele/Ela é/está). Ex: I am happy = Eu estou feliz. She is my friend = Ela é minha amiga."
+      },
+      {
+        nome: "TO HAVE",
+        texto: "TO HAVE = TER / POSSUIR. Usado para falar o que você tem (use 'has' para He/She/It). Ex: I have a dog = Eu tenho um cachorro. She has a car = Ela tem um carro."
+      },
+      {
+        nome: "TO GO",
+        texto: "TO GO = IR. Usado para indicar movimento ou destino, geralmente acompanhado de 'to' antes do lugar. Ex: I go to school = Eu vou para a escola. Let's go! = Vamos lá!"
+      },
+      {
+        nome: "TO LIKE",
+        texto: "TO LIKE = GOSTAR. Usado para falar de coisas ou ações que você gosta. Ex: I like pizza = Eu gosto de pizza. I like to study English = Eu gosto de estudar inglês."
+      }
+    ];
 
     const bancoCategorias = {
       essenciais: [
@@ -360,214 +402,6 @@
         { pt: "Parabéns pelo progresso!", en: "Congratulations on your progress!" }
       ]
     };
-
-    const palavrasDoDia = [
-      { en: "Never give up", pt: "Nunca desista" },
-      { en: "Step by step", pt: "Passo a passo" },
-      { en: "Believe in yourself", pt: "Acredite em você mesmo" },
-      { en: "Make it happen", pt: "Faça acontecer" },
-      { en: "Knowledge is power", pt: "Conhecimento é poder" },
-      { en: "Keep going", pt: "Continue em frente" },
-      { en: "Everything is possible", pt: "Tudo é possível" }
-    ];
-
-    let categoriaAtual = "essenciais";
-    let textoAtualIngles = "";
-    let textoAtualPortugues = "";
-    let audioCtx = null;
-    let musicaIntervalo = null;
-    let musicaTocando = false;
-    let pontosQuiz = Number(localStorage.getItem("quiz_pontos") || 0);
-    let respostaCertaAtual = "";
-
-    // ==========================================
-    // STREAK (SEQUÊNCIA DE DIAS) E PALAVRA DO DIA
-    // ==========================================
-    function atualizarStreak() {
-      try {
-        const hoje = new Date().toDateString();
-        const ultimoDia = localStorage.getItem("streak_data");
-        let dias = Number(localStorage.getItem("streak_dias") || 1);
-
-        if (ultimoDia && ultimoDia !== hoje) {
-          const ontem = new Date(Date.now() - 86400000).toDateString();
-          if (ultimoDia === ontem) {
-            dias += 1;
-          } else {
-            dias = 1;
-          }
-        }
-        localStorage.setItem("streak_data", hoje);
-        localStorage.setItem("streak_dias", dias);
-        document.getElementById("streakBadge").textContent = "🔥 " + dias + (dias === 1 ? " dia" : " dias");
-      } catch (e) {}
-    }
-
-    function carregarPalavraDoDia() {
-      const idx = new Date().getDate() % palavrasDoDia.length;
-      const item = palavrasDoDia[idx];
-      document.getElementById("wodEn").textContent = item.en;
-      document.getElementById("wodPt").textContent = item.pt;
-    }
-
-    function falarPalavraDoDia() {
-      const en = document.getElementById("wodEn").textContent;
-      falarTexto(en, "en-US");
-    }
-
-    // ==========================================
-    // NAVEGAÇÃO ENTRE ABAS
-    // ==========================================
-    function mudarAba(aba) {
-      document.getElementById("secTradutor").style.display = aba === "tradutor" ? "block" : "none";
-      document.getElementById("secQuiz").style.display = aba === "quiz" ? "block" : "none";
-      document.getElementById("secFavoritos").style.display = aba === "favoritos" ? "block" : "none";
-      document.getElementById("secHistorico").style.display = aba === "historico" ? "block" : "none";
-
-      document.getElementById("tabTradutor").classList.toggle("active", aba === "tradutor");
-      document.getElementById("tabQuiz").classList.toggle("active", aba === "quiz");
-      document.getElementById("tabFavoritos").classList.toggle("active", aba === "favoritos");
-      document.getElementById("tabHistorico").classList.toggle("active", aba === "historico");
-
-      if (aba === "quiz") gerarPerguntaQuiz();
-      if (aba === "favoritos") renderizarFavoritos();
-      if (aba === "historico") renderizarHistorico();
-    }
-
-    // ==========================================
-    // FAVORITOS E HISTÓRICO (LOCALSTORAGE)
-    // ==========================================
-    function obterLista(chave) {
-      try { return JSON.parse(localStorage.getItem(chave) || "[]"); } catch (e) { return []; }
-    }
-
-    function salvarLista(chave, lista) {
-      try { localStorage.setItem(chave, JSON.stringify(lista)); } catch (e) {}
-    }
-
-    function adicionarHistorico(pt, en) {
-      let hist = obterLista("ingles_historico");
-      hist = hist.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
-      hist.unshift({ pt: pt, en: en });
-      if (hist.length > 20) hist = hist.slice(0, 20);
-      salvarLista("ingles_historico", hist);
-    }
-
-    function alternarFavorito(pt, en) {
-      let favs = obterLista("ingles_favoritos");
-      const existe = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
-      if (existe) {
-        favs = favs.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
-      } else {
-        favs.unshift({ pt: pt, en: en });
-      }
-      salvarLista("ingles_favoritos", favs);
-      atualizarBotaoFavAtual();
-      renderizarCategorias();
-      renderizarFavoritos();
-    }
-
-    function alternarFavoritoAtual() {
-      if (textoAtualPortugues && textoAtualIngles) {
-        alternarFavorito(textoAtualPortugues, textoAtualIngles);
-      }
-    }
-
-    function atualizarBotaoFavAtual() {
-      const favs = obterLista("ingles_favoritos");
-      const existe = favs.some(function(item) { return item.pt.toLowerCase() === textoAtualPortugues.toLowerCase(); });
-      document.getElementById("btnFavAtual").textContent = existe ? "⭐ Salvo!" : "☆ Salvar";
-    }
-
-    // ==========================================
-    // RENDERIZAÇÃO DE LISTAS (CATEGORIAS, FAVS, HIST)
-    // ==========================================
-    function criarCardItem(pt, en, mostrarRemoverHist) {
-      const favs = obterLista("ingles_favoritos");
-      const ehFav = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
-
-      const card = document.createElement("div");
-      card.className = "phrase-card";
-
-      const info = document.createElement("div");
-      info.className = "phrase-info";
-      info.innerHTML = '<div class="phrase-pt">' + pt + '</div><div class="phrase-en">' + en + '</div>';
-      info.onclick = function() {
-        mudarAba("tradutor");
-        document.getElementById("wordInput").value = pt;
-        mostrarResultado(pt, en);
-        falarIngles();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-
-      const btnSpeak = document.createElement("button");
-      btnSpeak.className = "icon-btn";
-      btnSpeak.textContent = "🔊";
-      btnSpeak.onclick = function() {
-        textoAtualPortugues = pt;
-        textoAtualIngles = en;
-        falarIngles();
-      };
-
-      const btnStar = document.createElement("button");
-      btnStar.className = "icon-btn";
-      btnStar.textContent = ehFav ? "⭐" : "☆";
-      btnStar.onclick = function() {
-        alternarFavorito(pt, en);
-      };
-
-      actions.appendChild(btnSpeak);
-      actions.appendChild(btnStar);
-      card.appendChild(info);
-      card.appendChild(actions);
-      return card;
-    }
-
-    function selecionarCategoria(cat, el) {
-      categoriaAtual = cat;
-      document.querySelectorAll(".cat-pill").forEach(function(p) { p.classList.remove("active"); });
-      if (el) el.classList.add("active");
-      renderizarCategorias();
-    }
-
-    function renderizarCategorias() {
-      const lista = document.getElementById("phrasesList");
-      lista.innerHTML = "";
-      const itens = bancoCategorias[categoriaAtual] || [];
-      itens.forEach(function(item) {
-        lista.appendChild(criarCardItem(item.pt, item.en));
-      });
-    }
-
-    function renderizarFavoritos() {
-      const lista = document.getElementById("favList");
-      lista.innerHTML = "";
-      const favs = obterLista("ingles_favoritos");
-      if (favs.length === 0) {
-        lista.innerHTML = '<div class="empty-msg">Você ainda não salvou nenhuma palavra.<br>Toque na estrela ⭐ ao lado de qualquer frase para guardar aqui e treinar no Quiz!</div>';
-        return;
-      }
-      favs.forEach(function(item) {
-        lista.appendChild(criarCardItem(item.pt, item.en));
-      });
-    }
-
-    function renderizarHistorico() {
-      const lista = document.getElementById("histList");
-      lista.innerHTML = "";
-      const hist = obterLista("ingles_historico");
-      if (hist.length === 0) {
-        lista.innerHTML = '<div class="empty-msg">Suas últimas 20 palavras pesquisadas na lupa aparecerão aqui.</div>';
-        return;
-      }
-      hist.forEach(function(item) {
-        lista.appendChild(criarCardItem(item.pt, item.en));
-      });
-    }
-
     // ==========================================
     // TRADUÇÃO BLINDADA (CAPACITOR HTTP + 2 APIS)
     // ==========================================
@@ -582,7 +416,6 @@
     }
 
     async function fazerRequisicaoJson(url) {
-      // 1. Tenta via CapacitorHttp nativo (ignora bloqueio CORS do Android)
       try {
         const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
         if (capHttp) {
@@ -593,7 +426,6 @@
         }
       } catch (e) {}
 
-      // 2. Fallback via fetch padrão
       const res = await fetch(url);
       return await res.json();
     }
@@ -610,7 +442,6 @@
         return;
       }
 
-      // Verifica primeiro no banco offline de todas as categorias
       const busca = p.toLowerCase();
       let achouOffline = null;
       Object.keys(bancoCategorias).forEach(function(cat) {
@@ -630,19 +461,17 @@
 
       let traducaoFinal = "";
 
-      // Tentativa 1: Google Translate público (rápido e sem limite rígido)
       try {
-        const urlGoogle = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&q=" + encodeURIComponent(p);
+        const urlGoogle = "https://googleapis.com" + encodeURIComponent(p);
         const dataG = await fazerRequisicaoJson(urlGoogle);
         if (dataG && dataG[0] && dataG[0][0] && dataG[0][0][0]) {
           traducaoFinal = dataG[0].map(function(parte) { return parte[0]; }).join("");
         }
       } catch (e) {}
 
-      // Tentativa 2: MyMemory API (reserva)
       if (!traducaoFinal) {
         try {
-          const urlMy = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(p) + "&langpair=pt|en";
+          const urlMy = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
           const dataM = await fazerRequisicaoJson(urlMy);
           if (dataM && dataM.responseData && dataM.responseData.translatedText) {
             traducaoFinal = dataM.responseData.translatedText;
@@ -664,13 +493,43 @@
     }
 
     // ==========================================
-    // MODO TREINO / QUIZ DE MEMORIZAÇÃO
+    // MODO TREINO / QUIZ E VERBOS DESBLOQUEADOS
     // ==========================================
+    function verbosDesbloqueados() {
+      let qtd = Math.floor(pontosQuiz / 300);
+      return verbos.slice(0, qtd);
+    }
+
+    function renderizarVerbos() {
+      const container = document.getElementById("verbosList");
+      if (!container) return;
+      container.innerHTML = "";
+      const liberados = verbosDesbloqueados();
+
+      verbos.forEach(function(v, idx) {
+        const desbloqueado = idx < liberados.length;
+        const pontosNecessarios = (idx + 1) * 300;
+        const card = document.createElement("div");
+        card.className = "verbo-card" + (desbloqueado ? "" : " locked");
+
+        if (desbloqueado) {
+          card.innerHTML =
+            '<div class="verbo-header">✅ ' + v.nome + ' (Desbloqueado!)</div>' +
+            '<div class="verbo-texto">' + v.texto + '</div>';
+        } else {
+          card.innerHTML =
+            '<div class="verbo-header">🔒 ' + v.nome + ' — Bloqueado</div>' +
+            '<div class="verbo-texto">Alcance <strong>' + pontosNecessarios + ' pontos</strong> no Quiz para liberar este verbo e aprender como usar!</div>';
+        }
+        container.appendChild(card);
+      });
+    }
+
     function gerarPerguntaQuiz() {
       document.getElementById("quizFeedback").textContent = "";
       document.getElementById("quizPontos").textContent = "🏆 Pontos: " + pontosQuiz;
+      renderizarVerbos();
 
-      // Junta todas as frases das categorias + favoritos salvos pelo usuário
       let pool = [];
       Object.keys(bancoCategorias).forEach(function(cat) {
         pool = pool.concat(bancoCategorias[cat]);
@@ -684,14 +543,12 @@
         document.getElementById("quizFonte").textContent = "Modo: Geral";
       }
 
-      // Escolhe a pergunta (prioriza favoritos se existirem)
       const basePergunta = favs.length > 0 && Math.random() < 0.6 ? favs : pool;
       const sorteada = basePergunta[Math.floor(Math.random() * basePergunta.length)];
       respostaCertaAtual = sorteada.en;
 
       document.getElementById("quizPergunta").textContent = 'Como se diz "' + sorteada.pt + '" em inglês?';
 
-      // Monta 3 opções erradas diferentes
       let opcoes = [sorteada.en];
       while (opcoes.length < 4) {
         const candidata = pool[Math.floor(Math.random() * pool.length)].en;
@@ -700,7 +557,6 @@
         }
       }
 
-      // Embaralha as 4 opções
       opcoes.sort(function() { return Math.random() - 0.5; });
 
       const containerOpcoes = document.getElementById("quizOpcoes");
@@ -716,11 +572,18 @@
 
           if (opt === respostaCertaAtual) {
             btn.classList.add("correct");
+            const antes = Math.floor(pontosQuiz / 300);
             pontosQuiz += 10;
+            const depois = Math.floor(pontosQuiz / 300);
             localStorage.setItem("quiz_pontos", pontosQuiz);
             document.getElementById("quizPontos").textContent = "🏆 Pontos: " + pontosQuiz;
             document.getElementById("quizFeedback").style.color = "#15803D";
-            document.getElementById("quizFeedback").textContent = "✅ Acertou! +10 pontos";
+            if (depois > antes && depois <= verbos.length) {
+              document.getElementById("quizFeedback").textContent = "🎉 +10 pontos! Você desbloqueou o verbo " + verbos[depois - 1].nome + "!";
+            } else {
+              document.getElementById("quizFeedback").textContent = "✅ Acertou! +10 pontos";
+            }
+            renderizarVerbos();
             falarTexto(opt, "en-US");
           } else {
             btn.classList.add("wrong");
@@ -770,7 +633,7 @@
       } catch (e) {}
 
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
-      const ttsUrl = "https://api.streamelements.com/kappa/v2/speech?voice=" + voz + "&text=" + encodeURIComponent(texto);
+      const ttsUrl = "https://streamelements.com" + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
       audio.play().catch(function() {});
     }
@@ -802,8 +665,7 @@
 
     function alternarMusica() {
       const btn = document.getElementById("btnMusic");
-      if (musicaTocando) {
-        clearInterval(musicaIntervalo);
+      if (musicaTocando) {        clearInterval(musicaIntervalo);
         musicaTocando = false;
         btn.textContent = "🎸 Violão desligado (Toque para ligar)";
       } else {
@@ -822,9 +684,6 @@
       }
     }
 
-    // ==========================================
-    // CONTROLE DE ASSINATURA GOOGLE PLAY
-    // ==========================================
     function liberarApp() {
       localStorage.setItem("assinatura_ativa", "true");
       localStorage.setItem("ultimo_acesso_internet", Date.now());
@@ -916,7 +775,9 @@
     atualizarStreak();
     carregarPalavraDoDia();
     renderizarCategorias();
+    renderizarVerbos();
     inicializarAssinatura();
   </script>
 </body>
 </html>
+
