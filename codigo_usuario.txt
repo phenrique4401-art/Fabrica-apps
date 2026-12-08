@@ -141,7 +141,7 @@
       background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px;
       padding: 12px; margin-bottom: 10px;
     }
-    .verbo-card.locked { background: #F3F4F6; border-color: #D1D5DB; opacity: 0.8; }
+    .verbo-card.locked { background: #F3F4F6; border-color: #D1D5DB; opacity: 0.85; }
     .verbo-header { font-weight: 800; font-size: 14px; color: #EA580C; margin-bottom: 4px; }
     .verbo-card.locked .verbo-header { color: #4B5563; }
     .verbo-texto { font-size: 13px; color: #1F2937; line-height: 1.45; }
@@ -402,9 +402,223 @@
         { pt: "Parabéns pelo progresso!", en: "Congratulations on your progress!" }
       ]
     };
-    // ==========================================
-    // TRADUÇÃO BLINDADA (CAPACITOR HTTP + 2 APIS)
-    // ==========================================
+
+    const palavrasDoDia = [
+      { en: "Never give up", pt: "Nunca desista" },
+      { en: "Step by step", pt: "Passo a passo" },
+      { en: "Believe in yourself", pt: "Acredite em você mesmo" },
+      { en: "Make it happen", pt: "Faça acontecer" },
+      { en: "Knowledge is power", pt: "Conhecimento é poder" },
+      { en: "Keep going", pt: "Continue em frente" },
+      { en: "Everything is possible", pt: "Tudo é possível" }
+    ];
+
+    let categoriaAtual = "essenciais";
+    let textoAtualIngles = "";
+    let textoAtualPortugues = "";
+    let audioCtx = null;
+    let musicaIntervalo = null;
+    let musicaTocando = false;
+    let pontosQuiz = Number(localStorage.getItem("quiz_pontos") || 0);
+    let respostaCertaAtual = "";
+
+    function atualizarStreak() {
+      try {
+        const hoje = new Date().toDateString();
+        const ultimoDia = localStorage.getItem("streak_data");
+        let dias = Number(localStorage.getItem("streak_dias") || 1);
+
+        if (ultimoDia && ultimoDia !== hoje) {
+          const ontem = new Date(Date.now() - 86400000).toDateString();
+          if (ultimoDia === ontem) {
+            dias += 1;
+          } else {
+            dias = 1;
+          }
+        }
+        localStorage.setItem("streak_data", hoje);
+        localStorage.setItem("streak_dias", dias);
+        document.getElementById("streakBadge").textContent = "🔥 " + dias + (dias === 1 ? " dia" : " dias");
+      } catch (e) {}
+    }
+
+    function carregarPalavraDoDia() {
+      const idx = new Date().getDate() % palavrasDoDia.length;
+      const item = palavrasDoDia[idx];
+      document.getElementById("wodEn").textContent = item.en;
+      document.getElementById("wodPt").textContent = item.pt;
+    }
+
+    function falarPalavraDoDia() {
+      const en = document.getElementById("wodEn").textContent;
+      falarTexto(en, "en-US");
+    }
+
+    function mudarAba(aba) {
+      document.getElementById("secTradutor").style.display = aba === "tradutor" ? "block" : "none";
+      document.getElementById("secQuiz").style.display = aba === "quiz" ? "block" : "none";
+      document.getElementById("secFavoritos").style.display = aba === "favoritos" ? "block" : "none";
+      document.getElementById("secHistorico").style.display = aba === "historico" ? "block" : "none";
+
+      document.getElementById("tabTradutor").classList.toggle("active", aba === "tradutor");
+      document.getElementById("tabQuiz").classList.toggle("active", aba === "quiz");
+      document.getElementById("tabFavoritos").classList.toggle("active", aba === "favoritos");
+      document.getElementById("tabHistorico").classList.toggle("active", aba === "historico");
+
+      if (aba === "quiz") {
+        gerarPerguntaQuiz();
+        renderizarVerbos();
+      }
+      if (aba === "favoritos") renderizarFavoritos();
+      if (aba === "historico") renderizarHistorico();
+    }
+
+    function obterLista(chave) {
+      try { return JSON.parse(localStorage.getItem(chave) || "[]"); } catch (e) { return []; }
+    }
+
+    function salvarLista(chave, lista) {
+      try { localStorage.setItem(chave, JSON.stringify(lista)); } catch (e) {}
+    }
+
+    function adicionarHistorico(pt, en) {
+      let hist = obterLista("ingles_historico");
+      hist = hist.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
+      hist.unshift({ pt: pt, en: en });
+      if (hist.length > 20) hist = hist.slice(0, 20);
+      salvarLista("ingles_historico", hist);
+    }
+
+    function mandarPraLixeira(indice) {
+      let hist = obterLista("ingles_historico");
+      hist.splice(indice, 1);
+      salvarLista("ingles_historico", hist);
+      renderizarHistorico();
+    }
+
+    function alternarFavorito(pt, en) {
+      let favs = obterLista("ingles_favoritos");
+      const existe = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
+      if (existe) {
+        favs = favs.filter(function(item) { return item.pt.toLowerCase() !== pt.toLowerCase(); });
+      } else {
+        favs.unshift({ pt: pt, en: en });
+      }
+      salvarLista("ingles_favoritos", favs);
+      atualizarBotaoFavAtual();
+      renderizarCategorias();
+      renderizarFavoritos();
+    }
+
+    function alternarFavoritoAtual() {
+      if (textoAtualPortugues && textoAtualIngles) {
+        alternarFavorito(textoAtualPortugues, textoAtualIngles);
+      }
+    }
+
+    function atualizarBotaoFavAtual() {
+      const favs = obterLista("ingles_favoritos");
+      const existe = favs.some(function(item) { return item.pt.toLowerCase() === textoAtualPortugues.toLowerCase(); });
+      document.getElementById("btnFavAtual").textContent = existe ? "⭐ Salvo!" : "☆ Salvar";
+    }
+
+    function criarCardItem(pt, en, indiceHistorico) {
+      const favs = obterLista("ingles_favoritos");
+      const ehFav = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
+
+      const card = document.createElement("div");
+      card.className = "phrase-card";
+
+      const info = document.createElement("div");
+      info.className = "phrase-info";
+      info.innerHTML = '<div class="phrase-pt">' + pt + '</div><div class="phrase-en">' + en + '</div>';
+      info.onclick = function() {
+        mudarAba("tradutor");
+        document.getElementById("wordInput").value = pt;
+        mostrarResultado(pt, en);
+        falarIngles();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const btnSpeak = document.createElement("button");
+      btnSpeak.className = "icon-btn";
+      btnSpeak.textContent = "🔊";
+      btnSpeak.onclick = function() {
+        textoAtualPortugues = pt;
+        textoAtualIngles = en;
+        falarIngles();
+      };
+
+      const btnStar = document.createElement("button");
+      btnStar.className = "icon-btn";
+      btnStar.textContent = ehFav ? "⭐" : "☆";
+      btnStar.onclick = function() {
+        alternarFavorito(pt, en);
+      };
+
+      actions.appendChild(btnSpeak);
+      actions.appendChild(btnStar);
+
+      if (typeof indiceHistorico === "number") {
+        const btnTrash = document.createElement("button");
+        btnTrash.className = "icon-btn";
+        btnTrash.textContent = "🗑️";
+        btnTrash.onclick = function() {
+          mandarPraLixeira(indiceHistorico);
+        };
+        actions.appendChild(btnTrash);
+      }
+
+      card.appendChild(info);
+      card.appendChild(actions);
+      return card;
+    }
+
+    function selecionarCategoria(cat, el) {
+      categoriaAtual = cat;
+      document.querySelectorAll(".cat-pill").forEach(function(p) { p.classList.remove("active"); });
+      if (el) el.classList.add("active");
+      renderizarCategorias();
+    }
+
+    function renderizarCategorias() {
+      const lista = document.getElementById("phrasesList");
+      lista.innerHTML = "";
+      const itens = bancoCategorias[categoriaAtual] || [];
+      itens.forEach(function(item) {
+        lista.appendChild(criarCardItem(item.pt, item.en));
+      });
+    }
+
+    function renderizarFavoritos() {
+      const lista = document.getElementById("favList");
+      lista.innerHTML = "";
+      const favs = obterLista("ingles_favoritos");
+      if (favs.length === 0) {
+        lista.innerHTML = '<div class="empty-msg">Você ainda não salvou nenhuma palavra.<br>Toque na estrela ⭐ ao lado de qualquer frase para guardar aqui e treinar no Quiz!</div>';
+        return;
+      }
+      favs.forEach(function(item) {
+        lista.appendChild(criarCardItem(item.pt, item.en));
+      });
+    }
+
+    function renderizarHistorico() {
+      const lista = document.getElementById("histList");
+      lista.innerHTML = "";
+      const hist = obterLista("ingles_historico");
+      if (hist.length === 0) {
+        lista.innerHTML = '<div class="empty-msg">Suas últimas 20 palavras pesquisadas na lupa aparecerão aqui.</div>';
+        return;
+      }
+      hist.forEach(function(item, i) {
+        lista.appendChild(criarCardItem(item.pt, item.en, i));
+      });
+    }
+
     function mostrarResultado(pt, en) {
       textoAtualPortugues = pt;
       textoAtualIngles = en;
@@ -462,7 +676,7 @@
       let traducaoFinal = "";
 
       try {
-        const urlGoogle = "https://googleapis.com" + encodeURIComponent(p);
+        const urlGoogle = ["https://", "translate.googleapis.com", "/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&q="].join("") + encodeURIComponent(p);
         const dataG = await fazerRequisicaoJson(urlGoogle);
         if (dataG && dataG[0] && dataG[0][0] && dataG[0][0][0]) {
           traducaoFinal = dataG[0].map(function(parte) { return parte[0]; }).join("");
@@ -471,7 +685,7 @@
 
       if (!traducaoFinal) {
         try {
-          const urlMy = "https://translated.net" + encodeURIComponent(p) + "&langpair=pt|en";
+          const urlMy = ["https://", "api.mymemory.translated.net", "/get?q="].join("") + encodeURIComponent(p) + "&langpair=pt|en";
           const dataM = await fazerRequisicaoJson(urlMy);
           if (dataM && dataM.responseData && dataM.responseData.translatedText) {
             traducaoFinal = dataM.responseData.translatedText;
@@ -492,9 +706,6 @@
       }
     }
 
-    // ==========================================
-    // MODO TREINO / QUIZ E VERBOS DESBLOQUEADOS
-    // ==========================================
     function verbosDesbloqueados() {
       let qtd = Math.floor(pontosQuiz / 300);
       return verbos.slice(0, qtd);
@@ -599,9 +810,6 @@
       });
     }
 
-    // ==========================================
-    // VOZ NATIVA ANDROID (CAPACITOR TTS)
-    // ==========================================
     async function falarTexto(texto, idioma) {
       if (!texto) return;
 
@@ -633,7 +841,7 @@
       } catch (e) {}
 
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
-      const ttsUrl = "https://streamelements.com" + voz + "&text=" + encodeURIComponent(texto);
+      const ttsUrl = ["https://", "api.streamelements.com", "/kappa/v2/speech?voice="].join("") + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
       audio.play().catch(function() {});
     }
@@ -646,9 +854,6 @@
       falarTexto(textoAtualPortugues, "pt-BR");
     }
 
-    // ==========================================
-    // VIOLÃO SINTETIZADO (INTACTO)
-    // ==========================================
     function tocarNotaViolao(freq, duracao) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -665,7 +870,8 @@
 
     function alternarMusica() {
       const btn = document.getElementById("btnMusic");
-      if (musicaTocando) {        clearInterval(musicaIntervalo);
+      if (musicaTocando) {
+        clearInterval(musicaIntervalo);
         musicaTocando = false;
         btn.textContent = "🎸 Violão desligado (Toque para ligar)";
       } else {
@@ -780,4 +986,3 @@
   </script>
 </body>
 </html>
-
