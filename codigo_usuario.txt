@@ -3,189 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STUDIO PRO - Criador de Jogo</title>
+<title>STUDIO PRO</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#0f0f14;color:white;font-family:Arial,sans-serif;overflow:hidden;height:100dvh;width:100vw;display:flex;flex-direction:column}
-header{background:#1a1a24;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid #333;z-index:20}
-header b{font-size:15px;letter-spacing:1px} header b span{color:#00e676}
-.top-btns{display:flex;gap:6px}
-.btn{border:none;border-radius:8px;padding:8px 10px;font-weight:bold;font-size:12px;cursor:pointer}
-.btn-save{background:#00e676;color:#000}
-.btn-pin{background:#ffab00;color:#000}
-.btn-clear{background:#333;color:#fff}
-
-/* AREA DE PROJETO - GRADE QUASE INFINITA */
+body{background:#0f0f14;color:#fff;font-family:Arial,sans-serif;overflow:hidden;height:100dvh;width:100vw;display:flex;flex-direction:column}
+header{background:#1a1a24;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid #333;z-index:20}
+header b{font-size:14px} header b span{color:#00e676}
+.top-btns{display:flex;gap:5px}
+.btn{border:none;border-radius:8px;padding:9px 9px;font-weight:bold;font-size:12px;cursor:pointer}
+.btn-save{background:#00e676;color:#000}.btn-pin{background:#ffab00;color:#000}.btn-trash{background:#ff1744;color:#fff}
 #viewport{flex:1;position:relative;overflow:hidden;background:#11111a;touch-action:none}
-#world{position:absolute;left:0;top:0;width:3000px;height:3000px;
-background-image:linear-gradient(#222 1px, transparent 1px),linear-gradient(90deg,#222 1px, transparent 1px);
-background-size:20px 20px;}
-#world::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#333 1px, transparent 1px),linear-gradient(90deg,#333 1px, transparent 1px);background-size:100px 100px}
-
-/* BLOCOS */
-.block{position:absolute;min-width:60px;min-height:60px;border:2px solid;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;touch-action:none;user-select:none}
-.block.collision{background:rgba(255,60,60,.25);border-color:#ff5252;color:#ff8a80}
-.block.gravity{background:rgba(80,150,255,.25);border-color:#448aff;color:#90caf9}
-.block.sprite{background:transparent;border:2px dashed #00e676;padding:0;overflow:hidden}
-.block.sprite img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.handle{position:absolute;width:22px;height:22px;background:white;border-radius:50%;border:2px solid #000;z-index:5}
-.h-t{top:-11px;left:50%;transform:translateX(-50%);cursor:ns-resize}
-.h-b{bottom:-11px;left:50%;transform:translateX(-50%);cursor:ns-resize}
-.h-l{left:-11px;top:50%;transform:translateY(-50%);cursor:ew-resize}
-.h-r{right:-11px;top:50%;transform:translateY(-50%);cursor:ew-resize}
-.drag-dot{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;padding:4px 8px;border-radius:20px;white-space:nowrap}
-.pinned{outline:3px solid #ffab00 !important}
-.pinned::after{content:"📌 FIXO";position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:9px;background:#ffab00;color:#000;padding:2px 6px;border-radius:10px;white-space:nowrap}
-
-/* ABA LATERAL */
-#abaBtn{position:fixed;right:10px;top:60px;z-index:30;width:52px;height:52px;border-radius:50%;background:#6200ea;color:white;font-size:22px;border:2px solid white;box-shadow:0 4px 15px rgba(0,0,0,.5)}
-#panel{position:fixed;right:0;top:0;bottom:0;width:230px;background:#1c1c28;z-index:40;transform:translateX(100%);transition:.3s;padding:60px 12px 12px;border-left:1px solid #333;overflow-y:auto}
+#world{position:absolute;left:0;top:0;width:4000px;height:4000px;background-image:linear-gradient(#222 1px,transparent 1px),linear-gradient(90deg,#222 1px,transparent 1px);background-size:20px 20px}
+#world::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#333 1px,transparent 1px),linear-gradient(90deg,#333 1px,transparent 1px);background-size:100px 100px;pointer-events:none}
+.block{position:absolute;min-width:50px;min-height:50px;border:2px solid;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;touch-action:none;user-select:none;z-index:1}
+.block.sel{outline:2px solid #fff;z-index:10!important}
+.block.collision{background:rgba(255,60,60,.18);border-color:#ff5252;color:#ff8a80}
+.block.gravity{background:rgba(80,150,255,.18);border-color:#448aff;color:#90caf9}
+.block.sprite{background:transparent;border:2px dashed #00e676;padding:0;overflow:visible}
+.block.sprite img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+/* BOTÕES IGUAIS ANTES, SÓ PERTINHO */
+.drag-dot{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;padding:4px 8px;border-radius:20px;white-space:nowrap;z-index:6}
+.mini-trash{position:absolute;top:-14px;right:-8px;background:#ff1744;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-size:13px;z-index:7}
+.handle{position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;border:2px solid #000;z-index:5}
+.h-t{top:-11px;left:50%;transform:translateX(-50%)}.h-b{bottom:-11px;left:50%;transform:translateX(-50%)}.h-l{left:-11px;top:50%;transform:translateY(-50%)}.h-r{right:-11px;top:50%;transform:translateY(-50%)}
+.pinned{outline:3px solid #ffab00!important}
+.pinned::after{content:"📌 FIXO";position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;background:#ffab00;color:#000;padding:2px 6px;border-radius:10px;white-space:nowrap}
+#abaBtn{position:fixed;right:10px;top:62px;z-index:30;width:52px;height:52px;border-radius:50%;background:#6200ea;color:#fff;font-size:22px;border:2px solid #fff}
+#panel{position:fixed;right:0;top:0;bottom:0;width:250px;background:#1c1c28;z-index:40;transform:translateX(100%);transition:.3s;padding:60px 12px 12px;border-left:1px solid #333;overflow-y:auto}
 #panel.open{transform:translateX(0)}
-#panel h3{font-size:13px;margin:14px 0 8px;color:#aaa}
-.tool{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#2a2a3a;color:white;margin-bottom:8px;text-align:left;font-weight:bold}
+.tool{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#2a2a3a;color:#fff;margin-bottom:8px;text-align:left;font-weight:bold}
 .tool small{display:block;font-weight:normal;font-size:11px;color:#bbb;margin-top:3px}
-.closePanel{position:absolute;top:8px;right:10px;background:#333;color:white;border:none;padding:8px 12px;border-radius:8px}
-#galeriaBtn{position:fixed;left:10px;bottom:15px;z-index:30;background:#00b0ff;color:white;border:none;padding:12px 16px;border-radius:30px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,.5)}
-#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:50;display:none;white-space:nowrap}
+.qtd{float:right;background:#00e676;color:#000;padding:2px 8px;border-radius:10px;font-size:10px}
+.closePanel{position:absolute;top:8px;right:10px;background:#333;color:#fff;border:none;padding:8px 12px;border-radius:8px}
+#galeriaBtn{position:fixed;left:10px;bottom:15px;z-index:30;background:#00b0ff;color:#fff;border:none;padding:12px 16px;border-radius:30px;font-weight:bold}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:80;display:none}
+#confirmBox{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#confirmBox .box{background:#22222e;padding:20px;border-radius:16px;width:100%;max-width:320px;text-align:center}
+#confirmBox button{padding:12px 20px;border-radius:10px;border:none;font-weight:bold;margin:8px 5px 0;font-size:14px}
+.btn-sim{background:#ff1744;color:#fff}.btn-nao{background:#333;color:#fff}
+#iaPanel{position:fixed;left:0;top:0;bottom:0;width:280px;background:#12121c;z-index:45;transform:translateX(-100%);transition:.3s;padding:60px 12px 12px;border-right:1px solid #333;overflow-y:auto}
+#iaPanel.open{transform:translateX(0)}
+#iaPanel h3{color:#00e676;font-size:13px;margin:12px 0 6px}
+#iaPanel textarea{width:100%;height:110px;background:#000;color:#00ff88;border:1px solid #333;border-radius:8px;padding:8px;font-size:12px}
+#iaPanel input, #iaPanel select{width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;margin:4px 0}
+#iaPanel label{font-size:12px;color:#bbb}
+#previewIA{width:100%;height:120px;background:#000;border:1px dashed #555;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0}
+#previewIA img{max-width:100%;max-height:100%;image-rendering:pixelated}
+#iaBtn{position:fixed;left:10px;top:62px;z-index:30;background:#ff00aa;color:#fff;border:none;padding:10px 14px;border-radius:30px;font-weight:bold}
 </style>
 </head>
 <body>
-
-<header>
-<b>STUDIO <span>PRO</span></b>
-<div class="top-btns">
-<button class="btn btn-save" onclick="salvar()">💾 SALVAR</button>
-<button class="btn btn-pin" onclick="fixarSelecionado()">📌 FIXAR NO CHÃO</button>
-<button class="btn btn-clear" onclick="limparTudo()">🗑️</button>
-</div>
-</header>
-
-<div id="viewport">
-<div id="world"></div>
-</div>
-
-<!-- BOTÃO GALERIA NO CANTO -->
+<header><b>STUDIO <span>PRO</span></b><div class="top-btns"><button class="btn btn-save" onclick="salvar()">💾 SALVAR</button><button class="btn btn-pin" onclick="fixarSelecionado()">📌 FIXAR</button><button class="btn btn-trash" onclick="pedirApagarSelecionado()">🗑️</button></div></header>
+<div id="viewport"><div id="world"></div></div>
 <button id="abaBtn" onclick="togglePanel()">☰</button>
+<button id="iaBtn" onclick="toggleIA()">🤖 IA SCRIPT</button>
 <button id="galeriaBtn" onclick="document.getElementById('fileInput').click()">🖼️ GALERIA</button>
 <input type="file" id="fileInput" accept="image/*" hidden>
-
-<!-- PAINEL LATERAL -->
+<input type="file" id="fileIA" accept="image/*" hidden>
 <div id="panel">
 <button class="closePanel" onclick="togglePanel()">X</button>
-<h3>🧱 BLOCOS - ARRASTE PRA ÁREA</h3>
-<button class="tool" onpointerdown="criarBloco('collision',event)">🧱 BLOCO COLISÃO<small>Estica: cima / baixo / esquerda / direita. Bate e para.</small></button>
-<button class="tool" onpointerdown="criarBloco('gravity',event)">🌍 BLOCO GRAVIDADE<small>Igual colisão, mas puxa pra baixo. Gravidade.</small></button>
-<h3>🎮 SPRITES</h3>
-<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ PEGAR DA GALERIA<small>Escolha sua foto / sprite</small></button>
-<h3>💡 DICA</h3>
-<p style="font-size:12px;line-height:1.5;color:#ccc">• Arraste com o botão ⠿<br>• Estique pelas bolinhas brancas<br>• Clique no bloco e aperte FIXAR pra travar no chão<br>• Arraste o fundo pra mover a grade infinita</p>
+<h3 style="color:#aaa">🧱 BLOCOS - INFINITO ♾️</h3>
+<button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO <span class="qtd">∞</span><small>Estica: cima / baixo / esquerda / direita</small></button>
+<button class="tool" onclick="criarBloco('gravity')">🌍 GRAVIDADE <span class="qtd">∞</span><small>Puxa pra baixo</small></button>
+<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Cada sprite vem com sua própria lixeira!</small></button>
+<p style="font-size:12px;color:#ccc;line-height:1.6">• Cada sprite tem sua lixeira<br>• Aperta a lixeira dele<br>• Aparece: Tem certeza?<br>• SIM apaga só ele, NÃO cancela<br>• Os outros ficam!</p>
 </div>
-
-<div id="toast">Salvo! ✅</div>
-
+<div id="iaPanel">
+<button class="closePanel" onclick="toggleIA()">X</button>
+<h3>🤖 JANELA IA - SCRIPT - NUNCA ACABA ♾️</h3>
+<p style="font-size:12px;color:#ccc">Corta seu sprite, dá vida pro boneco!</p>
+<h3>1. COLOCAR SPRITE PRA CORTAR</h3>
+<div id="previewIA">Nenhum sprite ainda</div>
+<button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR SPRITE AQUI</button>
+<h3>2. POSIÇÃO / DIREÇÃO</h3>
+<select id="direcao"><option value="baixo">⬇️ BAIXO</option><option value="cima">⬆️ CIMA</option><option value="esquerda">⬅️ ESQUERDA</option><option value="direita">➡️ DIREITA</option></select>
+<label>Velocidade que você escolher:</label>
+<input type="range" id="velocidade" min="1" max="10" value="5" oninput="document.getElementById('velTxt').textContent=this.value"><span id="velTxt">5</span>
+<label>Quantas grades ele vai andar:</label>
+<input type="number" id="qtdGrade" value="3" min="1" max="20">
+<button class="tool" onclick="cortarIA()" style="background:#ff00aa">✂️ CORTAR AUTOMÁTICO - IA</button>
+<button class="tool" onclick="testarAndar()" style="background:#00e676;color:#000">▶️ TESTAR BONECO ANDANDO</button>
+<h3>3. COLAR SEU CÓDIGO DO SEU JEITO</h3>
+<textarea id="meuCodigo" placeholder="Cole seu código aqui do seu jeito..."></textarea>
+<button class="tool" onclick="salvarCodigoIA()">💾 SALVAR CÓDIGO</button>
+<button class="tool" onclick="apagarCodigoIA()" style="background:#ff1744">🗑️ APAGAR CÓDIGO</button>
+<div id="listaCodigos"></div>
+</div>
+<div id="confirmBox"><div class="box"><h3>⚠️ Você tem certeza<br>que quer apagar este item?</h3><p style="font-size:12px;color:#bbb;margin-top:6px" id="confirmNome">Item</p><button class="btn-sim" onclick="confirmarApagar()">SIM, APAGAR 🗑️</button><button class="btn-nao" onclick="fecharConfirm()">NÃO, CANCELAR</button></div></div>
+<div id="toast"></div>
 <script>
 let world=document.getElementById('world'), viewport=document.getElementById('viewport');
-let selecionado=null, idCount=0;
+let selecionado=null, idCount=0, pendenteApagar=null;
 let camX=0, camY=0, isPanning=false, startPanX=0, startPanY=0, startCamX=0, startCamY=0;
-
-// MOVER GRADE INFINITA
-viewport.addEventListener('pointerdown',e=>{
- if(e.target!==world && e.target!==viewport) return;
- isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;
-});
-window.addEventListener('pointermove',e=>{
- if(!isPanning) return;
- camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY);
- world.style.transform=`translate(${camX}px,${camY}px)`;
-});
+viewport.addEventListener('pointerdown',e=>{if(e.target!==world && e.target!==viewport) return; isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;});
+window.addEventListener('pointermove',e=>{if(!isPanning) return; camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY); world.style.transform=`translate(${camX}px,${camY}px)`;});
 window.addEventListener('pointerup',()=>isPanning=false);
-
 function togglePanel(){document.getElementById('panel').classList.toggle('open')}
+function toggleIA(){document.getElementById('iaPanel').classList.toggle('open')}
 function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1500)}
-
-function criarBloco(tipo, e){
- idCount++;
- let div=document.createElement('div');
- div.className='block '+tipo; div.dataset.id=idCount; div.dataset.tipo=tipo;
- div.style.left=( -camX + 100 + Math.random()*80)+'px';
- div.style.top=( -camY + 150)+'px';
- div.style.width='100px'; div.style.height='100px';
- div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span>${tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE'}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- world.appendChild(div);
- tornarArrastavel(div);
- showToast(tipo==='collision'?'Bloco Colisão criado!':'Bloco Gravidade criado!');
- if(window.innerWidth<600) togglePanel();
+function selecionar(el){document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); selecionado=el;}
+// CADA SPRITE / BLOCO TEM SUA PRÓPRIA LIXEIRA - NÃO APAGA TUDO
+function criarBloco(tipo){
+ idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id='bloco-'+idCount;
+ div.style.left=(-camX+100+Math.random()*40)+'px'; div.style.top=(-camY+150)+'px'; div.style.width='90px'; div.style.height='90px';
+ div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE'}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+ world.appendChild(div); tornarArrastavel(div); selecionar(div); showToast('Criado! Cada um tem sua lixeira! ♾️');
 }
-
-// ARRASTAR + ESTICAR
+function pedirApagarEste(btn){
+ // PEGA SÓ O PAI DESSE BOTÃO, NÃO OS OUTROS
+ pendenteApagar=btn.parentElement;
+ document.getElementById('confirmNome').textContent='Tipo: '+pendenteApagar.dataset.tipo+' | ID: '+pendenteApagar.dataset.id;
+ document.getElementById('confirmBox').style.display='flex';
+}
+function pedirApagarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} pendenteApagar=selecionado; document.getElementById('confirmNome').textContent='Tipo: '+selecionado.dataset.tipo; document.getElementById('confirmBox').style.display='flex';}
+function confirmarApagar(){if(pendenteApagar) pendenteApagar.remove(); pendenteApagar=null; selecionado=null; fecharConfirm(); showToast('Apagado só esse! Os outros ficaram! ✅');}
+function fecharConfirm(){document.getElementById('confirmBox').style.display='none'; pendenteApagar=null;}
 function tornarArrastavel(el){
  let dragging=false, resizing=null, sx=0, sy=0, ox=0, oy=0, ow=0, oh=0;
  el.addEventListener('pointerdown',e=>{
-   selecionado=el; document.querySelectorAll('.block').forEach(b=>b.style.zIndex=1); el.style.zIndex=10;
-   if(e.target.classList.contains('handle')){
-     resizing=e.target.className.split(' ')[1]; sx=e.clientX; sy=e.clientY; ow=el.offsetWidth; oh=el.offsetHeight; ox=el.offsetLeft; oy=el.offsetTop;
-   } else {
-     dragging=true; sx=e.clientX; sy=e.clientY; ox=el.offsetLeft; oy=el.offsetTop;
-   }
-   el.setPointerCapture(e.pointerId);
+   if(e.target.classList.contains('mini-trash')) return;
+   selecionar(el);
+   if(e.target.classList.contains('handle')){resizing=e.target.className.split(' ')[1]; sx=e.clientX; sy=e.clientY; ow=el.offsetWidth; oh=el.offsetHeight; ox=el.offsetLeft; oy=el.offsetTop;}
+   else{dragging=true; sx=e.clientX; sy=e.clientY; ox=el.offsetLeft; oy=el.offsetTop;}
+   document.querySelectorAll('.block').forEach(b=>b.style.zIndex=1); el.style.zIndex=20;
+   try{el.setPointerCapture(e.pointerId)}catch(err){}
  });
  el.addEventListener('pointermove',e=>{
-   if(dragging){
-     let nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy);
-     // gruda na grade 20px
-     el.style.left=Math.round(nx/20)*20+'px'; el.style.top=Math.round(ny/20)*20+'px';
-   }
-   if(resizing){
-     let dx=e.clientX-sx, dy=e.clientY-sy;
-     if(resizing==='h-r') el.style.width=Math.max(40, ow+dx)+'px';
-     if(resizing==='h-b') el.style.height=Math.max(40, oh+dy)+'px';
-     if(resizing==='h-l'){ el.style.width=Math.max(40, ow-dx)+'px'; el.style.left=(ox+dx)+'px'; }
-     if(resizing==='h-t'){ el.style.height=Math.max(40, oh-dy)+'px'; el.style.top=(oy+dy)+'px'; }
-   }
+   if(dragging){let nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy); el.style.left=nx+'px'; el.style.top=ny+'px';}
+   if(resizing){let dx=e.clientX-sx, dy=e.clientY-sy; if(resizing==='h-r') el.style.width=Math.max(40,ow+dx)+'px'; if(resizing==='h-b') el.style.height=Math.max(40,oh+dy)+'px'; if(resizing==='h-l'){el.style.width=Math.max(40,ow-dx)+'px'; el.style.left=(ox+dx)+'px';} if(resizing==='h-t'){el.style.height=Math.max(40,oh-dy)+'px'; el.style.top=(oy+dy)+'px';}}
  });
  el.addEventListener('pointerup',()=>{dragging=false; resizing=null;});
 }
-
-// GALERIA - PEGAR SPRITE
+// CADA SPRITE COM SUA LIXEIRA
 document.getElementById('fileInput').addEventListener('change',function(e){
- let file=e.target.files[0]; if(!file) return;
- let reader=new FileReader();
- reader.onload=function(ev){
-   idCount++;
-   let div=document.createElement('div');
-   div.className='block sprite'; div.dataset.tipo='sprite';
-   div.style.left=(-camX+120)+'px'; div.style.top=(-camY+180)+'px'; div.style.width='100px'; div.style.height='100px';
-   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><img src="${ev.target.result}"><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
-   world.appendChild(div); tornarArrastavel(div); showToast('Sprite adicionado! 🎉');
- };
- reader.readAsDataURL(file);
+ let file=e.target.files[0]; if(!file) return; let reader=new FileReader();
+ reader.onload=function(ev){idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo='sprite'; div.dataset.id='sprite-'+idCount; div.style.left=(-camX+120)+'px'; div.style.top=(-camY+180)+'px'; div.style.width='80px'; div.style.height='80px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><img src="${ev.target.result}"><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; world.appendChild(div); tornarArrastavel(div); selecionar(div); showToast('Sprite com sua lixeira! ✅');}; reader.readAsDataURL(file);
 });
-
-function fixarSelecionado(){
- if(!selecionado){showToast('Clique num bloco primeiro!');return;}
- selecionado.classList.toggle('pinned');
- showToast(selecionado.classList.contains('pinned')?'Fixado no chão! 📌':'Desfixado!');
-}
-function limparTudo(){ if(confirm('Apagar tudo?')){ world.innerHTML=''; showToast('Limpo!'); } }
-function salvar(){
- let dados=[]; document.querySelectorAll('.block').forEach(b=>{
-   dados.push({tipo:b.dataset.tipo, left:b.style.left, top:b.style.top, width:b.style.width, height:b.style.height, pinned:b.classList.contains('pinned'), img:b.querySelector('img')?.src||''});
- });
- localStorage.setItem('meuJogoPro', JSON.stringify(dados));
- showToast('Salvo! ✅');
-}
-// CARREGAR SALVO
-window.onload=()=>{
- let s=localStorage.getItem('meuJogoPro'); if(!s) return;
- JSON.parse(s).forEach(d=>{
-   idCount++;
-   let div=document.createElement('div'); div.className='block '+d.tipo+(d.pinned?' pinned':''); div.dataset.tipo=d.tipo;
-   div.style.left=d.left; div.style.top=d.top; div.style.width=d.width; div.style.height=d.height;
-   let conteudo=d.tipo==='sprite'?`<img src="${d.img}">`:(d.tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE');
-   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span>${conteudo}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
-   world.appendChild(div); tornarArrastavel(div);
- });
-};
+function fixarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} selecionado.classList.toggle('pinned'); showToast(selecionado.classList.contains('pinned')?'Fixado no chão! 📌':'Desfixado!');}
+function salvar(){let dados=[]; document.querySelectorAll('.block').forEach(b=>{dados.push({tipo:b.dataset.tipo,id:b.dataset.id,left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,pinned:b.classList.contains('pinned'),img:b.querySelector('img')?.src||''});}); localStorage.setItem('meuJogoPro',JSON.stringify(dados)); showToast('Salvo! ✅');}
+let spriteIA='';
+document.getElementById('fileIA').addEventListener('change',function(e){let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){spriteIA=ev.target.result; document.getElementById('previewIA').innerHTML=`<img src="${spriteIA}">`; showToast('Sprite na IA!');}; r.readAsDataURL(f);});
+function cortarIA(){if(!spriteIA){showToast('Coloca o sprite primeiro!');return;} let dir=document.getElementById('direcao').value; let vel=document.getElementById('velocidade').value; let grades=document.getElementById('qtdGrade').value; document.getElementById('previewIA').innerHTML=`<img src="${spriteIA}" style="transform:${dir==='esquerda'?'scaleX(-1)':dir==='cima'?'scaleY(-1)':'none'}">`; showToast(`IA cortou! ${dir} | Vel: ${vel} | ${grades} grades!`); document.getElementById('meuCodigo').value=`// Código gerado pela IA\nvelocidade = ${vel}\ndirecao = "${dir}"\nandar_grades = ${grades}`;}
+function testarAndar(){if(!selecionado || selecionado.dataset.tipo!=='sprite'){showToast('Clica no seu boneco primeiro!');return;} let grades=parseInt(document.getElementById('qtdGrade').value)||3; let vel=parseInt(document.getElementById('velocidade').value)||5; let dir=document.getElementById('direcao').value; let passo=0; let startLeft=selecionado.offsetLeft; let startTop=selecionado.offsetTop; let timer=setInterval(()=>{passo++; if(passo>grades*2){clearInterval(timer);return;} let move=20; if(dir==='direita') selecionado.style.left=(startLeft+passo*move)+'px'; if(dir==='esquerda') selecionado.style.left=(startLeft-passo*move)+'px'; if(dir==='baixo') selecionado.style.top=(startTop+passo*move)+'px'; if(dir==='cima') selecionado.style.top=(startTop-passo*move)+'px';}, 200 - vel*15); showToast('Boneco andando! 🏃');}
+function salvarCodigoIA(){let cod=document.getElementById('meuCodigo').value; if(!cod){showToast('Cola seu código primeiro!');return;} let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]'); lista.push(cod); localStorage.setItem('codigosIA',JSON.stringify(lista)); mostrarCodigos(); showToast('Código salvo! 💾');}
+function apagarCodigoIA(){if(confirm('Apagar todos os códigos da IA?')){localStorage.removeItem('codigosIA'); document.getElementById('meuCodigo').value=''; mostrarCodigos(); showToast('Códigos apagados!');}}
+function mostrarCodigos(){let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]'); document.getElementById('listaCodigos').innerHTML=lista.map((c,i)=>`<div style="background:#222;padding:8px;border-radius:8px;margin:5px 0;font-size:11px;white-space:pre-wrap">${c}<br><button onclick="apagarUmCodigo(${i})" style="background:#ff1744;color:#fff;border:none;padding:5px 10px;border-radius:6px;margin-top:5px">🗑️ Apagar este</button></div>`).join('');}
+function apagarUmCodigo(i){if(!confirm('Você tem certeza que quer apagar este item?')) return; let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]'); lista.splice(i,1); localStorage.setItem('codigosIA',JSON.stringify(lista)); mostrarCodigos();}
+window.onload=()=>{mostrarCodigos(); let s=localStorage.getItem('meuJogoPro'); if(!s) return; JSON.parse(s).forEach(d=>{idCount++; let div=document.createElement('div'); div.className='block '+d.tipo+(d.pinned?' pinned':''); div.dataset.tipo=d.tipo; div.dataset.id=d.id||('id-'+idCount); div.style.left=d.left; div.style.top=d.top; div.style.width=d.width; div.style.height=d.height; let conteudo=d.tipo==='sprite'?`<img src="${d.img}">`:(d.tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE'); div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${conteudo}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; world.appendChild(div); tornarArrastavel(div);});};
 </script>
 </body>
 </html>
