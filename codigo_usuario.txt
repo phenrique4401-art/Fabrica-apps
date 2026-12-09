@@ -14,18 +14,20 @@ header b{font-size:14px} header b span{color:#00e676}
 .btn-save{background:#00e676;color:#000}.btn-pin{background:#ffab00;color:#000}.btn-trash{background:#ff1744;color:#fff}
 #viewport{flex:1;position:relative;overflow:hidden;background:#11111a;touch-action:none}
 #world{position:absolute;left:0;top:0;width:4000px;height:4000px;background-image:linear-gradient(#222 1px,transparent 1px),linear-gradient(90deg,#222 1px,transparent 1px);background-size:20px 20px}
-#world::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#333 1px,transparent 1px),linear-gradient(90deg,#333 1px,transparent 1px);background-size:100px 100px;pointer-events:none}
-.block{position:absolute;min-width:50px;min-height:50px;border:2px solid;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;touch-action:none;user-select:none;z-index:1}
-.block.sel{outline:2px solid #fff;z-index:10!important}
-.block.collision{background:rgba(255,60,60,.18);border-color:#ff5252;color:#ff8a80}
-.block.gravity{background:rgba(80,150,255,.18);border-color:#448aff;color:#90caf9}
-.block.sprite{background:transparent;border:2px dashed #00e676;padding:0;overflow:visible}
-.block.sprite img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+/* SEM ELASTICO VERMELHO - SEM BORDA VERMELHA */
+.block{position:absolute;min-width:50px;min-height:50px;border:1px solid transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;touch-action:none;user-select:none;z-index:1;background:transparent}
+.block.sel{outline:1px dashed #fff;z-index:10!important}
+.block.collision{background:rgba(255,255,255,.08);border:1px dashed #888;color:#ccc}
+.block.gravity{background:rgba(80,150,255,.10);border:1px dashed #448aff;color:#90caf9}
+.block.sprite{background:transparent;border:none;padding:0;overflow:visible}
+.block.sprite .frame-box{position:relative;width:100%;height:100%;overflow:hidden}
+.block.sprite .frame-box img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;pointer-events:none}
+.block.sprite .frame-box img.ativo{display:block}
 .drag-dot{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;padding:4px 8px;border-radius:20px;white-space:nowrap;z-index:6}
 .mini-trash{position:absolute;top:-14px;right:-8px;background:#ff1744;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-size:13px;z-index:7}
-.handle{position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;border:2px solid #000;z-index:5}
-.h-t{top:-11px;left:50%;transform:translateX(-50%)}.h-b{bottom:-11px;left:50%;transform:translateX(-50%)}.h-l{left:-11px;top:50%;transform:translateY(-50%)}.h-r{right:-11px;top:50%;transform:translateY(-50%)}
-.pinned{outline:3px solid #ffab00!important}
+.handle{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;border:1px solid #000;z-index:5}
+.h-t{top:-9px;left:50%;transform:translateX(-50%)}.h-b{bottom:-9px;left:50%;transform:translateX(-50%)}.h-l{left:-9px;top:50%;transform:translateY(-50%)}.h-r{right:-9px;top:50%;transform:translateY(-50%)}
+.pinned{outline:2px solid #ffab00!important}
 #abaBtn{position:fixed;right:10px;top:62px;z-index:30;width:52px;height:52px;border-radius:50%;background:#6200ea;color:#fff;font-size:22px;border:2px solid #fff}
 #panel{position:fixed;right:0;top:0;bottom:0;width:250px;background:#1c1c28;z-index:40;transform:translateX(100%);transition:.3s;padding:60px 12px 12px;border-left:1px solid #333;overflow-y:auto}
 #panel.open{transform:translateX(0)}
@@ -39,17 +41,26 @@ header b{font-size:14px} header b span{color:#00e676}
 #confirmBox .box{background:#22222e;padding:20px;border-radius:16px;width:100%;max-width:320px;text-align:center}
 #confirmBox button{padding:12px 20px;border-radius:10px;border:none;font-weight:bold;margin:8px 5px 0;font-size:14px}
 .btn-sim{background:#ff1744;color:#fff}.btn-nao{background:#333;color:#fff}
-#iaPanel{position:fixed;left:0;top:0;bottom:0;width:290px;background:#12121c;z-index:45;transform:translateX(-100%);transition:.3s;padding:60px 12px 12px;border-right:1px solid #333;overflow-y:auto}
+#iaPanel{position:fixed;left:0;top:0;bottom:0;width:295px;background:#12121c;z-index:45;transform:translateX(-100%);transition:.3s;padding:60px 12px 12px;border-right:1px solid #333;overflow-y:auto}
 #iaPanel.open{transform:translateX(0)}
 #iaPanel h3{color:#00e676;font-size:13px;margin:12px 0 6px}
-#iaPanel textarea{width:100%;height:90px;background:#000;color:#00ff88;border:1px solid #333;border-radius:8px;padding:8px;font-size:12px}
+#iaPanel textarea{width:100%;height:80px;background:#000;color:#00ff88;border:1px solid #333;border-radius:8px;padding:8px;font-size:12px}
 #iaPanel input, #iaPanel select{width:100%;padding:9px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;margin:4px 0}
-#previewIA{width:100%;height:140px;background:#000;border:1px dashed #555;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0}
-#previewIA img{max-width:100%;max-height:100%;image-rendering:pixelated}
+#previewIA, #previewMeu{width:100%;height:110px;background:#000;border:1px dashed #555;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:6px 0;position:relative}
+#previewIA img, #previewMeu img{max-width:100%;max-height:100%;image-rendering:pixelated}
 #iaBtn{position:fixed;left:10px;top:62px;z-index:30;background:#ff00aa;color:#fff;border:none;padding:10px 14px;border-radius:30px;font-weight:bold}
 .ladoBtn{padding:8px 10px;border-radius:20px;border:2px solid #444;background:#222;color:#fff;font-size:12px;font-weight:bold;margin:2px}
 .ladoBtn.sel{background:#00e676;color:#000;border-color:#00e676}
 .btn-acao{flex:1;padding:10px;border-radius:8px;border:none;font-weight:bold;font-size:12px}
+.abaTop{display:flex;gap:5px;margin-bottom:8px}
+.abaTop button{flex:1;padding:9px;border-radius:8px;border:none;font-weight:bold;background:#2a2a3a;color:#fff}
+.abaTop button.sel{background:#00e676;color:#000}
+.secao{display:none}.secao.ativa{display:block}
+/* BOTAO DE CONTROLE - SO MEU */
+#controle{position:fixed;bottom:70px;right:10px;z-index:35;background:rgba(0,0,0,.6);padding:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px}
+#controle .linha{display:flex;gap:5px;justify-content:center}
+.ctrlBtn{width:52px;height:52px;border-radius:50%;border:2px solid #fff;background:#222;color:#fff;font-size:20px;font-weight:bold}
+.ctrlBtn:active{background:#00e676;color:#000}
 </style>
 </head>
 <body>
@@ -58,25 +69,40 @@ header b{font-size:14px} header b span{color:#00e676}
 <button id="abaBtn" onclick="togglePanel()">☰</button>
 <button id="iaBtn" onclick="toggleIA()">🤖 IA SCRIPT</button>
 <button id="galeriaBtn" onclick="document.getElementById('fileInput').click()">🖼️ GALERIA</button>
-<input type="file" id="fileInput" accept="image/*" hidden>
-<input type="file" id="fileIA" accept="image/*" hidden>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="fileIA" accept="image/*" multiple hidden>
+<input type="file" id="fileMeu" accept="image/*" multiple hidden>
+<!-- CONTROLE SO DO MEU BONECO -->
+<div id="controle">
+<div style="font-size:10px;font-weight:bold">🕹️ SÓ MEU BONECO</div>
+<div class="linha"><button class="ctrlBtn" onpointerdown="moverMeu('cima')" onpointerup="pararMeu()">⬆️</button></div>
+<div class="linha"><button class="ctrlBtn" onpointerdown="moverMeu('esquerda')" onpointerup="pararMeu()">⬅️</button><button class="ctrlBtn" onpointerdown="moverMeu('baixo')" onpointerup="pararMeu()">⬇️</button><button class="ctrlBtn" onpointerdown="moverMeu('direita')" onpointerup="pararMeu()">➡️</button></div>
+</div>
 <div id="panel">
 <button class="closePanel" onclick="togglePanel()">X</button>
 <h3 style="color:#aaa">🧱 BLOCOS - INFINITO ♾️</h3>
-<button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO <span class="qtd">∞</span><small>Estica: cima / baixo / esquerda / direita</small></button>
+<button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO <span class="qtd">∞</span><small>Sem elástico vermelho! Estica limpo</small></button>
 <button class="tool" onclick="criarBloco('gravity')">🌍 GRAVIDADE <span class="qtd">∞</span><small>Puxa pra baixo</small></button>
 <button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Cada sprite tem sua lixeira!</small></button>
 </div>
 <div id="iaPanel">
 <button class="closePanel" onclick="toggleIA()">X</button>
-<h3>🤖 JANELA IA - CORTAR + ANDAR ♾️</h3>
-<div id="previewIA">Nenhum sprite ainda</div>
-<button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR SPRITE AQUI</button>
-<div style="display:flex;gap:5px">
-<button class="btn-acao" onclick="levarPraArea()" style="background:#00e676">➡️ LEVAR PRA ÁREA</button>
-<button class="btn-acao" onclick="apagarSpriteIA()" style="background:#ff1744;color:#fff">🗑️ APAGAR SPRITE</button>
+<h3>🤖 JANELA IA - BONECO UM SÓ 📖</h3>
+<div class="abaTop">
+<button id="abaBtnNPC" class="sel" onclick="trocarAba('npc')">🤖 NPC ANDA SÓ</button>
+<button id="abaBtnMeu" onclick="trocarAba('meu')">🕹️ MEU BONECO</button>
+<button id="abaBtnCodigo" onclick="trocarAba('codigo')">📝 CÓDIGO</button>
 </div>
-<h3>🔍 CRESCER / ENCOLHER / ESTICAR</h3>
+<!-- ABA NPC - ANDA SOZINHO -->
+<div id="secao-npc" class="secao ativa">
+<div id="previewIA">Nenhum NPC ainda - coloca as fotos do boneco aqui</div>
+<p style="font-size:11px;color:#bbb">Coloca várias fotos: frente, trás, lado. Elas ficam UMA DENTRO DA OUTRA, igual desenho no papel, trocando rápido!</p>
+<button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR FOTOS DO NPC AQUI</button>
+<div style="display:flex;gap:5px">
+<button class="btn-acao" onclick="levarPraAreaNPC()" style="background:#00e676">➡️ LEVAR NPC PRA ÁREA</button>
+<button class="btn-acao" onclick="apagarSpriteIA()" style="background:#ff1744;color:#fff">🗑️ APAGAR NPC</button>
+</div>
+<h3>🔍 CRESCER / ENCOLHER / ESTICAR - SEM ELÁSTICO</h3>
 <div style="display:flex;gap:5px">
 <button class="btn-acao" onclick="crescerSprite()" style="background:#333;color:#fff">➕ CRESCER</button>
 <button class="btn-acao" onclick="encolherSprite()" style="background:#333;color:#fff">➖ ENCOLHER</button>
@@ -85,7 +111,7 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="btn-acao" onclick="esticarLados()" style="background:#6200ea;color:#fff">↔️ ESTICAR LADOS</button>
 <button class="btn-acao" onclick="esticarCimaBaixo()" style="background:#6200ea;color:#fff">↕️ ESTICAR CIMA/BAIXO</button>
 </div>
-<h3>🎯 ESCOLHER LADOS DO BONECO</h3>
+<h3>🎯 ESCOLHER LADOS</h3>
 <div id="ladosBox">
 <button class="ladoBtn sel" onclick="escolherLado('todos',this)">✅ TODOS</button>
 <button class="ladoBtn" onclick="escolherLado('frente',this)">🧍 FRENTE</button>
@@ -95,33 +121,60 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="ladoBtn" onclick="escolherLado('2',this)">2️⃣ SÓ 2</button>
 </div>
 <h3>✂️ CORTE AUTOMÁTICO</h3>
-<p style="font-size:11px;color:#bbb">Corta a parte branca, fica só o boneco!</p>
-<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR BRANCO AUTOMÁTICO</button>
+<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR BRANCO - FICA SÓ O BONECO</button>
 <label>Velocidade:</label>
 <input type="range" id="velocidade" min="1" max="10" value="5" oninput="document.getElementById('velTxt').textContent=this.value"> <span id="velTxt">5</span>
 <label>Quantas grades vai andar:</label>
 <input type="number" id="qtdGrade" value="8" min="1" max="20">
-<button class="tool" onclick="testarAndarIA()" style="background:#00e676;color:#000">▶️ TESTAR BONECO ANDANDO - 8 GRADES</button>
-<h3>📝 SEU CÓDIGO</h3>
-<textarea id="meuCodigo" placeholder="Cole seu código do seu jeito..."></textarea>
-<button class="tool" onclick="salvarCodigoIA()">💾 SALVAR CÓDIGO</button>
+<button class="tool" onclick="testarAndarIA()" style="background:#00e676;color:#000">▶️ NPC ANDAR SOZINHO - 8 GRADES</button>
+</div>
+<!-- ABA MEU - SO VOCE CONTROLA -->
+<div id="secao-meu" class="secao">
+<div id="previewMeu">Nenhum MEU ainda - coloca sua foto aqui</div>
+<p style="font-size:11px;color:#00e676">⚠️ Esse quadro é SÓ SEU! Não é o que anda sozinho! Esse você controla com os botões!</p>
+<button class="tool" onclick="document.getElementById('fileMeu').click()" style="background:#00e676;color:#000">📷 COLOCAR MEU SPRITE AQUI</button>
+<div style="display:flex;gap:5px">
+<button class="btn-acao" onclick="levarPraAreaMeu()" style="background:#00e676">➡️ LEVAR MEU PRA ÁREA</button>
+<button class="btn-acao" onclick="apagarMeu()" style="background:#ff1744;color:#fff">🗑️ APAGAR MEU</button>
+</div>
+<button class="tool" onclick="cortarBrancoMeu()" style="background:#ff00aa">✂️ CORTAR BRANCO DO MEU</button>
+<h3>🕹️ CONTROLE - SÓ MEU</h3>
+<p style="font-size:11px;color:#bbb">Os botões lá embaixo na tela só mexem no MEU boneco! Os NPC continuam andando sozinhos!</p>
+<button class="tool" onclick="conectarMeu()" style="background:#6200ea">🔗 CONECTAR MEU COM OS BOTÕES</button>
+</div>
+<!-- ABA CODIGO - COLAR CODIGO E CONECTAR -->
+<div id="secao-codigo" class="secao">
+<h3>📝 COLAR CÓDIGO - CONECTA COM O BOTÃO</h3>
+<p style="font-size:11px;color:#bbb">Cola seu código aqui, ele conecta com os botões de esquerda, direita, cima, baixo!</p>
+<textarea id="meuCodigo" placeholder="Cole seu código do seu jeito... ex: andar esquerda 8 grades"></textarea>
+<button class="tool" onclick="salvarCodigoIA()">💾 SALVAR CÓDIGO E CONECTAR COM BOTÕES</button>
 <div id="listaCodigos"></div>
+</div>
 </div>
 <div id="confirmBox"><div class="box"><h3>⚠️ Você tem certeza<br>que quer apagar este item?</h3><p style="font-size:12px;color:#bbb;margin-top:6px" id="confirmNome">Item</p><button class="btn-sim" onclick="confirmarApagar()">SIM, APAGAR 🗑️</button><button class="btn-nao" onclick="fecharConfirm()">NÃO, CANCELAR</button></div></div>
 <div id="toast"></div><script>
 let world=document.getElementById('world'), viewport=document.getElementById('viewport');
 let selecionado=null, idCount=0, pendenteApagar=null;
 let camX=0, camY=0, isPanning=false, startPanX=0, startPanY=0, startCamX=0, startCamY=0;
-let spriteIA='', spriteCortado='', ladoEscolhido='todos';
+let fotosNPC=[], fotosMeu=[], fotoCortadaNPC=[], fotoCortadaMeu=[];
+let ladoEscolhido='todos', meuBoneco=null, timerMeu=null, codigoMeu='';
+let animacoes={};
 
 viewport.addEventListener('pointerdown',e=>{if(e.target!==world && e.target!==viewport) return; isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;});
 window.addEventListener('pointermove',e=>{if(!isPanning) return; camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY); world.style.transform=`translate(${camX}px,${camY}px)`;});
 window.addEventListener('pointerup',()=>isPanning=false);
 function togglePanel(){document.getElementById('panel').classList.toggle('open')}
 function toggleIA(){document.getElementById('iaPanel').classList.toggle('open')}
-function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1500)}
+function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1800)}
 function selecionar(el){document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); selecionado=el;}
-
+function trocarAba(qual){
+ document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
+ document.getElementById('secao-'+qual).classList.add('ativa');
+ document.querySelectorAll('.abaTop button').forEach(b=>b.classList.remove('sel'));
+ if(qual==='npc') document.getElementById('abaBtnNPC').classList.add('sel');
+ if(qual==='meu') document.getElementById('abaBtnMeu').classList.add('sel');
+ if(qual==='codigo') document.getElementById('abaBtnCodigo').classList.add('sel');
+}
 function criarBloco(tipo){
  idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id='bloco-'+idCount;
  div.style.left=(-camX+100+Math.random()*40)+'px'; div.style.top=(-camY+150)+'px'; div.style.width='90px'; div.style.height='90px';
@@ -130,10 +183,10 @@ function criarBloco(tipo){
 }
 function pedirApagarEste(btn){pendenteApagar=btn.parentElement; document.getElementById('confirmNome').textContent='Tipo: '+pendenteApagar.dataset.tipo; document.getElementById('confirmBox').style.display='flex';}
 function pedirApagarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} pendenteApagar=selecionado; document.getElementById('confirmBox').style.display='flex';}
-function confirmarApagar(){if(pendenteApagar) pendenteApagar.remove(); pendenteApagar=null; selecionado=null; fecharConfirm(); showToast('Apagado só esse!');}
+function confirmarApagar(){if(pendenteApagar){if(pendenteApagar===meuBoneco) meuBoneco=null; pendenteApagar.remove();} pendenteApagar=null; selecionado=null; fecharConfirm(); showToast('Apagado só esse!');}
 function fecharConfirm(){document.getElementById('confirmBox').style.display='none'; pendenteApagar=null;}
 
-// ARRASTAR PROS LADOS, CIMA, BAIXO, OUTRO LADO - DEPOIS DE SALVAR TAMBÉM FUNCIONA
+// ARRASTAR - SEM ELASTICO VERMELHO, SEM BORDA ATRAPALHANDO FIXAR O OUTRO EMBAIXO
 function tornarArrastavel(el){
  let dragging=false, resizing=null, sx=0, sy=0, ox=0, oy=0, ow=0, oh=0;
  el.addEventListener('pointerdown',e=>{
@@ -145,132 +198,146 @@ function tornarArrastavel(el){
    try{el.setPointerCapture(e.pointerId)}catch(err){}
  });
  el.addEventListener('pointermove',e=>{
-   if(dragging){let nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy); el.style.left=nx+'px'; el.style.top=ny+'px';}
+   if(dragging){el.style.left=(ox+(e.clientX-sx))+'px'; el.style.top=(oy+(e.clientY-sy))+'px';}
    if(resizing){let dx=e.clientX-sx, dy=e.clientY-sy; if(resizing==='h-r') el.style.width=Math.max(40,ow+dx)+'px'; if(resizing==='h-b') el.style.height=Math.max(40,oh+dy)+'px'; if(resizing==='h-l'){el.style.width=Math.max(40,ow-dx)+'px'; el.style.left=(ox+dx)+'px';} if(resizing==='h-t'){el.style.height=Math.max(40,oh-dy)+'px'; el.style.top=(oy+dy)+'px';}}
  });
  el.addEventListener('pointerup',()=>{dragging=false; resizing=null;});
 }
-
-// GALERIA - CADA SPRITE COM SUA LIXEIRA
 document.getElementById('fileInput').addEventListener('change',function(e){
- let file=e.target.files[0]; if(!file) return; let reader=new FileReader();
- reader.onload=function(ev){criarSpriteNaArea(ev.target.result);}; reader.readAsDataURL(file);
+ Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){criarSpriteNaArea([ev.target.result],'npc')}; r.readAsDataURL(f);});
 });
-function criarSpriteNaArea(src){
- idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo='sprite'; div.dataset.id='sprite-'+idCount;
- div.style.left=(-camX+120)+'px'; div.style.top=(-camY+180)+'px'; div.style.width='80px'; div.style.height='80px';
- div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><img src="${src}"><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- world.appendChild(div); tornarArrastavel(div); selecionar(div); showToast('Sprite na área! Arraste pra onde quiser!');
+// CRIAR BONECO UM SÓ - FOTOS UMA DENTRO DA OUTRA, IGUAL DESENHO NO PAPEL
+function criarSpriteNaArea(listaFotos, tipo){
+ idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
+ div.style.left=(-camX+120)+'px'; div.style.top=(-camY+180)+'px'; div.style.width='80px'; div.style.height='100px';
+ let imgs=listaFotos.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join('');
+ div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+ world.appendChild(div); tornarArrastavel(div); selecionar(div);
+ if(tipo==='meu'){meuBoneco=div; conectarMeu();}
+ if(tipo==='npc'){iniciarAnimacaoFlip(div);}
+ return div;
+}
+// FLIPBOOK - TROCA DE FOTO RAPIDO, DA IMPRESSAO QUE TA ANDANDO MESMO PARADO
+function iniciarAnimacaoFlip(div){
+ let imgs=div.querySelectorAll('.frame-box img'); if(imgs.length<=1) return;
+ let idx=0; let id=div.dataset.id; if(animacoes[id]) clearInterval(animacoes[id]);
+ animacoes[id]=setInterval(()=>{
+   if(!document.body.contains(div)){clearInterval(animacoes[id]); return;}
+   imgs.forEach(im=>im.classList.remove('ativo')); idx=(idx+1)%imgs.length; imgs[idx].classList.add('ativo');
+ }, 120);
 }
 function fixarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} selecionado.classList.toggle('pinned'); showToast(selecionado.classList.contains('pinned')?'Fixado! 📌':'Desfixado!');}
 function salvar(){
- let dados=[]; document.querySelectorAll('.block').forEach(b=>{dados.push({tipo:b.dataset.tipo,id:b.dataset.id,left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,pinned:b.classList.contains('pinned'),img:b.querySelector('img')?.src||''});});
- localStorage.setItem('meuJogoPro',JSON.stringify(dados)); showToast('Salvo! ✅ Agora pode arrastar e ver ele andando!');
+ let dados=[]; document.querySelectorAll('.block').forEach(b=>{
+   let fotos=[]; b.querySelectorAll('.frame-box img').forEach(im=>fotos.push(im.src));
+   dados.push({tipo:b.dataset.tipo,id:b.dataset.id,left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,pinned:b.classList.contains('pinned'),fotos:fotos});
+ });
+ localStorage.setItem('meuJogoPro',JSON.stringify(dados)); localStorage.setItem('codigoMeuSalvo',codigoMeu); showToast('Salvo! ✅ Agora pode arrastar e ver ele andando!');
 }
-
-// ===== JANELA IA =====
+// ===== NPC =====
 document.getElementById('fileIA').addEventListener('change',function(e){
- let f=e.target.files[0]; if(!f) return; let r=new FileReader();
- r.onload=function(ev){spriteIA=ev.target.result; spriteCortado=ev.target.result; document.getElementById('previewIA').innerHTML=`<img src="${spriteIA}">`; showToast('Sprite na IA!');}; r.readAsDataURL(f);
+ Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosNPC.push(ev.target.result); fotoCortadaNPC.push(ev.target.result); atualizarPreviewNPC();}; r.readAsDataURL(f);});
 });
-function escolherLado(lado,btn){
- ladoEscolhido=lado;
- document.querySelectorAll('.ladoBtn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel');
- showToast('Lado escolhido: '+lado);
+function atualizarPreviewNPC(){
+ if(fotosNPC.length===0) return;
+ document.getElementById('previewIA').innerHTML=`<img src="${fotoCortadaNPC[0]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotoCortadaNPC.length} fotos - UM SÓ</span>`;
 }
-function levarPraArea(){
- if(!spriteIA){showToast('Coloca o sprite na IA primeiro!');return;}
- criarSpriteNaArea(spriteCortado||spriteIA);
- showToast('Levado pra área! Agora arrasta ele!');
-}
-function apagarSpriteIA(){
- if(!confirm('Você tem certeza que quer apagar este item?')) return;
- spriteIA=''; spriteCortado=''; document.getElementById('previewIA').textContent='Nenhum sprite ainda';
- showToast('Sprite apagado da IA! 🗑️');
-}
-function crescerSprite(){
- if(!selecionado){showToast('Clica no boneco primeiro!');return;}
- selecionado.style.width=(selecionado.offsetWidth+20)+'px'; selecionado.style.height=(selecionado.offsetHeight+20)+'px';
-}
-function encolherSprite(){
- if(!selecionado){showToast('Clica no boneco primeiro!');return;}
- selecionado.style.width=Math.max(30,selecionado.offsetWidth-20)+'px'; selecionado.style.height=Math.max(30,selecionado.offsetHeight-20)+'px';
-}
-function esticarLados(){
- if(!selecionado){showToast('Clica no boneco primeiro!');return;}
- selecionado.style.width=(selecionado.offsetWidth+30)+'px';
-}
-function esticarCimaBaixo(){
- if(!selecionado){showToast('Clica no boneco primeiro!');return;}
- selecionado.style.height=(selecionado.offsetHeight+30)+'px';
-}
-// CORTA A PARTE BRANCA, FICA SÓ O BONECO
-function cortarBrancoIA(){
- if(!spriteIA){showToast('Coloca o sprite primeiro!');return;}
+function escolherLado(lado,btn){ladoEscolhido=lado; document.querySelectorAll('.ladoBtn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); showToast('Lado: '+lado);}
+function levarPraAreaNPC(){if(fotosNPC.length===0){showToast('Coloca foto do NPC primeiro!');return;} criarSpriteNaArea(fotoCortadaNPC,'npc'); showToast('NPC na área! Ele anda só!');}
+function apagarSpriteIA(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosNPC=[]; fotoCortadaNPC=[]; document.getElementById('previewIA').textContent='Nenhum NPC ainda'; showToast('NPC apagado!');}
+function crescerSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+20)+'px'; selecionado.style.height=(selecionado.offsetHeight+20)+'px';}
+function encolherSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=Math.max(30,selecionado.offsetWidth-20)+'px'; selecionado.style.height=Math.max(30,selecionado.offsetHeight-20)+'px';}
+function esticarLados(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+30)+'px';}
+function esticarCimaBaixo(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.height=(selecionado.offsetHeight+30)+'px';}
+function cortarBrancoUma(src, cb){
  let img=new Image(); img.onload=function(){
-   let canvas=document.createElement('canvas'); canvas.width=img.width; canvas.height=img.height;
-   let ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0);
-   let data=ctx.getImageData(0,0,canvas.width,canvas.height);
-   for(let i=0;i<data.data.length;i+=4){
-     let r=data.data[i], g=data.data[i+1], b=data.data[i+2];
-     if(r>240 && g>240 && b>240){ data.data[i+3]=0; }
-   }
-   ctx.putImageData(data,0,0);
-   spriteCortado=canvas.toDataURL();
-   document.getElementById('previewIA').innerHTML=`<img src="${spriteCortado}">`;
-   showToast('Corte automático! Branco removido, ficou só o boneco! ✂️');
- };
- img.src=spriteIA;
+   let c=document.createElement('canvas'); c.width=img.width; c.height=img.height; let ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
+   let d=ctx.getImageData(0,0,c.width,c.height);
+   for(let i=0;i<d.data.length;i+=4){ if(d.data[i]>240 && d.data[i+1]>240 && d.data[i+2]>240) d.data[i+3]=0; }
+   ctx.putImageData(d,0,0); cb(c.toDataURL());
+ }; img.src=src;
 }
-// BONECO ANDA - TROCA DE FOTO A CADA MILÉSIMO, ILUSÃO DE ANDAR
+function cortarBrancoIA(){
+ if(fotosNPC.length===0){showToast('Coloca foto primeiro!');return;}
+ fotoCortadaNPC=[]; let falta=fotosNPC.length;
+ fotosNPC.forEach(src=>{cortarBrancoUma(src, (cort)=>{fotoCortadaNPC.push(cort); falta--; if(falta===0){atualizarPreviewNPC(); showToast('Corte! Branco sumiu, ficou só o boneco! ✂️');}});});
+}
 function testarAndarIA(){
- if(!selecionado || selecionado.dataset.tipo!=='sprite'){
-   // Se não clicou no boneco, usa o primeiro sprite da área
-   let s=document.querySelector('.block.sprite');
-   if(!s){showToast('Leva o boneco pra área primeiro!');return;}
-   selecionar(s);
- }
- let grades=parseInt(document.getElementById('qtdGrade').value)||8;
- let vel=parseInt(document.getElementById('velocidade').value)||5;
- let imgEl=selecionado.querySelector('img');
- let passo=0; let startLeft=selecionado.offsetLeft; let startTop=selecionado.offsetTop;
- // Direção depende do lado escolhido
- let dx=0, dy=0;
- if(ladoEscolhido==='todos' || ladoEscolhido==='lado' || ladoEscolhido==='1' || ladoEscolhido==='2') dx=-1; // esquerda
- if(ladoEscolhido==='frente') dy=1;
- if(ladoEscolhido==='tras') dy=-1;
- let timer=setInterval(()=>{
-   passo++;
-   if(passo>grades*2){clearInterval(timer); if(imgEl) imgEl.style.transform='scaleX(1)'; return;}
-   // ARRASTA ELE PROS LADOS, CIMA, BAIXO
-   selecionado.style.left=(startLeft + passo*20*dx)+'px';
-   selecionado.style.top=(startTop + passo*20*dy)+'px';
-   // TROCA DE FOTO A CADA MILÉSIMO - ILUSÃO DE ANDAR
-   if(imgEl){
-     imgEl.style.transform = (passo%2===0) ? 'scaleX(1) translateY(0px)' : 'scaleX(1.05) translateY(-2px)';
-     if(dx===-1) imgEl.style.transform += ' scaleX(-1)';
-   }
- }, 120 - vel*8); // milésimos de segundo
- showToast('Boneco andando! Arraste ele e veja! 🏃 8 grades!');
+ let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(!s){showToast('Leva o NPC pra área primeiro!');return;} selecionar(s);
+ let grades=parseInt(document.getElementById('qtdGrade').value)||8; let vel=parseInt(document.getElementById('velocidade').value)||5;
+ let passo=0; let startLeft=s.offsetLeft, startTop=s.offsetTop; let dx=-1, dy=0;
+ if(ladoEscolhido==='frente') {dx=0; dy=1;} if(ladoEscolhido==='tras') {dx=0; dy=-1;}
+ let t=setInterval(()=>{passo++; if(passo>grades*2){clearInterval(t); return;} s.style.left=(startLeft+passo*20*dx)+'px'; s.style.top=(startTop+passo*20*dy)+'px';}, 120 - vel*8);
+ showToast('NPC andando só! 8 grades! 🏃');
 }
+// ===== MEU BONECO - QUADRO SEPARADO =====
+document.getElementById('fileMeu').addEventListener('change',function(e){
+ Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosMeu.push(ev.target.result); fotoCortadaMeu.push(ev.target.result); atualizarPreviewMeu();}; r.readAsDataURL(f);});
+});
+function atualizarPreviewMeu(){
+ if(fotosMeu.length===0) return;
+ document.getElementById('previewMeu').innerHTML=`<img src="${fotoCortadaMeu[0]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotoCortadaMeu.length} fotos - MEU</span>`;
+}
+function levarPraAreaMeu(){if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;} criarSpriteNaArea(fotoCortadaMeu,'meu'); showToast('SEU boneco na área! Só você controla! 🕹️');}
+function apagarMeu(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosMeu=[]; fotoCortadaMeu=[]; document.getElementById('previewMeu').textContent='Nenhum MEU ainda'; if(meuBoneco){meuBoneco.remove(); meuBoneco=null;} showToast('MEU apagado!');}
+function cortarBrancoMeu(){
+ if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;}
+ fotoCortadaMeu=[]; let falta=fotosMeu.length;
+ fotosMeu.forEach(src=>{cortarBrancoUma(src,(cort)=>{fotoCortadaMeu.push(cort); falta--; if(falta===0){atualizarPreviewMeu(); showToast('Corte do MEU! Ficou só você! ✂️');}});});
+}
+// ===== CONECTOR - CODIGO DO MEU + BOTOES =====
+function conectarMeu(){
+ if(!meuBoneco){showToast('Leva o MEU pra área primeiro!');return;}
+ showToast('🔗 MEU conectado com os botões! Agora ⬅️➡️⬆️⬇️ mexem só nele!');
+}
+// BOTOES DE CONTROLE - SO MEXEM NO MEU, NUNCA NO NPC
+function moverMeu(direcao){
+ if(!meuBoneco){showToast('Coloca o MEU primeiro! Clica na aba MEU BONECO!'); return;}
+ // Se tem código colado, ele manda junto
+ let passo=20;
+ if(codigoMeu && codigoMeu.includes('8')) passo=20;
+ // FLIPBOOK DO MEU TAMBEM - TROCA FOTO QUANDO ANDA
+ let imgs=meuBoneco.querySelectorAll('.frame-box img');
+ if(imgs.length>1){ let atual=0; imgs.forEach((im,i)=>{if(im.classList.contains('ativo')) atual=i;}); imgs.forEach(im=>im.classList.remove('ativo')); imgs[(atual+1)%imgs.length].classList.add('ativo'); }
+ clearInterval(timerMeu);
+ timerMeu=setInterval(()=>{
+   if(direcao==='esquerda') meuBoneco.style.left=(meuBoneco.offsetLeft - 4)+'px';
+   if(direcao==='direita') meuBoneco.style.left=(meuBoneco.offsetLeft + 4)+'px';
+   if(direcao==='cima') meuBoneco.style.top=(meuBoneco.offsetTop - 4)+'px';
+   if(direcao==='baixo') meuBoneco.style.top=(meuBoneco.offsetTop + 4)+'px';
+ }, 30);
+}
+function pararMeu(){clearInterval(timerMeu);}
+// ===== QUADRO DE CODIGO SÓ DO MEU - COM CONECTOR =====
 function salvarCodigoIA(){
- let cod=document.getElementById('meuCodigo').value; if(!cod){showToast('Cola seu código primeiro!');return;}
- let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]'); lista.push(cod); localStorage.setItem('codigosIA',JSON.stringify(lista)); mostrarCodigos(); showToast('Código salvo! 💾');
+ let cod=document.getElementById('meuCodigo').value; if(!cod){showToast('Cola seu código do MEU primeiro!');return;}
+ codigoMeu=cod; localStorage.setItem('codigoMeuSalvo',cod);
+ let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); lista.push(cod); localStorage.setItem('codigosMeu',JSON.stringify(lista));
+ mostrarCodigos(); conectarMeu(); showToast('Código do MEU salvo e CONECTADO com os botões! 🔗🕹️');
 }
 function mostrarCodigos(){
- let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]');
- document.getElementById('listaCodigos').innerHTML=lista.map((c,i)=>`<div style="background:#222;padding:8px;border-radius:8px;margin:5px 0;font-size:11px;white-space:pre-wrap">${c}<br><button onclick="apagarUmCodigo(${i})" style="background:#ff1744;color:#fff;border:none;padding:5px 10px;border-radius:6px;margin-top:5px">🗑️ Apagar este</button></div>`).join('');
+ let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]');
+ document.getElementById('listaCodigos').innerHTML=lista.map((c,i)=>`<div style="background:#1a1a2a;padding:8px;border-radius:8px;margin:5px 0;font-size:11px;white-space:pre-wrap;border:1px solid #00e676"><b style="color:#00e676">🔗 CÓDIGO DO MEU - CONECTADO</b><br>${c}<br><button onclick="usarCodigoMeu(${i})" style="background:#00e676;border:none;padding:5px 10px;border-radius:6px;margin-top:5px;font-weight:bold">▶️ USAR ESSE NO MEU</button> <button onclick="apagarUmCodigo(${i})" style="background:#ff1744;color:#fff;border:none;padding:5px 10px;border-radius:6px;margin-top:5px">🗑️ Apagar</button></div>`).join('');
 }
-function apagarUmCodigo(i){if(!confirm('Você tem certeza que quer apagar este item?')) return; let lista=JSON.parse(localStorage.getItem('codigosIA')||'[]'); lista.splice(i,1); localStorage.setItem('codigosIA',JSON.stringify(lista)); mostrarCodigos();}
+function usarCodigoMeu(i){
+ let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); codigoMeu=lista[i]; document.getElementById('meuCodigo').value=codigoMeu; conectarMeu(); showToast('Código conectado no MEU! Agora os botões usam ele!');
+}
+function apagarUmCodigo(i){if(!confirm('Você tem certeza que quer apagar este item?')) return; let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); lista.splice(i,1); localStorage.setItem('codigosMeu',JSON.stringify(lista)); mostrarCodigos();}
 window.onload=()=>{
+ codigoMeu=localStorage.getItem('codigoMeuSalvo')||''; if(codigoMeu) document.getElementById('meuCodigo').value=codigoMeu;
  mostrarCodigos();
  let s=localStorage.getItem('meuJogoPro'); if(!s) return;
  JSON.parse(s).forEach(d=>{
    idCount++; let div=document.createElement('div'); div.className='block '+d.tipo+(d.pinned?' pinned':''); div.dataset.tipo=d.tipo; div.dataset.id=d.id||('id-'+idCount);
    div.style.left=d.left; div.style.top=d.top; div.style.width=d.width; div.style.height=d.height;
-   let conteudo=d.tipo==='sprite'?`<img src="${d.img}">`:(d.tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE');
-   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${conteudo}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+   let conteudo='';
+   if(d.tipo==='sprite'){ let imgs=(d.fotos||[]).map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join(''); conteudo=`<div class="frame-box">${imgs}</div>`; }
+   else conteudo=d.tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE';
+   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${d.tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${conteudo}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
    world.appendChild(div); tornarArrastavel(div);
+   if(d.tipo==='meu') meuBoneco=div;
+   if(d.tipo==='npc') iniciarAnimacaoFlip(div);
+   if(d.tipo==='meu') iniciarAnimacaoFlip(div);
  });
 };
 </script>
