@@ -1,9 +1,9 @@
-
 name: Gerar Nova Chave Android
-
 on:
+  push:
+    paths:
+      - '.github/workflows/gerar-chave.yml'
   workflow_dispatch:
-
 jobs:
   gerar-chave:
     runs-on: ubuntu-latest
@@ -12,7 +12,6 @@ jobs:
         run: |
           keytool -genkey -v -keystore release.keystore -alias "${{ secrets.KEY_ALIAS }}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" -dname "CN=App, OU=Dev, O=Studio, L=Brasil, S=BA, C=BR"
           base64 -w 0 release.keystore > keystore_base64.txt
-
       - name: Baixar chave e codigo Base64
         uses: actions/upload-artifact@v4
         with:
@@ -20,3 +19,4 @@ jobs:
           path: |
             release.keystore
             keystore_base64.txt
+
