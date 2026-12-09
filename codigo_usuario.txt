@@ -18,19 +18,15 @@ header b{font-size:14px} header b span{color:#00e676}
 .block.sel{outline:1px dashed #fff;z-index:10!important}
 .block.collision{background:rgba(255,255,255,.08);border:1px dashed #888;color:#ccc}
 .block.gravity{background:rgba(80,150,255,.10);border:1px dashed #448aff;color:#90caf9}
-/* BONECO UM SÓ - FOTOS UMA DENTRO DA OUTRA */
 .block.sprite{background:transparent;border:none;padding:0;overflow:visible}
 .block.sprite .frame-box{position:relative;width:100%;height:100%;overflow:hidden}
 .block.sprite .frame-box img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;pointer-events:none}
 .block.sprite .frame-box img.ativo{display:block}
-/* BLOCO MUSICA */
 .block.musica{background:#2a1a4a;border:1px dashed #aa00ff;color:#fff;flex-direction:column;gap:4px;padding:8px}
 .block.musica .btn-musica{background:#aa00ff;color:#fff;border:none;padding:8px 12px;border-radius:20px;font-weight:bold;font-size:12px}
-/* BLOCO CHUVA */
 .block.chuva{background:#0a2a4a;border:1px dashed #00b0ff;color:#fff;flex-direction:column;gap:4px;padding:8px;overflow:visible}
-.block.chuva .gota{position:absolute;top:100%;width:2px;height:12px;background:#00b0ff;opacity:.8;pointer-events:none}
-/* BLOCO POSTE */
-.block.poste{background:#4a2a0a;border:1px dashed #ffab00;color:#fff;flex-direction:column;gap:4px;padding:8px;transition:transform .3s}
+.block.chuva .gota{position:absolute;top:100%;width:3px;height:14px;background:#00b0ff;opacity:.9;pointer-events:none;border-radius:2px}
+.block.girar{background:#2a1a00;border:1px dashed #ffab00;color:#fff;flex-direction:column;gap:4px;padding:8px}
 .drag-dot{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;padding:4px 8px;border-radius:20px;white-space:nowrap;z-index:6}
 .mini-trash{position:absolute;top:-14px;right:-8px;background:#ff1744;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-size:13px;z-index:7}
 .handle{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;border:1px solid #000;z-index:5}
@@ -91,11 +87,11 @@ header b{font-size:14px} header b span{color:#00e676}
 <h3 style="color:#aaa">🧱 BLOCOS - INFINITO ♾️</h3>
 <button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO <span class="qtd">∞</span><small>Sem elástico vermelho!</small></button>
 <button class="tool" onclick="criarBloco('gravity')">🌍 GRAVIDADE <span class="qtd">∞</span><small>Puxa pra baixo</small></button>
-<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Fotos uma dentro da outra!</small></button>
+<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Fotos uma dentro da outra, andam junto!</small></button>
 <h3 style="color:#aa00ff;margin-top:10px">✨ 3 BLOCOS NOVOS</h3>
 <button class="tool" onclick="criarBloco('musica')" style="border-color:#aa00ff">🎵 MÚSICA DE JOGO <span class="qtd">∞</span><small>Pega da galeria, coloca dentro do bloco, botão rodar áudio</small></button>
-<button class="tool" onclick="criarBloco('chuva')" style="border-color:#00b0ff">🌧️ CHUVA <span class="qtd">∞</span><small>Aperta e cai chuva automática</small></button>
-<button class="tool" onclick="criarBloco('poste')" style="border-color:#ffab00">🪵 POSTE / DEITAR <span class="qtd">∞</span><small>Deita e roda até 360°, com lixeira</small></button>
+<button class="tool" onclick="criarBloco('chuva')" style="border-color:#00b0ff">🌧️ CHUVA <span class="qtd">∞</span><small>Cai + 4 grades até o chão!</small></button>
+<button class="tool" onclick="criarBloco('girar')" style="border-color:#ffab00">🔄 GIRAR / DEITAR - IGUAL RPG MAKER <span class="qtd">∞</span><small>Clica no boneco, porta, poste, qualquer coisa e deita / roda até 360°</small></button>
 </div>
 <div id="iaPanel">
 <button class="closePanel" onclick="toggleIA()">X</button>
@@ -184,7 +180,6 @@ function trocarAba(qual){
  if(qual==='meu') document.getElementById('abaBtnMeu').classList.add('sel');
  if(qual==='codigo') document.getElementById('abaBtnCodigo').classList.add('sel');
 }
-// ===== CRIAR BLOCO - INCLUI OS 3 NOVOS =====
 function criarBloco(tipo){
  idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
  div.style.left=(-camX+100+Math.random()*40)+'px'; div.style.top=(-camY+150)+'px'; div.style.width='110px'; div.style.height='110px';
@@ -196,11 +191,11 @@ function criarBloco(tipo){
  }
  if(tipo==='chuva'){
    div.dataset.chovendo='0'; div.style.height='130px';
-   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA<div style="font-size:10px">Cai sozinha quando apertar</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA<div style="font-size:10px">Cai + 4 grades até o chão!</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  }
- if(tipo==='poste'){
-   div.dataset.angulo='0'; div.style.height='140px';
-   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:28px" class="iconePoste">🪵</div>POSTE<div class="anguloTxt" style="font-size:10px">0° - EM PÉ</div><button class="btn-rodar" onclick="deitarPoste(this)">🛏️ DEITAR</button><button class="btn-rodar" onclick="rodarPoste(this)">🔄 RODAR +45° ATÉ 360°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+ if(tipo==='girar'){
+   div.dataset.angulo='0'; div.style.height='150px'; div.style.width='130px';
+   div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🔄 GIRAR / DEITAR<div style="font-size:10px;line-height:1.3">IGUAL RPG MAKER<br>1. Clica no boneco, porta, poste...<br>2. Aperta aqui embaixo!</div><div class="anguloTxt" style="font-size:11px;color:#ffab00;font-weight:bold">0° - EM PÉ</div><button class="btn-rodar" onclick="deitarSelecionado(this)">🛏️ DEITAR / LEVANTAR</button><button class="btn-rodar" onclick="rodarSelecionado(this)">🔄 RODAR +45° ATÉ 360°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  }
  world.appendChild(div); tornarArrastavel(div); selecionar(div);
 }
@@ -227,11 +222,9 @@ function tornarArrastavel(el){
 document.getElementById('fileInput').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){criarSpriteNaArea([ev.target.result],'npc')}; r.readAsDataURL(f);});
 });
-// ===== BONECO UM SÓ - FOTOS UMA DENTRO DA OUTRA, ANDAM TUDO JUNTO =====
 function criarSpriteNaArea(listaFotos, tipo){
  idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
  div.style.left=(-camX+120)+'px'; div.style.top=(-camY+180)+'px'; div.style.width='80px'; div.style.height='100px';
- // TUDO DENTRO DO MESMO QUADRO - frame-box é o pai, as fotos são filhas, quando o pai anda, todas vão junto!
  let imgs=listaFotos.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join('');
  div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  world.appendChild(div); tornarArrastavel(div); selecionar(div);
@@ -255,7 +248,6 @@ function salvar(){
  });
  localStorage.setItem('meuJogoPro',JSON.stringify(dados)); localStorage.setItem('codigoMeuSalvo',codigoMeu); showToast('Salvo! ✅');
 }
-// ===== MUSICA =====
 function escolherMusica(btn){blocoMusicaAtual=btn.closest('.block'); document.getElementById('fileMusica').click();}
 document.getElementById('fileMusica').addEventListener('change',function(e){
  let f=e.target.files[0]; if(!f||!blocoMusicaAtual) return; let r=new FileReader();
@@ -268,36 +260,54 @@ function rodarAudio(btn){
  if(!audios[id]) audios[id]=new Audio(bloco.dataset.musica);
  audios[id].play(); btn.textContent='⏸️ PAUSAR'; showToast('Tocando música! 🎵');
 }
-// ===== CHUVA =====
+// ===== CHUVA - CAI + 4 GRADES ATÉ O CHÃO =====
 function rodarChuva(btn){
  let bloco=btn.closest('.block'); if(bloco.dataset.chovendo==='1'){showToast('Já tá chovendo!'); return;}
- bloco.dataset.chovendo='1'; showToast('Chuva ligada! 🌧️');
+ bloco.dataset.chovendo='1'; showToast('Chuva ligada! Cai até o chão! 🌧️');
  let timer=setInterval(()=>{
    if(bloco.dataset.chovendo!=='1'||!document.body.contains(bloco)){clearInterval(timer); return;}
-   for(let i=0;i<6;i++){
+   for(let i=0;i<8;i++){
      let gota=document.createElement('div'); gota.className='gota';
      gota.style.left=(Math.random()*bloco.offsetWidth)+'px'; gota.style.top=(bloco.offsetHeight)+'px';
      bloco.appendChild(gota);
      let y=bloco.offsetHeight;
-     let cai=setInterval(()=>{y+=8; gota.style.top=y+'px'; if(y>220){clearInterval(cai); gota.remove();}},30);
+     // 4 GRADES = 4 x 20 = 80px A MAIS, ALÉM DO BLOCO, ATÉ O CHÃO!
+     let limite = bloco.offsetHeight + 80 + 120;
+     let cai=setInterval(()=>{y+=9; gota.style.top=y+'px'; if(y>limite){clearInterval(cai); gota.remove();}},28);
    }
- }, 200);
+ }, 180);
  bloco.dataset.timerChuva=timer;
 }
 function pararChuva(btn){let bloco=btn.closest('.block'); bloco.dataset.chovendo='0'; bloco.querySelectorAll('.gota').forEach(g=>g.remove()); showToast('Chuva parada!');}
-// ===== POSTE - DEITAR E RODAR 360 =====
-function deitarPoste(btn){
- let bloco=btn.closest('.block'); let ang=parseInt(bloco.dataset.angulo||'0');
- ang = (ang===90) ? 0 : 90; bloco.dataset.angulo=ang;
- bloco.style.transform=`rotate(${ang}deg)`;
- bloco.querySelector('.anguloTxt').textContent=ang+'° - '+(ang===90?'DEITADO 🛏️':'EM PÉ');
- showToast(ang===90?'Poste deitado!':'Poste em pé!');
+// ===== GIRAR / DEITAR - IGUAL RPG MAKER - SEM TOCO DENTRO! =====
+// Ele gira O QUE VOCÊ CLICOU, não ele mesmo! Pode ser boneco, porta, poste, qualquer coisa!
+function pegarAlvoGirar(btn){
+ // Se você clicou no boneco/porta antes, ele tá em selecionado. Se não, usa o MEU
+ let alvo = selecionado;
+ // Não pode girar o próprio bloco de girar, nem o bloco de música/chuva
+ if(!alvo || alvo.dataset.tipo==='girar' || alvo.dataset.tipo==='musica' || alvo.dataset.tipo==='chuva'){ alvo = meuBoneco; }
+ return alvo;
 }
-function rodarPoste(btn){
- let bloco=btn.closest('.block'); let ang=parseInt(bloco.dataset.angulo||'0');
- ang=(ang+45)%360; if(ang===0) ang=0; bloco.dataset.angulo=ang;
- bloco.style.transform=`rotate(${ang}deg)`;
- bloco.querySelector('.anguloTxt').textContent=ang+'° - RODADO 🔄';
+function deitarSelecionado(btn){
+ let alvo = pegarAlvoGirar(btn);
+ if(!alvo){showToast('Clica no boneco, porta, poste primeiro! Depois aperta DEITAR!'); return;}
+ let ang = parseInt(alvo.dataset.angulo||'0');
+ ang = (ang===90) ? 0 : 90;
+ alvo.dataset.angulo = ang;
+ alvo.style.transform = `rotate(${ang}deg)`;
+ let blocoGirar = btn.closest('.block');
+ if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - '+(ang===90?'DEITADO 🛏️':'EM PÉ');
+ showToast(ang===90 ? 'Deitou! Igual RPG Maker! 🛏️' : 'Levantou! Em pé!');
+}
+function rodarSelecionado(btn){
+ let alvo = pegarAlvoGirar(btn);
+ if(!alvo){showToast('Clica no boneco, porta, poste primeiro! Depois aperta RODAR!'); return;}
+ let ang = parseInt(alvo.dataset.angulo||'0');
+ ang = (ang+45)%360;
+ alvo.dataset.angulo = ang;
+ alvo.style.transform = `rotate(${ang}deg)`;
+ let blocoGirar = btn.closest('.block');
+ if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - RODADO 🔄';
  showToast('Rodou! Agora tá '+ang+'° até 360°!');
 }
 // ===== NPC =====
@@ -333,7 +343,6 @@ function testarAndarIA(){
  let t=setInterval(()=>{passo++; if(passo>grades*2){clearInterval(t); return;} s.style.left=(startLeft+passo*20*dx)+'px'; s.style.top=(startTop+passo*20*dy)+'px';}, 120 - vel*8);
  showToast('NPC andando só! 8 grades! 🏃');
 }
-// ===== MEU =====
 document.getElementById('fileMeu').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosMeu.push(ev.target.result); fotoCortadaMeu.push(ev.target.result); atualizarPreviewMeu();}; r.readAsDataURL(f);});
 });
@@ -357,7 +366,6 @@ function moverMeu(direcao){
  }, 30);
 }
 function pararMeu(){clearInterval(timerMeu);}
-// ===== CODIGO SÓ DO MEU =====
 function salvarCodigoIA(){
  let cod=document.getElementById('meuCodigo').value; if(!cod){showToast('Cola seu código do MEU primeiro!');return;}
  codigoMeu=cod; localStorage.setItem('codigoMeuSalvo',cod);
@@ -378,9 +386,9 @@ window.onload=()=>{
    idCount++; let div=document.createElement('div'); div.className='block '+d.tipo+(d.pinned?' pinned':''); div.dataset.tipo=d.tipo; div.dataset.id=d.id||('id-'+idCount);
    div.style.left=d.left; div.style.top=d.top; div.style.width=d.width; div.style.height=d.height;
    if(d.tipo==='musica'){div.dataset.musica=d.musica||''; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🎵 MÚSICA DE JOGO<div style="font-size:10px" class="nomeMusica">${d.musica?'🎵 Música salva': 'Nenhuma música'}</div><button class="btn-musica" onclick="escolherMusica(this)">📂 PEGAR DA GALERIA</button><button class="btn-musica" onclick="rodarAudio(this)" style="background:#00e676;color:#000">▶️ RODAR ÁUDIO</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='chuva'){div.dataset.chovendo='0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA<div style="font-size:10px">Cai sozinha</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='poste'){div.dataset.angulo=d.angulo||'0'; div.style.transform=`rotate(${d.angulo||0}deg)`; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:28px">🪵</div>POSTE<div class="anguloTxt" style="font-size:10px">${d.angulo||0}°</div><button class="btn-rodar" onclick="deitarPoste(this)">🛏️ DEITAR</button><button class="btn-rodar" onclick="rodarPoste(this)">🔄 RODAR +45° ATÉ 360°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='sprite'){ let imgs=(d.fotos||[]).map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join(''); div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${d.tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
+   else if(d.tipo==='chuva'){div.dataset.chovendo='0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA<div style="font-size:10px">Cai + 4 grades até o chão!</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
+   else if(d.tipo==='girar'){div.dataset.angulo=d.angulo||'0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🔄 GIRAR / DEITAR<div style="font-size:10px;line-height:1.3">IGUAL RPG MAKER<br>1. Clica no boneco, porta...<br>2. Aperta aqui!</div><div class="anguloTxt" style="font-size:11px;color:#ffab00;font-weight:bold">${d.angulo||0}°</div><button class="btn-rodar" onclick="deitarSelecionado(this)">🛏️ DEITAR / LEVANTAR</button><button class="btn-rodar" onclick="rodarSelecionado(this)">🔄 RODAR +45° ATÉ 360°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
+   else if(d.tipo==='sprite'){ let imgs=(d.fotos||[]).map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join(''); div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${d.tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; if(d.angulo && d.angulo!=='0') div.style.transform=`rotate(${d.angulo}deg)`; }
    else div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${d.tipo==='collision'?'🧱 COLISÃO':'🌍 GRAVIDADE'}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
    world.appendChild(div); tornarArrastavel(div);
    if(d.tipo==='meu') meuBoneco=div;
