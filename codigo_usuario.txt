@@ -12,6 +12,8 @@ header b{font-size:14px} header b span{color:#00e676}
 .top-btns{display:flex;gap:5px}
 .btn{border:none;border-radius:8px;padding:9px 9px;font-weight:bold;font-size:12px;cursor:pointer}
 .btn-save{background:#00e676;color:#000}.btn-pin{background:#ffab00;color:#000}.btn-trash{background:#ff1744;color:#fff}
+.btn-testar{background:#00b0ff;color:#fff}
+.btn-testar.ligado{background:#ff1744}
 #viewport{flex:1;position:relative;overflow:hidden;background:#11111a;touch-action:none}
 #world{position:absolute;left:0;top:0;width:4000px;height:4000px;background-image:linear-gradient(#222 1px,transparent 1px),linear-gradient(90deg,#222 1px,transparent 1px);background-size:20px 20px}
 .block{position:absolute;min-width:50px;min-height:50px;border:1px solid transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;touch-action:none;user-select:none;z-index:1;background:transparent}
@@ -35,6 +37,16 @@ header b{font-size:14px} header b span{color:#00e676}
 .handle{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;border:1px solid #000;z-index:5}
 .h-t{top:-9px;left:50%;transform:translateX(-50%)}.h-b{bottom:-9px;left:50%;transform:translateX(-50%)}.h-l{left:-9px;top:50%;transform:translateY(-50%)}.h-r{right:-9px;top:50%;transform:translateY(-50%)}
 .pinned{outline:2px solid #ffab00!important}
+/* MODO JOGAR - TUDO INVISÍVEL! SEM BOLINHA, SEM LIXEIRA! */
+body.modo-jogar .drag-dot, body.modo-jogar .mini-trash, body.modo-jogar .handle{display:none!important}
+body.modo-jogar .block{border-color:transparent!important;background:transparent!important;outline:none!important;color:transparent!important}
+body.modo-jogar .block.sprite{background:transparent!important}
+body.modo-jogar .block.collision{background:transparent!important;border:none!important}
+body.modo-jogar .block.comida{background:transparent!important}
+body.modo-jogar .block.armadilha{background:transparent!important}
+body.modo-jogar .block.vida, body.modo-jogar .block.musica, body.modo-jogar .block.chuva, body.modo-jogar .block.girar, body.modo-jogar .block.gravity{display:none!important}
+body.modo-jogar #world{background-image:none!important;background:#1a2a1a!important}
+body.modo-jogar header, body.modo-jogar #abaBtn, body.modo-jogar #iaBtn, body.modo-jogar #galeriaBtn, body.modo-jogar #panel, body.modo-jogar #iaPanel{display:none!important}
 #abaBtn{position:fixed;right:10px;top:62px;z-index:30;width:52px;height:52px;border-radius:50%;background:#6200ea;color:#fff;font-size:22px;border:2px solid #fff}
 #panel{position:fixed;right:0;top:0;bottom:0;width:250px;background:#1c1c28;z-index:40;transform:translateX(100%);transition:.3s;padding:60px 12px 12px;border-left:1px solid #333;overflow-y:auto}
 #panel.open{transform:translateX(0)}
@@ -74,11 +86,14 @@ header b{font-size:14px} header b span{color:#00e676}
 #btnMaoFlutuante{position:fixed;bottom:140px;right:10px;z-index:35;background:#fff;color:#000;border:none;width:58px;height:58px;border-radius:50%;font-size:26px;font-weight:bold;box-shadow:0 0 10px rgba(0,0,0,.5)}
 #btnMaoFlutuante.ativa{background:#00e676}
 #btnComerFlutuante{position:fixed;bottom:205px;right:10px;z-index:35;background:#00e676;color:#000;border:none;padding:10px 12px;border-radius:20px;font-weight:bold;font-size:12px;display:none}
+#btnSairTeste{position:fixed;top:10px;right:10px;z-index:90;background:#ff1744;color:#fff;border:none;padding:12px 16px;border-radius:20px;font-weight:bold;display:none}
+body.modo-jogar #btnSairTeste{display:block}
 </style>
 </head>
 <body oncontextmenu="return false">
-<header><b>STUDIO <span>PRO</span></b><div class="top-btns"><button class="btn btn-save" onclick="salvar()">💾 SALVAR</button><button class="btn btn-pin" onclick="fixarSelecionado()">📌 FIXAR</button><button class="btn btn-trash" onclick="pedirApagarSelecionado()">🗑️</button></div></header>
+<header><b>STUDIO <span>PRO</span></b><div class="top-btns"><button class="btn btn-testar" id="btnTestarTopo" onclick="alternarModoJogar()">▶️ TESTAR JOGO</button><button class="btn btn-save" onclick="salvar()">💾 SALVAR</button><button class="btn btn-pin" onclick="fixarSelecionado()">📌 FIXAR</button><button class="btn btn-trash" onclick="pedirApagarSelecionado()">🗑️</button></div></header>
 <div id="viewport"><div id="world"></div></div>
+<button id="btnSairTeste" onclick="alternarModoJogar()">⏹️ SAIR DO TESTE</button>
 <div id="barraVida">❤️ <div class="fundo"><div class="enchimento" id="enchimentoVida"></div></div> <b id="textoVida">100 / 100</b></div>
 <button id="abaBtn" onclick="togglePanel()">☰</button>
 <button id="iaBtn" onclick="toggleIA()">🤖 IA SCRIPT</button>
@@ -97,7 +112,7 @@ header b{font-size:14px} header b span{color:#00e676}
 <div id="panel">
 <button class="closePanel" onclick="togglePanel()">X</button>
 <h3 style="color:#aaa">🧱 BLOCOS - INFINITO ♾️</h3>
-<button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO - TRAVA! <span class="qtd">∞</span><small>Coloca na casa, o boneco NÃO atravessa mais!</small></button>
+<button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO - TRAVA! <span class="qtd">∞</span><small>Coloca na casa, só trava quando chegar BEM perto!</small></button>
 <button class="tool" onclick="criarBloco('gravity')">🌍 GRAVIDADE <span class="qtd">∞</span><small>Puxa pra baixo</small></button>
 <button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Se selecionar várias, vira 1 só com todas dentro!</small></button>
 <h3 style="color:#aa00ff;margin-top:10px">✨ BLOCOS NOVOS</h3>
@@ -119,13 +134,13 @@ header b{font-size:14px} header b span{color:#00e676}
 </div>
 <div id="secao-npc" class="secao ativa">
 <div id="previewIA">Nenhum NPC ainda - coloca a sprite sheet com 16 bonecos aqui</div>
-<p style="font-size:11px;color:#bbb">Coloca a folha com 16 bonecos. Ele separa cada um, coloca um dentro do outro, pé no chão, centro pela cabeça! Linha 0=baixo, 1=cima, 2=esquerda, 3=direita!</p>
+<p style="font-size:11px;color:#bbb">Galinha robô, NPC, etc! Coloca a folha com 16. Ele separa cada um, pé no chão, centro pela cabeça! Linha 0=baixo, 1=cima, 2=esquerda, 3=direita!</p>
 <button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR SPRITE SHEET 16 AQUI</button>
 <div style="display:flex;gap:5px">
 <button class="btn-acao" onclick="levarPraAreaNPC()" style="background:#00e676">➡️ LEVAR NPC PRA ÁREA</button>
 <button class="btn-acao" onclick="apagarSpriteIA()" style="background:#ff1744;color:#fff">🗑️ APAGAR NPC</button>
 </div>
-<h3>🎯 ESCOLHER LADO DO NPC - ANDA PRA LÁ, NÃO FICA GIRANDO!</h3>
+<h3>🎯 ESCOLHER LADO - GALINHA ROBÔ ANDA PRA LÁ, NÃO GIRA!</h3>
 <div id="ladosBox">
 <button class="ladoBtn" onclick="escolherLado('baixo',this)">⬇️ ANDAR PRA BAIXO</button>
 <button class="ladoBtn" onclick="escolherLado('cima',this)">⬆️ ANDAR PRA CIMA</button>
@@ -138,7 +153,8 @@ header b{font-size:14px} header b span{color:#00e676}
 <input type="range" id="velocidade" min="1" max="10" value="5" oninput="document.getElementById('velTxt').textContent=this.value"> <span id="velTxt">5</span>
 <label>Quantas grades vai andar:</label>
 <input type="number" id="qtdGrade" value="8" min="1" max="20">
-<button class="tool" onclick="testarAndarIA()" style="background:#00e676;color:#000">▶️ NPC ANDAR SOZINHO - ANDA, NÃO GIRA!</button>
+<button class="tool" onclick="testarAndarIA()" style="background:#00e676;color:#000">▶️ GALINHA / NPC ANDAR SOZINHO - ANDA, NÃO GIRA!</button>
+<button class="tool" onclick="pararNPC()" style="background:#ff1744">⏹️ PARAR GALINHA / NPC</button>
 <h3>📝 CÓDIGO - SÓ DO NPC ANDA SÓ</h3>
 <p style="font-size:11px;color:#bbb">Esse quadro é SÓ do NPC que anda só! Não mexe no MEU!</p>
 <textarea id="codigoNPC" placeholder="Cole código do NPC... ex: andar direita 8 grades"></textarea>
@@ -197,17 +213,64 @@ let framesPorDirecao={baixo:[],cima:[],esquerda:[],direita:[]};
 let direcaoAtualMeu='baixo', indiceFrameMeu=0;
 let vidaMax=100, vidaAtual=100, danoPorrada=10, curaComida=20, danoArmadilha=30;
 let inventarioComida=0, comidasPegadas=[];
-let modoMao=false, npcTimer=null;
+let modoMao=false, npcTimer=null, modoJogar=false;
 
-viewport.addEventListener('pointerdown',e=>{if(e.target!==world && e.target!==viewport) return; isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;});
+// ===== MODO TESTAR JOGO - TUDO INVISÍVEL! =====
+function alternarModoJogar(){
+ modoJogar = !modoJogar;
+ document.body.classList.toggle('modo-jogar', modoJogar);
+ let btnTopo = document.getElementById('btnTestarTopo');
+ if(modoJogar){
+   if(btnTopo){ btnTopo.textContent='⏹️ SAIR DO TESTE'; btnTopo.classList.add('ligado'); }
+   document.getElementById('panel').classList.remove('open');
+   document.getElementById('iaPanel').classList.remove('open');
+   // Tira seleção e esconde bolinha/lixeira
+   document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel'));
+   selecionado=null;
+   showToast('▶️ MODO TESTAR JOGO! Bolinha e lixeira sumiram! Tudo invisível!');
+   // Centraliza a câmera no boneco quando entra no teste
+   if(meuBoneco) centralizarCameraNoBoneco(true);
+ } else {
+   if(btnTopo){ btnTopo.textContent='▶️ TESTAR JOGO'; btnTopo.classList.remove('ligado'); }
+   showToast('✏️ MODO EDITAR! Bolinha e lixeira voltaram!');
+ }
+}
+// ===== CÂMERA SEGUE O BONECO NA CIDADEZINHA! =====
+function centralizarCameraNoBoneco(instantaneo){
+ if(!meuBoneco) return;
+ let vw = viewport.clientWidth, vh = viewport.clientHeight;
+ // Boneco no centro da tela!
+ let alvoX = -(meuBoneco.offsetLeft + meuBoneco.offsetWidth/2 - vw/2);
+ let alvoY = -(meuBoneco.offsetTop + meuBoneco.offsetHeight/2 - vh/2);
+ // Não deixa sair do mundo 4000x4000
+ alvoX = Math.min(0, Math.max(-(4000 - vw), alvoX));
+ alvoY = Math.min(0, Math.max(-(4000 - vh), alvoY));
+ if(instantaneo){ camX=alvoX; camY=alvoY; }
+ else {
+   // Segue suave, não pula!
+   camX = camX + (alvoX - camX) * 0.15;
+   camY = camY + (alvoY - camY) * 0.15;
+ }
+ world.style.transform=`translate(${camX}px,${camY}px)`;
+}
+// Sempre que andar, chama a câmera!
+setInterval(()=>{ if(meuBoneco && modoJogar) centralizarCameraNoBoneco(false); }, 50);
+
+viewport.addEventListener('pointerdown',e=>{
+ if(modoJogar) return; // No modo jogar não arrasta o mapa!
+ if(e.target!==world && e.target!==viewport) return; isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;
+});
 window.addEventListener('pointermove',e=>{if(!isPanning) return; camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY); world.style.transform=`translate(${camX}px,${camY}px)`;});
 window.addEventListener('pointerup',()=>isPanning=false);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>{if(e.target.classList && e.target.classList.contains('ctrlBtn')) e.preventDefault();});
-function togglePanel(){document.getElementById('panel').classList.toggle('open')}
-function toggleIA(){document.getElementById('iaPanel').classList.toggle('open')}
+function togglePanel(){if(modoJogar) return; document.getElementById('panel').classList.toggle('open')}
+function toggleIA(){if(modoJogar) return; document.getElementById('iaPanel').classList.toggle('open')}
 function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
-function selecionar(el){document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); selecionado=el;}
+function selecionar(el){
+ if(modoJogar) return; // No modo jogar não seleciona, não mostra bolinha!
+ document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); selecionado=el;
+}
 function trocarAba(qual){
  document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
  document.getElementById('secao-'+qual).classList.add('ativa');
@@ -216,17 +279,24 @@ function trocarAba(qual){
  if(qual==='meu') document.getElementById('abaBtnMeu').classList.add('sel');
  if(qual==='codigo') document.getElementById('abaBtnCodigo').classList.add('sel');
 }
-// ===== COLISÃO - VERIFICA SE VAI BATER NA CASA / PAREDE =====
+// ===== COLISÃO - SÓ TRAVA QUANDO CHEGAR BEM PERTO! =====
+// Antes travava de longe por causa da bolinha/lixeira! Agora usa só o PÉ do boneco!
 function vaiBater(novoLeft, novoTop, quem){
  if(!quem) return false;
- let w = quem.offsetWidth, h = quem.offsetHeight;
- let r1 = {left:novoLeft, top:novoTop, right:novoLeft+w, bottom:novoTop+h};
+ // Usa só o pé do boneco, bem pequeno no centro embaixo!
+ // Assim ele chega BEM perto da casa antes de travar!
+ let peW = quem.offsetWidth * 0.5; // só metade da largura
+ let peH = quem.offsetHeight * 0.3; // só o pé, 30% de baixo
+ let peLeft = novoLeft + (quem.offsetWidth - peW)/2;
+ let peTop = novoTop + quem.offsetHeight - peH;
+ let r1 = {left:peLeft, top:peTop, right:peLeft+peW, bottom:peTop+peH};
  let bateu = false;
  document.querySelectorAll('.block.collision').forEach(col=>{
    if(col===quem) return;
-   let r2 = {left:col.offsetLeft, top:col.offsetTop, right:col.offsetLeft+col.offsetWidth, bottom:col.offsetTop+col.offsetHeight};
-   // Bateu? Com folga de 4px pra não grudar
-   let colidiu = !(r1.right-4 < r2.left || r1.left+4 > r2.right || r1.bottom-4 < r2.top || r1.top+4 > r2.bottom);
+   // Colisão também só usa o miolo, sem a bolinha de cima!
+   let margem = 6; // 6px de folga pra não travar antes!
+   let r2 = {left:col.offsetLeft+margem, top:col.offsetTop+margem, right:col.offsetLeft+col.offsetWidth-margem, bottom:col.offsetTop+col.offsetHeight-margem};
+   let colidiu = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
    if(colidiu) bateu = true;
  });
  return bateu;
@@ -234,7 +304,7 @@ function vaiBater(novoLeft, novoTop, quem){
 function criarBloco(tipo){
  idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
  div.style.left=(-camX+100+Math.random()*40)+'px'; div.style.top=(-camY+150)+'px'; div.style.width='110px'; div.style.height='110px';
- if(tipo==='collision') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🧱 COLISÃO - TRAVA!<div style="font-size:9px">Coloca na casa!<br>Boneco não atravessa!</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+ if(tipo==='collision') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🧱 COLISÃO - TRAVA!<div style="font-size:9px">Coloca na casa!<br>Só trava bem perto!</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  if(tipo==='gravity') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌍 GRAVIDADE<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  if(tipo==='musica'){
    div.dataset.musica=''; div.style.height='130px';
@@ -269,6 +339,7 @@ function fecharConfirm(){document.getElementById('confirmBox').style.display='no
 function tornarArrastavel(el){
  let dragging=false, resizing=null, sx=0, sy=0, ox=0, oy=0, ow=0, oh=0;
  el.addEventListener('pointerdown',e=>{
+   if(modoJogar) return;
    if(e.target.classList.contains('mini-trash')||e.target.tagName==='BUTTON') return;
    selecionar(el);
    if(e.target.classList.contains('handle')){resizing=e.target.className.split(' ')[1]; sx=e.clientX; sy=e.clientY; ow=el.offsetWidth; oh=el.offsetHeight; ox=el.offsetLeft; oy=el.offsetTop;}
@@ -295,16 +366,14 @@ function criarSpriteNaArea(listaFotos, tipo){
  div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR ${tipo==='meu'?'🕹️ MEU':'🤖 NPC'}</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
  world.appendChild(div); tornarArrastavel(div); selecionar(div);
  if(tipo==='meu'){meuBoneco=div; conectarMeu();}
- if(tipo==='npc'){iniciarAnimacaoFlip(div);}
+ // NÃO inicia animação girando sozinha! Só quando andar!
  return div;
 }
-function iniciarAnimacaoFlip(div){
- let imgs=div.querySelectorAll('.frame-box img'); if(imgs.length<=1) return;
- let idx=0; let id=div.dataset.id; if(animacoes[id]) clearInterval(animacoes[id]);
- animacoes[id]=setInterval(()=>{
-   if(!document.body.contains(div)){clearInterval(animacoes[id]); return;}
-   imgs.forEach(im=>im.classList.remove('ativo')); idx=(idx+1)%imgs.length; imgs[idx].classList.add('ativo');
- }, 130);
+// NÃO gira sozinho mais! Só troca frame quando anda!
+function pararAnimacaoFlip(div){
+ if(animacoes[div.dataset.id]){ clearInterval(animacoes[div.dataset.id]); delete animacoes[div.dataset.id]; }
+ let imgs=div.querySelectorAll('.frame-box img');
+ imgs.forEach(im=>im.classList.remove('ativo')); if(imgs[0]) imgs[0].classList.add('ativo');
 }
 function fixarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} selecionado.classList.toggle('pinned'); showToast(selecionado.classList.contains('pinned')?'Fixado! 📌':'Desfixado!');}
 function salvar(){
@@ -385,7 +454,6 @@ function checarColisoes(){
  });
  document.querySelectorAll('.block.comida').forEach(com=>{
    let r = {left:com.offsetLeft, top:com.offsetTop, right:com.offsetLeft+com.offsetWidth, bottom:com.offsetTop+com.offsetHeight};
-   // Perto da moita? Deixa pegar com a MÃO mesmo sem bater certinho
    let perto = !(rMeu.right < r.left-20 || rMeu.left > r.right+20 || rMeu.bottom < r.top-20 || rMeu.top > r.bottom+20);
    if(perto && modoMao && !com.dataset.jaPegou){
      com.dataset.jaPegou='1';
@@ -541,7 +609,12 @@ document.getElementById('fileIA').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosNPC.push(ev.target.result); fotoCortadaNPC.push(ev.target.result); atualizarPreviewNPC();}; r.readAsDataURL(f);});
 });
 function atualizarPreviewNPC(){if(fotosNPC.length===0) return; document.getElementById('previewIA').innerHTML=`<img src="${fotoCortadaNPC[0]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotoCortadaNPC.length} fotos - UM SÓ</span>`;}
-function escolherLado(lado,btn){ladoEscolhido=lado; document.querySelectorAll('.ladoBtn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); showToast('NPC vai andar pra: '+lado);}
+function escolherLado(lado,btn){
+ ladoEscolhido=lado; document.querySelectorAll('.ladoBtn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel');
+ // Se a galinha já tá andando, troca o lado NA HORA e para de girar!
+ if(npcTimer){ pararNPC(); setTimeout(()=>testarAndarIA(), 100); }
+ showToast('Galinha vai andar pra: '+lado+' - Sem girar!');
+}
 function levarPraAreaNPC(){if(fotosNPC.length===0){showToast('Coloca foto do NPC primeiro!');return;} criarSpriteNaArea(fotoCortadaNPC,'npc'); showToast('NPC na área! Ele anda só!');}
 function apagarSpriteIA(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosNPC=[]; fotoCortadaNPC=[]; document.getElementById('previewIA').textContent='Nenhum NPC ainda'; showToast('NPC apagado!');}
 function crescerSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+20)+'px'; selecionado.style.height=(selecionado.offsetHeight+20)+'px';}
@@ -552,32 +625,50 @@ function cortarBrancoIA(){
  if(fotosNPC.length===0){showToast('Coloca foto primeiro!');return;}
  cortarSpriteSheet16(fotosNPC[0], (res)=>{ fotoCortadaNPC = res.todos; framesPorDirecao = res; atualizarPreviewNPC(); showToast('Cortou! 16 bonecos separados! 4 pra cada lado! ✂️'); });
 }
+function pararNPC(){
+ if(npcTimer){ clearInterval(npcTimer); npcTimer=null; }
+ let s=document.querySelector('.block.sprite[data-tipo="npc"]');
+ if(s){ pararAnimacaoFlip(s); }
+ showToast('⏹️ Galinha parada! Não gira mais!');
+}
+// ===== GALINHA ROBÔ - ANDA PRO LADO ESCOLHIDO, SEM GIRAR! =====
 function testarAndarIA(){
  let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(!s){showToast('Leva o NPC pra área primeiro!');return;} selecionar(s);
  let grades=parseInt(document.getElementById('qtdGrade').value)||8;
- let dir = ladoEscolhido;
+ let dir = ladoEscolhido; // TRAVA o lado! Não muda no meio!
  let passo=0; let startLeft=s.offsetLeft, startTop=s.offsetTop;
  if(npcTimer) clearInterval(npcTimer);
+ // Para qualquer animação de girar antes!
+ pararAnimacaoFlip(s);
+ // Prepara os frames SÓ daquela direção, uma vez só!
+ let lista = framesPorDirecao[dir];
+ let imgs = s.querySelectorAll('.frame-box img');
+ // Se não cortou, usa as fotos que tem, mas NÃO gira!
+ let inicio = 0;
+ if(framesPorDirecao.baixo && framesPorDirecao.baixo.length>0){
+   inicio = dir==='baixo'?0 : dir==='cima'?framesPorDirecao.baixo.length : dir==='esquerda'?framesPorDirecao.baixo.length+framesPorDirecao.cima.length : framesPorDirecao.baixo.length+framesPorDirecao.cima.length+framesPorDirecao.esquerda.length;
+ }
+ let frameAtual = 0;
+ // Mostra o primeiro frame da direção certa e TRAVA nele, só troca dentro da mesma direção!
+ if(imgs[inicio]){ imgs.forEach(im=>im.classList.remove('ativo')); imgs[inicio].classList.add('ativo'); }
  npcTimer=setInterval(()=>{
-   passo++; if(passo>grades*2){clearInterval(npcTimer); return;}
-   // COLISÃO TAMBÉM PRO NPC - NÃO ATRAVESSA A CASA!
+   passo++; if(passo>grades*2){clearInterval(npcTimer); npcTimer=null; pararAnimacaoFlip(s); return;}
    let novoL = startLeft, novoT = startTop;
    if(dir==='direita') novoL = startLeft+passo*10;
    if(dir==='esquerda') novoL = startLeft-passo*10;
    if(dir==='baixo') novoT = startTop+passo*10;
    if(dir==='cima') novoT = startTop-passo*10;
-   if(vaiBater(novoL, novoT, s)){ clearInterval(npcTimer); showToast('🧱 NPC bateu na casa! Parou! Não atravessa!'); return; }
+   if(vaiBater(novoL, novoT, s)){ clearInterval(npcTimer); npcTimer=null; showToast('🧱 Galinha bateu na casa! Parou! Não atravessa!'); return; }
    s.style.left = novoL+'px'; s.style.top = novoT+'px';
-   let lista = framesPorDirecao[dir];
-   if(lista && lista.length>0){
-     let imgs = s.querySelectorAll('.frame-box img');
+   // SÓ troca frame DENTRO da mesma direção! Nunca pula pra outra!
+   if(lista && lista.length>0 && imgs.length>0){
+     frameAtual = passo % lista.length;
      imgs.forEach(im=>im.classList.remove('ativo'));
-     let idx = passo % lista.length;
-     let inicio = dir==='baixo'?0 : dir==='cima'?framesPorDirecao.baixo.length : dir==='esquerda'?framesPorDirecao.baixo.length+framesPorDirecao.cima.length : framesPorDirecao.baixo.length+framesPorDirecao.cima.length+framesPorDirecao.esquerda.length;
-     if(imgs[inicio+idx]) imgs[inicio+idx].classList.add('ativo');
+     let idx = inicio + frameAtual;
+     if(imgs[idx]) imgs[idx].classList.add('ativo');
    }
- }, 120);
- showToast('NPC andando pra '+dir+'! Anda, não gira! 🏃');
+ }, 150);
+ showToast('🐔 Galinha andando pra '+dir+'! Sem girar! 🏃');
 }
 function salvarCodigoNPC(){
  let cod=document.getElementById('codigoNPC').value; if(!cod){showToast('Cola código do NPC primeiro!');return;}
@@ -627,7 +718,6 @@ function moverMeu(direcao){
    if(direcao==='direita') novoL = meuBoneco.offsetLeft + 4;
    if(direcao==='cima') novoT = meuBoneco.offsetTop - 4;
    if(direcao==='baixo') novoT = meuBoneco.offsetTop + 4;
-   // COLISÃO - SE VAI BATER NA CASA, NÃO ANDA!
    if(vaiBater(novoL, novoT, meuBoneco)){
      clearInterval(timerMeu);
      showToast('🧱 Bateu na casa! Não atravessa!');
@@ -637,6 +727,8 @@ function moverMeu(direcao){
    meuBoneco.style.top = novoT+'px';
    trocarFrameMeu(dir);
    checarColisoes();
+   // Câmera segue junto na hora!
+   if(modoJogar) centralizarCameraNoBoneco(false);
  }, 120);
 }
 function pararMeu(){clearInterval(timerMeu);}
@@ -671,7 +763,7 @@ window.onload=()=>{
    else div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${d.tipo==='collision'?'🧱 COLISÃO - TRAVA!':'🌍 GRAVIDADE'}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
    world.appendChild(div); tornarArrastavel(div);
    if(d.tipo==='meu') meuBoneco=div;
-   if(d.tipo==='sprite') iniciarAnimacaoFlip(div);
+   // NÃO inicia girando sozinho ao carregar!
  });
  atualizarVida();
 };
