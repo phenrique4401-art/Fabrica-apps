@@ -1,18 +1,56 @@
 
-name: Gerar Nova Chave Android
-on: [push, workflow_dispatch]
+name: Fabrica de Apps APK e AAB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
-  gerar-chave:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Criar keystore e gerar Base64 seguro
+      - name: Baixar codigo do projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar dependencias e sincronizar Capacitor
         run: |
-          keytool -genkey -v -keystore release.keystore -alias "${{ secrets.KEY_ALIAS }}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" -dname "CN=App, OU=Dev, O=Studio, L=Brasil, S=BA, C=BR"
-          base64 -w 0 release.keystore > keystore_base64.txt
-      - name: Baixar chave e codigo Base64
+          npm install
+          npx cap sync android
+
+      - name: Decodificar chave Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+
+      - name: Compilar e Assinar APK e AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease \
+            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
+
+      - name: Enviar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: nova-chave-pronta
-          path: |
-            release.keystore
-            keystore_base64.txt
+          name: app-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+
+      - name: Enviar AAB assinado (Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
