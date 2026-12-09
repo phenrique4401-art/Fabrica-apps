@@ -1,10 +1,5 @@
-
 name: Gerar Nova Chave Android
-on:
-  push:
-    paths:
-      - '.github/workflows/gerar-chave.yml'
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
   gerar-chave:
     runs-on: ubuntu-latest
@@ -20,4 +15,5 @@ jobs:
           path: |
             release.keystore
             keystore_base64.txt
+
 
