@@ -103,7 +103,7 @@ header b{font-size:14px} header b span{color:#00e676}
 </div>
 <div id="secao-npc" class="secao ativa">
 <div id="previewIA">Nenhum NPC ainda - coloca as fotos do boneco aqui</div>
-<p style="font-size:11px;color:#bbb">Coloca várias fotos: frente, trás, lado. Elas ficam UMA DENTRO DA OUTRA, e quando andar vão TUDO JUNTO, não fica pra trás!</p>
+<p style="font-size:11px;color:#bbb">Coloca várias fotos: frente, trás, lado. Elas ficam UMA DENTRO DA OUTRA, e quando andar vão TUDO JUNTO, não fica pra trás! Corte novo: pé no mesmo chão + centro de massa!</p>
 <button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR FOTOS DO NPC AQUI</button>
 <div style="display:flex;gap:5px">
 <button class="btn-acao" onclick="levarPraAreaNPC()" style="background:#00e676">➡️ LEVAR NPC PRA ÁREA</button>
@@ -127,8 +127,8 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="ladoBtn" onclick="escolherLado('1',this)">1️⃣ SÓ 1</button>
 <button class="ladoBtn" onclick="escolherLado('2',this)">2️⃣ SÓ 2</button>
 </div>
-<h3>✂️ CORTE AUTOMÁTICO</h3>
-<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR BRANCO - FICA SÓ O BONECO</button>
+<h3>✂️ CORTE AUTOMÁTICO NOVO</h3>
+<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR - PÉ NO CHÃO + CENTRO DE MASSA</button>
 <label>Velocidade:</label>
 <input type="range" id="velocidade" min="1" max="10" value="5" oninput="document.getElementById('velTxt').textContent=this.value"> <span id="velTxt">5</span>
 <label>Quantas grades vai andar:</label>
@@ -143,7 +143,7 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="btn-acao" onclick="levarPraAreaMeu()" style="background:#00e676">➡️ LEVAR MEU PRA ÁREA</button>
 <button class="btn-acao" onclick="apagarMeu()" style="background:#ff1744;color:#fff">🗑️ APAGAR MEU</button>
 </div>
-<button class="tool" onclick="cortarBrancoMeu()" style="background:#ff00aa">✂️ CORTAR BRANCO DO MEU</button>
+<button class="tool" onclick="cortarBrancoMeu()" style="background:#ff00aa">✂️ CORTAR BRANCO DO MEU - PÉ NO CHÃO</button>
 <h3>🕹️ CONTROLE - SÓ MEU</h3>
 <p style="font-size:11px;color:#bbb">Os botões lá embaixo na tela só mexem no MEU boneco! Os NPC continuam andando sozinhos!</p>
 <button class="tool" onclick="conectarMeu()" style="background:#6200ea">🔗 CONECTAR MEU COM OS BOTÕES</button>
@@ -260,7 +260,6 @@ function rodarAudio(btn){
  if(!audios[id]) audios[id]=new Audio(bloco.dataset.musica);
  audios[id].play(); btn.textContent='⏸️ PAUSAR'; showToast('Tocando música! 🎵');
 }
-// ===== CHUVA - CAI + 4 GRADES ATÉ O CHÃO =====
 function rodarChuva(btn){
  let bloco=btn.closest('.block'); if(bloco.dataset.chovendo==='1'){showToast('Já tá chovendo!'); return;}
  bloco.dataset.chovendo='1'; showToast('Chuva ligada! Cai até o chão! 🌧️');
@@ -271,7 +270,6 @@ function rodarChuva(btn){
      gota.style.left=(Math.random()*bloco.offsetWidth)+'px'; gota.style.top=(bloco.offsetHeight)+'px';
      bloco.appendChild(gota);
      let y=bloco.offsetHeight;
-     // 4 GRADES = 4 x 20 = 80px A MAIS, ALÉM DO BLOCO, ATÉ O CHÃO!
      let limite = bloco.offsetHeight + 80 + 120;
      let cai=setInterval(()=>{y+=9; gota.style.top=y+'px'; if(y>limite){clearInterval(cai); gota.remove();}},28);
    }
@@ -279,12 +277,8 @@ function rodarChuva(btn){
  bloco.dataset.timerChuva=timer;
 }
 function pararChuva(btn){let bloco=btn.closest('.block'); bloco.dataset.chovendo='0'; bloco.querySelectorAll('.gota').forEach(g=>g.remove()); showToast('Chuva parada!');}
-// ===== GIRAR / DEITAR - IGUAL RPG MAKER - SEM TOCO DENTRO! =====
-// Ele gira O QUE VOCÊ CLICOU, não ele mesmo! Pode ser boneco, porta, poste, qualquer coisa!
 function pegarAlvoGirar(btn){
- // Se você clicou no boneco/porta antes, ele tá em selecionado. Se não, usa o MEU
  let alvo = selecionado;
- // Não pode girar o próprio bloco de girar, nem o bloco de música/chuva
  if(!alvo || alvo.dataset.tipo==='girar' || alvo.dataset.tipo==='musica' || alvo.dataset.tipo==='chuva'){ alvo = meuBoneco; }
  return alvo;
 }
@@ -310,7 +304,59 @@ function rodarSelecionado(btn){
  if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - RODADO 🔄';
  showToast('Rodou! Agora tá '+ang+'° até 360°!');
 }
-// ===== NPC =====
+// ===== CORTE NOVO - PÉ NO MESMO CHÃO + CENTRO DE MASSA =====
+function cortarBrancoLote(listaSrcs, cbFinal){
+  let carregadas = [];
+  let faltaCarregar = listaSrcs.length;
+  if(faltaCarregar===0){ cbFinal([]); return; }
+  listaSrcs.forEach((src, idx)=>{
+    let img = new Image();
+    img.onload = function(){
+      let c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      let ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      let d = ctx.getImageData(0, 0, c.width, c.height);
+      let minX = c.width, maxX = -1, minY = c.height, maxY = -1;
+      let somaX = 0, qtdVisivel = 0;
+      for(let y=0; y<c.height; y++){
+        for(let x=0; x<c.width; x++){
+          let i = (y*c.width + x)*4;
+          let r = d.data[i], g = d.data[i+1], b = d.data[i+2];
+          let visivel = !(r>240 && g>240 && b>240);
+          if(visivel){
+            if(x<minX) minX=x; if(x>maxX) maxX=x;
+            if(y<minY) minY=y; if(y>maxY) maxY=y;
+            somaX += x; qtdVisivel++;
+          } else { d.data[i+3]=0; }
+        }
+      }
+      ctx.putImageData(d,0,0);
+      if(qtdVisivel===0){ minX=0; maxX=c.width-1; minY=0; maxY=c.height-1; somaX=(c.width/2); qtdVisivel=1; }
+      let recorte = { canvas: c, minX: minX, maxX: maxX, minY: minY, maxY: maxY, w: maxX - minX + 1, h: maxY - minY + 1, centroMassaX: somaX / qtdVisivel };
+      carregadas[idx] = recorte;
+      faltaCarregar--;
+      if(faltaCarregar===0) finalizarLote();
+    };
+    img.src = src;
+  });
+  function finalizarLote(){
+    let maiorW = 0, maiorH = 0;
+    carregadas.forEach(r=>{ if(r.w>maiorW) maiorW=r.w; if(r.h>maiorH) maiorH=r.h; });
+    let resultados = carregadas.map(r=>{
+      let final = document.createElement('canvas');
+      final.width = maiorW; final.height = maiorH;
+      let fctx = final.getContext('2d');
+      let destY = maiorH - r.h;
+      let centroRelativo = r.centroMassaX - r.minX;
+      let destX = Math.round((maiorW/2) - centroRelativo);
+      fctx.drawImage(r.canvas, r.minX, r.minY, r.w, r.h, destX, destY, r.w, r.h);
+      return final.toDataURL();
+    });
+    cbFinal(resultados);
+  }
+}
+function cortarBrancoUma(src, cb){ cortarBrancoLote([src], (lista)=>{ cb(lista[0]); }); }
 document.getElementById('fileIA').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosNPC.push(ev.target.result); fotoCortadaNPC.push(ev.target.result); atualizarPreviewNPC();}; r.readAsDataURL(f);});
 });
@@ -322,18 +368,9 @@ function crescerSprite(){if(!selecionado){showToast('Clica no boneco!');return;}
 function encolherSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=Math.max(30,selecionado.offsetWidth-20)+'px'; selecionado.style.height=Math.max(30,selecionado.offsetHeight-20)+'px';}
 function esticarLados(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+30)+'px';}
 function esticarCimaBaixo(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.height=(selecionado.offsetHeight+30)+'px';}
-function cortarBrancoUma(src, cb){
- let img=new Image(); img.onload=function(){
-   let c=document.createElement('canvas'); c.width=img.width; c.height=img.height; let ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
-   let d=ctx.getImageData(0,0,c.width,c.height);
-   for(let i=0;i<d.data.length;i+=4){ if(d.data[i]>240 && d.data[i+1]>240 && d.data[i+2]>240) d.data[i+3]=0; }
-   ctx.putImageData(d,0,0); cb(c.toDataURL());
- }; img.src=src;
-}
 function cortarBrancoIA(){
  if(fotosNPC.length===0){showToast('Coloca foto primeiro!');return;}
- fotoCortadaNPC=[]; let falta=fotosNPC.length;
- fotosNPC.forEach(src=>{cortarBrancoUma(src, (cort)=>{fotoCortadaNPC.push(cort); falta--; if(falta===0){atualizarPreviewNPC(); showToast('Corte! Branco sumiu! ✂️');}});});
+ cortarBrancoLote(fotosNPC, (cortados)=>{ fotoCortadaNPC = cortados; atualizarPreviewNPC(); showToast('Corte NOVO! Pé no mesmo chão + centro de massa! ✂️🦶'); });
 }
 function testarAndarIA(){
  let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(!s){showToast('Leva o NPC pra área primeiro!');return;} selecionar(s);
@@ -351,8 +388,7 @@ function levarPraAreaMeu(){if(fotosMeu.length===0){showToast('Coloca seu sprite 
 function apagarMeu(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosMeu=[]; fotoCortadaMeu=[]; document.getElementById('previewMeu').textContent='Nenhum MEU ainda'; if(meuBoneco){meuBoneco.remove(); meuBoneco=null;} showToast('MEU apagado!');}
 function cortarBrancoMeu(){
  if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;}
- fotoCortadaMeu=[]; let falta=fotosMeu.length;
- fotosMeu.forEach(src=>{cortarBrancoUma(src,(cort)=>{fotoCortadaMeu.push(cort); falta--; if(falta===0){atualizarPreviewMeu(); showToast('Corte do MEU! ✂️');}});});
+ cortarBrancoLote(fotosMeu, (cortados)=>{ fotoCortadaMeu = cortados; atualizarPreviewMeu(); showToast('Corte do MEU NOVO! Pé no chão! ✂️🦶'); });
 }
 function conectarMeu(){if(!meuBoneco){showToast('Leva o MEU pra área primeiro!');return;} showToast('🔗 MEU conectado com os botões!');}
 function moverMeu(direcao){
