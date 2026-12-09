@@ -87,7 +87,7 @@ header b{font-size:14px} header b span{color:#00e676}
 <h3 style="color:#aaa">🧱 BLOCOS - INFINITO ♾️</h3>
 <button class="tool" onclick="criarBloco('collision')">🧱 COLISÃO <span class="qtd">∞</span><small>Sem elástico vermelho!</small></button>
 <button class="tool" onclick="criarBloco('gravity')">🌍 GRAVIDADE <span class="qtd">∞</span><small>Puxa pra baixo</small></button>
-<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Fotos uma dentro da outra, andam junto!</small></button>
+<button class="tool" onclick="document.getElementById('fileInput').click()">🖼️ SPRITE GALERIA <span class="qtd">∞</span><small>Se selecionar várias, vira 1 só com todas dentro!</small></button>
 <h3 style="color:#aa00ff;margin-top:10px">✨ 3 BLOCOS NOVOS</h3>
 <button class="tool" onclick="criarBloco('musica')" style="border-color:#aa00ff">🎵 MÚSICA DE JOGO <span class="qtd">∞</span><small>Pega da galeria, coloca dentro do bloco, botão rodar áudio</small></button>
 <button class="tool" onclick="criarBloco('chuva')" style="border-color:#00b0ff">🌧️ CHUVA <span class="qtd">∞</span><small>Cai + 4 grades até o chão!</small></button>
@@ -95,16 +95,16 @@ header b{font-size:14px} header b span{color:#00e676}
 </div>
 <div id="iaPanel">
 <button class="closePanel" onclick="toggleIA()">X</button>
-<h3>🤖 JANELA IA - BONECO UM SÓ 📖</h3>
+<h3>🤖 JANELA IA - 16 BONECOS 📖</h3>
 <div class="abaTop">
 <button id="abaBtnNPC" class="sel" onclick="trocarAba('npc')">🤖 NPC ANDA SÓ</button>
 <button id="abaBtnMeu" onclick="trocarAba('meu')">🕹️ MEU BONECO</button>
 <button id="abaBtnCodigo" onclick="trocarAba('codigo')">📝 CÓDIGO</button>
 </div>
 <div id="secao-npc" class="secao ativa">
-<div id="previewIA">Nenhum NPC ainda - coloca as fotos do boneco aqui</div>
-<p style="font-size:11px;color:#bbb">Coloca várias fotos: frente, trás, lado. Elas ficam UMA DENTRO DA OUTRA, e quando andar vão TUDO JUNTO, não fica pra trás! Corte novo: pé no mesmo chão + centro de massa!</p>
-<button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR FOTOS DO NPC AQUI</button>
+<div id="previewIA">Nenhum NPC ainda - coloca a sprite sheet com 16 bonecos aqui</div>
+<p style="font-size:11px;color:#bbb">Coloca a folha com 16 bonecos. Ele separa cada um, coloca um dentro do outro, pé no chão, centro pela cabeça! Linha 0=baixo, 1=cima, 2=esquerda, 3=direita!</p>
+<button class="tool" onclick="document.getElementById('fileIA').click()">📷 COLOCAR SPRITE SHEET 16 AQUI</button>
 <div style="display:flex;gap:5px">
 <button class="btn-acao" onclick="levarPraAreaNPC()" style="background:#00e676">➡️ LEVAR NPC PRA ÁREA</button>
 <button class="btn-acao" onclick="apagarSpriteIA()" style="background:#ff1744;color:#fff">🗑️ APAGAR NPC</button>
@@ -127,8 +127,8 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="ladoBtn" onclick="escolherLado('1',this)">1️⃣ SÓ 1</button>
 <button class="ladoBtn" onclick="escolherLado('2',this)">2️⃣ SÓ 2</button>
 </div>
-<h3>✂️ CORTE AUTOMÁTICO NOVO</h3>
-<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR - PÉ NO CHÃO + CENTRO DE MASSA</button>
+<h3>✂️ CORTE AUTOMÁTICO - 16 BONECOS</h3>
+<button class="tool" onclick="cortarBrancoIA()" style="background:#ff00aa">✂️ CORTAR - SEPARA OS 16 - PÉ NO CHÃO</button>
 <label>Velocidade:</label>
 <input type="range" id="velocidade" min="1" max="10" value="5" oninput="document.getElementById('velTxt').textContent=this.value"> <span id="velTxt">5</span>
 <label>Quantas grades vai andar:</label>
@@ -136,16 +136,16 @@ header b{font-size:14px} header b span{color:#00e676}
 <button class="tool" onclick="testarAndarIA()" style="background:#00e676;color:#000">▶️ NPC ANDAR SOZINHO - 8 GRADES</button>
 </div>
 <div id="secao-meu" class="secao">
-<div id="previewMeu">Nenhum MEU ainda - coloca sua foto aqui</div>
-<p style="font-size:11px;color:#00e676">⚠️ Esse quadro é SÓ SEU! Não é o que anda sozinho! Esse você controla com os botões!</p>
-<button class="tool" onclick="document.getElementById('fileMeu').click()" style="background:#00e676;color:#000">📷 COLOCAR MEU SPRITE AQUI</button>
+<div id="previewMeu">Nenhum MEU ainda - coloca sua sprite sheet aqui</div>
+<p style="font-size:11px;color:#00e676">⚠️ Esse quadro é SÓ SEU! Coloca sua folha com 16, corta, e as setas trocam só a fileira certa!</p>
+<button class="tool" onclick="document.getElementById('fileMeu').click()" style="background:#00e676;color:#000">📷 COLOCAR MINHA SHEET 16 AQUI</button>
 <div style="display:flex;gap:5px">
 <button class="btn-acao" onclick="levarPraAreaMeu()" style="background:#00e676">➡️ LEVAR MEU PRA ÁREA</button>
 <button class="btn-acao" onclick="apagarMeu()" style="background:#ff1744;color:#fff">🗑️ APAGAR MEU</button>
 </div>
-<button class="tool" onclick="cortarBrancoMeu()" style="background:#ff00aa">✂️ CORTAR BRANCO DO MEU - PÉ NO CHÃO</button>
+<button class="tool" onclick="cortarBrancoMeu()" style="background:#ff00aa">✂️ CORTAR MEU - SEPARA 16</button>
 <h3>🕹️ CONTROLE - SÓ MEU</h3>
-<p style="font-size:11px;color:#bbb">Os botões lá embaixo na tela só mexem no MEU boneco! Os NPC continuam andando sozinhos!</p>
+<p style="font-size:11px;color:#bbb">Aperta ⬆️ troca só os de cima! ⬇️ só os de baixo! ⬅️ só esquerda! ➡️ só direita!</p>
 <button class="tool" onclick="conectarMeu()" style="background:#6200ea">🔗 CONECTAR MEU COM OS BOTÕES</button>
 </div>
 <div id="secao-codigo" class="secao">
@@ -164,6 +164,8 @@ let camX=0, camY=0, isPanning=false, startPanX=0, startPanY=0, startCamX=0, star
 let fotosNPC=[], fotosMeu=[], fotoCortadaNPC=[], fotoCortadaMeu=[];
 let ladoEscolhido='todos', meuBoneco=null, timerMeu=null, codigoMeu='';
 let animacoes={}, blocoMusicaAtual=null, audios={};
+let framesPorDirecao={baixo:[],cima:[],esquerda:[],direita:[]};
+let direcaoAtualMeu='baixo', indiceFrameMeu=0;
 
 viewport.addEventListener('pointerdown',e=>{if(e.target!==world && e.target!==viewport) return; isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;});
 window.addEventListener('pointermove',e=>{if(!isPanning) return; camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY); world.style.transform=`translate(${camX}px,${camY}px)`;});
@@ -219,8 +221,12 @@ function tornarArrastavel(el){
  });
  el.addEventListener('pointerup',()=>{dragging=false; resizing=null;});
 }
+// GALERIA - SE SELECIONAR VÁRIAS, VIRA 1 SÓ COM TODAS DENTRO!
 document.getElementById('fileInput').addEventListener('change',function(e){
- Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){criarSpriteNaArea([ev.target.result],'npc')}; r.readAsDataURL(f);});
+ let arquivos=Array.from(e.target.files); if(arquivos.length===0) return;
+ let fotosJuntas=[]; let falta=arquivos.length;
+ arquivos.forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosJuntas.push(ev.target.result); falta--; if(falta===0){criarSpriteNaArea(fotosJuntas,'npc'); showToast('Pronto! '+fotosJuntas.length+' fotos DENTRO de UM SÓ boneco!');}}; r.readAsDataURL(f);});
+ e.target.value='';
 });
 function criarSpriteNaArea(listaFotos, tipo){
  idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
@@ -304,59 +310,94 @@ function rodarSelecionado(btn){
  if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - RODADO 🔄';
  showToast('Rodou! Agora tá '+ang+'° até 360°!');
 }
-// ===== CORTE NOVO - PÉ NO MESMO CHÃO + CENTRO DE MASSA =====
-function cortarBrancoLote(listaSrcs, cbFinal){
-  let carregadas = [];
-  let faltaCarregar = listaSrcs.length;
-  if(faltaCarregar===0){ cbFinal([]); return; }
-  listaSrcs.forEach((src, idx)=>{
-    let img = new Image();
-    img.onload = function(){
-      let c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
-      let ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      let d = ctx.getImageData(0, 0, c.width, c.height);
-      let minX = c.width, maxX = -1, minY = c.height, maxY = -1;
-      let somaX = 0, qtdVisivel = 0;
-      for(let y=0; y<c.height; y++){
-        for(let x=0; x<c.width; x++){
-          let i = (y*c.width + x)*4;
-          let r = d.data[i], g = d.data[i+1], b = d.data[i+2];
-          let visivel = !(r>240 && g>240 && b>240);
-          if(visivel){
-            if(x<minX) minX=x; if(x>maxX) maxX=x;
-            if(y<minY) minY=y; if(y>maxY) maxY=y;
-            somaX += x; qtdVisivel++;
-          } else { d.data[i+3]=0; }
+// ===== CORTE 16 - SEPARA CADA BONECO, UM DENTRO DO OUTRO! =====
+function cortarSpriteSheet16(src, cbFinal){
+  let img = new Image();
+  img.onload = function(){
+    let c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    let ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    let d = ctx.getImageData(0, 0, c.width, c.height);
+    let W = c.width, H = c.height;
+    let visitado = new Uint8Array(W*H);
+    let ilhas = [];
+    function ehVisivel(x,y){
+      let i = (y*W + x)*4;
+      return d.data[i+3] > 20 && !(d.data[i]>240 && d.data[i+1]>240 && d.data[i+2]>240);
+    }
+    for(let y=0; y<H; y++){
+      for(let x=0; x<W; x++){
+        let idx = y*W+x;
+        if(visitado[idx] || !ehVisivel(x,y)) continue;
+        let fila = [[x,y]];
+        visitado[idx]=1;
+        let minX=x, maxX=x, minY=y, maxY=y;
+        let pixels=[];
+        while(fila.length>0){
+          let [cx,cy]=fila.pop();
+          pixels.push([cx,cy]);
+          if(cx<minX) minX=cx; if(cx>maxX) maxX=cx;
+          if(cy<minY) minY=cy; if(cy>maxY) maxY=cy;
+          let vizinhos=[[1,0],[-1,0],[0,1],[0,-1]];
+          for(let [dx,dy] of vizinhos){
+            let nx=cx+dx, ny=cy+dy;
+            if(nx<0||ny<0||nx>=W||ny>=H) continue;
+            let nidx=ny*W+nx;
+            if(visitado[nidx]) continue;
+            if(!ehVisivel(nx,ny)) continue;
+            visitado[nidx]=1;
+            fila.push([nx,ny]);
+          }
+        }
+        if(pixels.length < 100) continue;
+        ilhas.push({minX:minX,maxX:maxX,minY:minY,maxY:maxY,w:maxX-minX+1,h:maxY-minY+1});
+      }
+    }
+    if(ilhas.length < 4){
+      let cw = Math.floor(W/4), ch = Math.floor(H/4);
+      ilhas=[];
+      for(let linha=0; linha<4; linha++){ for(let col=0; col<4; col++){ ilhas.push({minX:col*cw,maxX:(col+1)*cw-1,minY:linha*ch,maxY:(linha+1)*ch-1,w:cw,h:ch}); } }
+    }
+    ilhas.sort((a,b)=> ((a.minY+a.maxY)/2) - ((b.minY+b.maxY)/2));
+    let linhas = [[],[],[],[]];
+    let porLinha = Math.ceil(ilhas.length/4);
+    ilhas.forEach((ilha,i)=>{ let linhaIdx = Math.min(3, Math.floor(i/porLinha)); linhas[linhaIdx].push(ilha); });
+    linhas.forEach(l=> l.sort((a,b)=> a.minX - b.minX));
+    let maiorW=0, maiorH=0;
+    ilhas.forEach(il=>{ if(il.w>maiorW) maiorW=il.w; if(il.h>maiorH) maiorH=il.h; });
+    function normalizar(ilha){
+      let final = document.createElement('canvas');
+      final.width=maiorW; final.height=maiorH;
+      let fctx = final.getContext('2d');
+      let tmp = document.createElement('canvas');
+      tmp.width=ilha.w; tmp.height=ilha.h;
+      let tctx = tmp.getContext('2d');
+      tctx.drawImage(c, ilha.minX, ilha.minY, ilha.w, ilha.h, 0, 0, ilha.w, ilha.h);
+      let td = tctx.getImageData(0,0,ilha.w,ilha.h);
+      let somaXcabeca=0, qtdCabeca=0;
+      let limiteCabeca = Math.floor(ilha.h*0.30);
+      for(let y=0; y<limiteCabeca; y++){
+        for(let x=0; x<ilha.w; x++){
+          let i=(y*ilha.w+x)*4;
+          if(td.data[i+3]>20 && !(td.data[i]>240 && td.data[i+1]>240 && td.data[i+2]>240)){ somaXcabeca+=x; qtdCabeca++; }
         }
       }
-      ctx.putImageData(d,0,0);
-      if(qtdVisivel===0){ minX=0; maxX=c.width-1; minY=0; maxY=c.height-1; somaX=(c.width/2); qtdVisivel=1; }
-      let recorte = { canvas: c, minX: minX, maxX: maxX, minY: minY, maxY: maxY, w: maxX - minX + 1, h: maxY - minY + 1, centroMassaX: somaX / qtdVisivel };
-      carregadas[idx] = recorte;
-      faltaCarregar--;
-      if(faltaCarregar===0) finalizarLote();
-    };
-    img.src = src;
-  });
-  function finalizarLote(){
-    let maiorW = 0, maiorH = 0;
-    carregadas.forEach(r=>{ if(r.w>maiorW) maiorW=r.w; if(r.h>maiorH) maiorH=r.h; });
-    let resultados = carregadas.map(r=>{
-      let final = document.createElement('canvas');
-      final.width = maiorW; final.height = maiorH;
-      let fctx = final.getContext('2d');
-      let destY = maiorH - r.h;
-      let centroRelativo = r.centroMassaX - r.minX;
-      let destX = Math.round((maiorW/2) - centroRelativo);
-      fctx.drawImage(r.canvas, r.minX, r.minY, r.w, r.h, destX, destY, r.w, r.h);
+      let centroCabecaX = qtdCabeca>0 ? somaXcabeca/qtdCabeca : ilha.w/2;
+      let destY = maiorH - ilha.h;
+      let destX = Math.round((maiorW/2) - centroCabecaX);
+      fctx.drawImage(tmp, destX, destY);
       return final.toDataURL();
-    });
-    cbFinal(resultados);
-  }
+    }
+    let baixo = linhas[0].map(normalizar);
+    let cima = linhas[1].map(normalizar);
+    let esquerda = linhas[2].map(normalizar);
+    let direita = linhas[3].map(normalizar);
+    cbFinal({ baixo:baixo, cima:cima, esquerda:esquerda, direita:direita, todos:[...baixo,...cima,...esquerda,...direita] });
+  };
+  img.src = src;
 }
-function cortarBrancoUma(src, cb){ cortarBrancoLote([src], (lista)=>{ cb(lista[0]); }); }
+function cortarBrancoUma(src, cb){ cortarSpriteSheet16(src, (res)=>{ cb(res.todos[0]); }); }
 document.getElementById('fileIA').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosNPC.push(ev.target.result); fotoCortadaNPC.push(ev.target.result); atualizarPreviewNPC();}; r.readAsDataURL(f);});
 });
@@ -370,7 +411,7 @@ function esticarLados(){if(!selecionado){showToast('Clica no boneco!');return;} 
 function esticarCimaBaixo(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.height=(selecionado.offsetHeight+30)+'px';}
 function cortarBrancoIA(){
  if(fotosNPC.length===0){showToast('Coloca foto primeiro!');return;}
- cortarBrancoLote(fotosNPC, (cortados)=>{ fotoCortadaNPC = cortados; atualizarPreviewNPC(); showToast('Corte NOVO! Pé no mesmo chão + centro de massa! ✂️🦶'); });
+ cortarSpriteSheet16(fotosNPC[0], (res)=>{ fotoCortadaNPC = res.todos; framesPorDirecao = res; atualizarPreviewNPC(); showToast('Cortou! 16 bonecos separados! 4 pra cada lado! ✂️'); });
 }
 function testarAndarIA(){
  let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(!s){showToast('Leva o NPC pra área primeiro!');return;} selecionar(s);
@@ -388,18 +429,42 @@ function levarPraAreaMeu(){if(fotosMeu.length===0){showToast('Coloca seu sprite 
 function apagarMeu(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosMeu=[]; fotoCortadaMeu=[]; document.getElementById('previewMeu').textContent='Nenhum MEU ainda'; if(meuBoneco){meuBoneco.remove(); meuBoneco=null;} showToast('MEU apagado!');}
 function cortarBrancoMeu(){
  if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;}
- cortarBrancoLote(fotosMeu, (cortados)=>{ fotoCortadaMeu = cortados; atualizarPreviewMeu(); showToast('Corte do MEU NOVO! Pé no chão! ✂️🦶'); });
+ cortarSpriteSheet16(fotosMeu[0], (res)=>{ fotoCortadaMeu = res.todos; framesPorDirecao = res; atualizarPreviewMeu(); showToast('Cortou MEU! 16 separados! Agora anda por fileira! ✂️'); });
 }
 function conectarMeu(){if(!meuBoneco){showToast('Leva o MEU pra área primeiro!');return;} showToast('🔗 MEU conectado com os botões!');}
+function trocarFrameMeu(dir){
+ let lista = framesPorDirecao[dir];
+ if(!lista || lista.length===0 || !meuBoneco) return;
+ if(direcaoAtualMeu !== dir){ direcaoAtualMeu = dir; indiceFrameMeu = 0; }
+ let todos = meuBoneco.querySelectorAll('.frame-box img');
+ if(todos.length===0) return;
+ // Se ainda não tem os 16 dentro, coloca todos dentro
+ if(meuBoneco.dataset.trocado!=='1' && framesPorDirecao.todos){
+   let box = meuBoneco.querySelector('.frame-box');
+   let todosFrames = [...framesPorDirecao.baixo, ...framesPorDirecao.cima, ...framesPorDirecao.esquerda, ...framesPorDirecao.direita];
+   box.innerHTML = todosFrames.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join('');
+   meuBoneco.dataset.trocado='1';
+   todos = meuBoneco.querySelectorAll('.frame-box img');
+ }
+ let inicio = dir==='baixo'?0 : dir==='cima'?framesPorDirecao.baixo.length : dir==='esquerda'?framesPorDirecao.baixo.length+framesPorDirecao.cima.length : framesPorDirecao.baixo.length+framesPorDirecao.cima.length+framesPorDirecao.esquerda.length;
+ todos.forEach(im=>im.classList.remove('ativo'));
+ let idx = inicio + (indiceFrameMeu % lista.length);
+ if(todos[idx]) todos[idx].classList.add('ativo');
+ indiceFrameMeu++;
+}
 function moverMeu(direcao){
  if(!meuBoneco){showToast('Coloca o MEU primeiro!'); return;}
+ let mapa = { 'esquerda':'esquerda', 'direita':'direita', 'cima':'cima', 'baixo':'baixo' };
+ let dir = mapa[direcao] || 'baixo';
+ trocarFrameMeu(dir);
  clearInterval(timerMeu);
  timerMeu=setInterval(()=>{
    if(direcao==='esquerda') meuBoneco.style.left=(meuBoneco.offsetLeft - 4)+'px';
    if(direcao==='direita') meuBoneco.style.left=(meuBoneco.offsetLeft + 4)+'px';
    if(direcao==='cima') meuBoneco.style.top=(meuBoneco.offsetTop - 4)+'px';
    if(direcao==='baixo') meuBoneco.style.top=(meuBoneco.offsetTop + 4)+'px';
- }, 30);
+   trocarFrameMeu(dir);
+ }, 120);
 }
 function pararMeu(){clearInterval(timerMeu);}
 function salvarCodigoIA(){
