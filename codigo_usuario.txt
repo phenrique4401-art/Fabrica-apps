@@ -2,122 +2,131 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Meu RPG 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Meu RPG</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#222;color:#fff;font-family:Arial;overflow:hidden;user-select:none}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#222;font-family:Arial;overflow:hidden}
 #game{position:fixed;inset:0;background:#5aa84e;overflow:hidden}
-.tile{position:absolute;width:48px;height:48px}
-.grama{background:#5aa84e}
-.terra{background:#a67c52}
-.agua{background:#3a8dff}
-.casa{width:96px;height:96px;background:#ffcc66;border:4px solid #8b4513;position:absolute;border-radius:8px;z-index:2}
-.telhado{position:absolute;top:-22px;left:-6px;width:108px;height:30px;background:#d33;border-radius:10px 10px 0 0}
-.porta{position:absolute;bottom:0;left:33px;width:30px;height:48px;background:#6b3a00}
-.arvore{width:48px;height:64px;position:absolute;z-index:3;text-align:center;font-size:44px;line-height:1}
-#player{position:absolute;width:36px;height:44px;z-index:10;text-align:center;font-size:36px;transition:none}
-.colisao{position:absolute;border:2px dashed red;background:rgba(255,0,0,.25);z-index:5;pointer-events:none}
-#topo{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:5px;padding:6px;flex-wrap:wrap;background:rgba(0,0,0,.7)}
-button{padding:8px 10px;border:0;border-radius:10px;font-weight:bold;font-size:12px}
-#btnNeve{background:#fff;color:#000}
+.chao{position:absolute;width:48px;height:48px;background:#5aa84e}
+.terra{position:absolute;width:48px;height:48px;background:#a67c52}
+.casa{position:absolute;width:96px;height:96px;background:#ffcc66;border:4px solid #8b4513;border-radius:8px;z-index:2}
+.telhado{position:absolute;top:-20px;left:-6px;width:108px;height:28px;background:#d33;border-radius:10px 10px 0 0}
+.porta{position:absolute;bottom:0;left:33px;width:30px;height:46px;background:#6b3a00}
+.arvore{position:absolute;width:48px;height:64px;font-size:44px;z-index:3}
+#player{position:absolute;width:36px;height:44px;font-size:36px;z-index:10}
+.colisao{position:absolute;border:2px dashed red;background:rgba(255,0,0,.25);z-index:5}
+#topo{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:5px;padding:6px;flex-wrap:wrap;background:rgba(0,0,0,.75)}
+button{padding:9px 10px;border:0;border-radius:10px;font-weight:bold;font-size:12px}
+#btnModo{background:#2196f3;color:#fff}
+#btnNeve{background:#fff}
 #btnMapa{background:#00c853;color:#fff}
 #btnAtualizar{background:#ff9800;color:#fff}
-#btnModo{background:#2196f3;color:#fff}
-#minimapaWrap{position:fixed;top:70px;right:8px;z-index:50;background:rgba(0,0,0,.7);padding:5px;border-radius:10px;text-align:center}
-#minimapa{width:120px;height:120px;background:#5aa84e;border:2px solid #fff;border-radius:8px}
-#minimapaWrap span{font-size:11px}
-#joy{position:fixed;bottom:16px;left:16px;width:120px;height:120px;background:rgba(255,255,255,.2);border-radius:50%;z-index:50}
+#miniWrap{position:fixed;top:68px;right:8px;z-index:50;background:rgba(0,0,0,.75);padding:5px;border-radius:10px;text-align:center;display:none}
+#mini{width:120px;height:120px;background:#5aa84e;border:2px solid #fff;border-radius:8px}
+#miniWrap span{color:#fff;font-size:11px}
+#joy{position:fixed;bottom:16px;left:16px;width:120px;height:120px;background:rgba(255,255,255,.25);border-radius:50%;z-index:50}
 #bola{position:absolute;left:35px;top:35px;width:50px;height:50px;background:#fff;border-radius:50%}
-#aviso{position:fixed;bottom:16px;right:10px;z-index:50;background:#000;padding:8px 10px;border-radius:10px;font-size:12px}
-.neve{position:absolute;top:-10px;color:#fff;font-size:18px;z-index:20;pointer-events:none}
+#aviso{position:fixed;bottom:20px;right:10px;z-index:50;background:#000;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px}
+.neve{position:absolute;top:0;color:#fff;z-index:20;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="topo">
 <button id="btnModo" onclick="trocarModo()">MODO: TESTAR</button>
-<button id="btnNeve" onclick="ligarNeve()">❄️ NEVE: OFF</button>
-<button id="btnMapa" onclick="gerarMapa()">🗺️ GERAR MAPA</button>
-<button id="btnAtualizar" onclick="atualizarMapa()">🔄 ATUALIZAR MAPA</button>
+<button id="btnNeve" onclick="ligarNeve()">❄ NEVE: OFF</button>
+<button id="btnMapa" onclick="gerarMapa()">GERAR MAPA</button>
+<button id="btnAtualizar" onclick="atualizarMapa()">ATUALIZAR MAPA</button>
 </div>
-<div id="minimapaWrap" style="display:none">
-<canvas id="minimapa" width="120" height="120"></canvas><br><span>MAPA</span>
-</div>
+<div id="miniWrap"><canvas id="mini" width="120" height="120"></canvas><br><span>MAPA</span></div>
 <div id="joy"><div id="bola"></div></div>
-<div id="aviso">Arraste o joystick para andar</div>
-<!-- CONTINUA NA PARTE 2 - NAO PARA AQUI --><script>
-let modo='testar', neveLigada=false, mapaLigado=false;
+<div id="aviso">Use o joystick para andar</div>
+<!-- PARTE 1 FIM - COLA A PARTE 2 EMBAIXO --><script>
+let modo='testar', neveOn=false, mapaOn=false;
 let px=200, py=200, vx=0, vy=0;
-let objetos=[
-{x:120,y:80,tipo:'casa'},
-{x:350,y:250,tipo:'arvore'},
-{x:500,y:120,tipo:'arvore'},
-{x:650,y:300,tipo:'casa'},
-{x:100,y:400,tipo:'arvore'},
-{x:400,y:450,tipo:'arvore'},
+let objs=[
+{x:120,y:80,t:'casa'},
+{x:350,y:250,t:'arvore'},
+{x:520,y:120,t:'arvore'},
+{x:650,y:300,t:'casa'},
+{x:100,y:400,t:'arvore'},
+{x:420,y:450,t:'arvore'}
 ];
-let colisoes=[];
-function criarMundo(){
-let g=document.getElementById('game');
-g.innerHTML='';
-// chao
+let col=[];
+function criar(){
+let g=document.getElementById('game'); g.innerHTML='';
 for(let y=0;y<15;y++)for(let x=0;x<20;x++){
-let d=document.createElement('div');
-d.className='tile '+( (x+y)%7==0 ? 'terra':'grama');
+let d=document.createElement('div'); d.className=(x+y)%7==0?'terra':'chao';
 d.style.left=x*48+'px'; d.style.top=y*48+'px'; g.appendChild(d);
 }
-// rio
-for(let i=0;i<6;i++){let d=document.createElement('div');d.className='tile agua';d.style.left=(800)+'px';d.style.top=i*48+'px';g.appendChild(d);}
-// objetos
-colisoes=[];
-objetos.forEach(o=>{
-if(o.tipo=='casa'){
-let c=document.createElement('div');c.className='casa';c.style.left=o.x+'px';c.style.top=o.y+'px';
-c.innerHTML='<div class="telhado"></div><div class="porta"></div>';g.appendChild(c);
-colisoes.push({x:o.x,y:o.y,w:96,h:96});
+col=[];
+objs.forEach(o=>{
+if(o.t=='casa'){
+let c=document.createElement('div'); c.className='casa'; c.style.left=o.x+'px'; c.style.top=o.y+'px';
+c.innerHTML='<div class="telhado"></div><div class="porta"></div>'; g.appendChild(c);
+col.push({x:o.x,y:o.y,w:96,h:96});
 }else{
-let a=document.createElement('div');a.className='arvore';a.style.left=o.x+'px';a.style.top=o.y+'px';a.textContent='🌳';g.appendChild(a);
-colisoes.push({x:o.x,y:o.y,w:48,h:64});
+let a=document.createElement('div'); a.className='arvore'; a.style.left=o.x+'px'; a.style.top=o.y+'px'; a.textContent='🌳'; g.appendChild(a);
+col.push({x:o.x,y:o.y,w:48,h:64});
 }
 });
-// player
-let p=document.createElement('div');p.id='player';p.textContent='🧑';g.appendChild(p);
-// colisoes visiveis so no EDITAR
-if(modo=='editar'){colisoes.forEach(c=>{
-let d=document.createElement('div');d.className='colisao';d.style.left=c.x+'px';d.style.top=c.y+'px';d.style.width=c.w+'px';d.style.height=c.h+'px';g.appendChild(d);
-});}
+let p=document.createElement('div'); p.id='player'; p.textContent='🧑'; g.appendChild(p);
+if(modo=='editar'){
+col.forEach(c=>{
+let d=document.createElement('div'); d.className='colisao'; d.style.left=c.x+'px'; d.style.top=c.y+'px'; d.style.width=c.w+'px'; d.style.height=c.h+'px'; g.appendChild(d);
+});
+}
 }
 function bate(nx,ny){
-for(let c of colisoes){if(nx+10<c.x+c.w && nx+26>c.x && ny+20<c.y+c.h && ny+44>c.y) return true;}
+for(let c of col){ if(nx+10<c.x+c.w && nx+26>c.x && ny+20<c.y+c.h && ny+44>c.y) return true; }
 if(nx<0||ny<0||nx>920||ny>680) return true;
 return false;
 }
 function loop(){
-if(modo=='testar'){let nx=px+vx, ny=py+vy; if(!bate(nx,py)) px=nx; if(!bate(px,ny)) py=ny;}
-let p=document.getElementById('player'); if(p){p.style.left=px+'px';p.style.top=py+'px';}
-if(mapaLigado) desenharMapa();
+if(modo=='testar'){
+let nx=px+vx, ny=py+vy;
+if(!bate(nx,py)) px=nx;
+if(!bate(px,ny)) py=ny;
+}
+let p=document.getElementById('player');
+if(p){ p.style.left=px+'px'; p.style.top=py+'px'; }
+if(mapaOn) desenhar();
 requestAnimationFrame(loop);
 }
-function gerarMapa(){mapaLigado=true;document.getElementById('minimapaWrap').style.display='block';desenharMapa();}
-function atualizarMapa(){desenharMapa();document.getElementById('aviso').textContent='Mapa atualizado! ✅';}
-function desenharMapa(){
-let cv=document.getElementById('minimapa');let ctx=cv.getContext('2d');ctx.fillStyle='#5aa84e';ctx.fillRect(0,0,120,120);
-ctx.fillStyle='#3a8dff';ctx.fillRect(100,0,10,80);
-objetos.forEach(o=>{if(o.tipo=='casa'){ctx.fillStyle='#ffcc66';ctx.fillRect(o.x/8,o.y/8,12,12);}else{ctx.fillStyle='#0a7a2a';ctx.beginPath();ctx.arc(o.x/8+6,o.y/8+6,5,0,7);ctx.fill();}});
-// pontinho = VOCE
-ctx.fillStyle='red';ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px/8+4,py/8+4,5,0,7);ctx.fill();ctx.stroke();
+function gerarMapa(){ mapaOn=true; document.getElementById('miniWrap').style.display='block'; desenhar(); }
+function atualizarMapa(){ desenhar(); document.getElementById('aviso').textContent='Mapa atualizado!'; }
+function desenhar(){
+let cv=document.getElementById('mini'); let ctx=cv.getContext('2d');
+ctx.fillStyle='#5aa84e'; ctx.fillRect(0,0,120,120);
+objs.forEach(o=>{
+if(o.t=='casa'){ ctx.fillStyle='#ffcc66'; ctx.fillRect(o.x/8,o.y/8,12,12); }
+else{ ctx.fillStyle='#0a7a2a'; ctx.beginPath(); ctx.arc(o.x/8+6,o.y/8+6,5,0,7); ctx.fill(); }
+});
+ctx.fillStyle='red'; ctx.strokeStyle='#fff'; ctx.lineWidth=1;
+ctx.beginPath(); ctx.arc(px/8+4,py/8+4,5,0,7); ctx.fill(); ctx.stroke();
 }
-function trocarModo(){modo=modo=='testar'?'editar':'testar';document.getElementById('btnModo').textContent='MODO: '+modo.toUpperCase();criarMundo();}
-function ligarNeve(){neveLigada=!neveLigada;document.getElementById('btnNeve').textContent=neveLigada?'❄️ NEVE: ON':'❄️ NEVE: OFF';}
-setInterval(()=>{if(!neveLigada)return;let s=document.createElement('div');s.className='neve';s.textContent='❄';s.style.left=Math.random()*window.innerWidth+'px';s.style.fontSize=(12+Math.random()*14)+'px';document.getElementById('game').appendChild(s);let top=-10;let it=setInterval(()=>{top+=3;s.style.top=top+'px';if(top>window.innerHeight){clearInterval(it);s.remove();}},30);},200);
-// joystick
-let joy=document.getElementById('joy'), bola=document.getElementById('bola'), tocando=false;
-function mover(e){let r=joy.getBoundingClientRect();let cx=r.left+60, cy=r.top+60;let x=(e.touches?e.touches[0].clientX:e.clientX)-cx;let y=(e.touches?e.touches[0].clientY:e.clientY)-cy;let d=Math.sqrt(x*x+y*y);if(d>40){x=x/d*40;y=y/d*40;}bola.style.left=(35+x)+'px';bola.style.top=(35+y)+'px';vx=x/15;vy=y/15;}
-joy.addEventListener('touchstart',e=>{tocando=true;mover(e)});joy.addEventListener('touchmove',e=>{if(tocando)mover(e)});joy.addEventListener('touchend',()=>{vx=0;vy=0;bola.style.left='35px';bola.style.top='35px';});
-document.addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='a')vx=-2.5;if(e.key=='ArrowRight'||e.key=='d')vx=2.5;if(e.key=='ArrowUp'||e.key=='w')vy=-2.5;if(e.key=='ArrowDown'||e.key=='s')vy=2.5;});
-document.addEventListener('keyup',()=>{vx=0;vy=0;});
-criarMundo();loop();
+function trocarModo(){ modo=modo=='testar'?'editar':'testar'; document.getElementById('btnModo').textContent='MODO: '+modo.toUpperCase(); criar(); }
+function ligarNeve(){ neveOn=!neveOn; document.getElementById('btnNeve').textContent=neveOn?'❄ NEVE: ON':'❄ NEVE: OFF'; }
+setInterval(()=>{
+if(!neveOn) return;
+let s=document.createElement('div'); s.className='neve'; s.textContent='❄';
+s.style.left=Math.random()*window.innerWidth+'px'; s.style.fontSize=(12+Math.random()*12)+'px';
+document.getElementById('game').appendChild(s);
+let t=0; let it=setInterval(()=>{ t+=4; s.style.top=t+'px'; if(t>window.innerHeight){ clearInterval(it); s.remove(); } },30);
+},250);
+let joy=document.getElementById('joy'), bola=document.getElementById('bola');
+function mover(e){
+let r=joy.getBoundingClientRect(); let cx=r.left+60, cy=r.top+60;
+let x=(e.touches?e.touches[0].clientX:e.clientX)-cx;
+let y=(e.touches?e.touches[0].clientY:e.clientY)-cy;
+let d=Math.sqrt(x*x+y*y); if(d>40){ x=x/d*40; y=y/d*40; }
+bola.style.left=(35+x)+'px'; bola.style.top=(35+y)+'px'; vx=x/15; vy=y/15;
+}
+joy.addEventListener('touchstart',e=>mover(e));
+joy.addEventListener('touchmove',e=>mover(e));
+joy.addEventListener('touchend',()=>{ vx=0; vy=0; bola.style.left='35px'; bola.style.top='35px'; });
+criar(); loop();
 </script>
 </body>
 </html>
