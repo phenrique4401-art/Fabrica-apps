@@ -14,44 +14,61 @@ body{background:#222;font-family:Arial;overflow:hidden}
 .telhado{position:absolute;top:-20px;left:-6px;width:108px;height:28px;background:#d33;border-radius:10px 10px 0 0}
 .porta{position:absolute;bottom:0;left:33px;width:30px;height:46px;background:#6b3a00}
 .arvore{position:absolute;width:48px;height:64px;font-size:44px;z-index:3}
+.pedra{position:absolute;width:48px;height:48px;font-size:38px;z-index:3}
+.npc{position:absolute;width:40px;height:48px;font-size:38px;z-index:9}
+.foto{position:absolute;width:70px;height:70px;border:3px solid #fff;border-radius:10px;z-index:2;object-fit:cover;background:#fff}
 #player{position:absolute;width:36px;height:44px;font-size:36px;z-index:10}
 .colisao{position:absolute;border:2px dashed red;background:rgba(255,0,0,.25);z-index:5}
 #topo{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:5px;padding:6px;flex-wrap:wrap;background:rgba(0,0,0,.75)}
-button{padding:9px 10px;border:0;border-radius:10px;font-weight:bold;font-size:12px}
+button{padding:8px 9px;border:0;border-radius:10px;font-weight:bold;font-size:11px}
 #btnModo{background:#2196f3;color:#fff}
+#btnChuva{background:#03a9f4;color:#fff}
 #btnNeve{background:#fff}
+#btnMusica{background:#9c27b0;color:#fff}
 #btnMapa{background:#00c853;color:#fff}
 #btnAtualizar{background:#ff9800;color:#fff}
+#vidaWrap{position:fixed;top:68px;left:8px;z-index:50;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:10px;color:#fff;font-size:12px}
+#barra{width:120px;height:12px;background:#555;border-radius:10px;overflow:hidden}
+#barraVida{width:100%;height:100%;background:#4caf50}
 #miniWrap{position:fixed;top:68px;right:8px;z-index:50;background:rgba(0,0,0,.75);padding:5px;border-radius:10px;text-align:center;display:none}
 #mini{width:120px;height:120px;background:#5aa84e;border:2px solid #fff;border-radius:8px}
 #miniWrap span{color:#fff;font-size:11px}
 #joy{position:fixed;bottom:16px;left:16px;width:120px;height:120px;background:rgba(255,255,255,.25);border-radius:50%;z-index:50}
 #bola{position:absolute;left:35px;top:35px;width:50px;height:50px;background:#fff;border-radius:50%}
 #aviso{position:fixed;bottom:20px;right:10px;z-index:50;background:#000;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px}
-.neve{position:absolute;top:0;color:#fff;z-index:20;pointer-events:none}
+.chuva,.neve{position:absolute;top:0;z-index:20;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="topo">
 <button id="btnModo" onclick="trocarModo()">MODO: TESTAR</button>
+<button id="btnChuva" onclick="ligarChuva()">🌧 CHUVA: OFF</button>
 <button id="btnNeve" onclick="ligarNeve()">❄ NEVE: OFF</button>
-<button id="btnMapa" onclick="gerarMapa()">GERAR MAPA</button>
-<button id="btnAtualizar" onclick="atualizarMapa()">ATUALIZAR MAPA</button>
+<button id="btnMusica" onclick="ligarMusica()">🎵 MUSICA: OFF</button>
+<button id="btnMapa" onclick="gerarMapa()">🗺 GERAR MAPA</button>
+<button id="btnAtualizar" onclick="atualizarMapa()">🔄 ATUALIZAR MAPA</button>
 </div>
+<div id="vidaWrap">❤️ VIDA<div id="barra"><div id="barraVida"></div></div></div>
 <div id="miniWrap"><canvas id="mini" width="120" height="120"></canvas><br><span>MAPA</span></div>
 <div id="joy"><div id="bola"></div></div>
 <div id="aviso">Use o joystick para andar</div>
-<!-- PARTE 1 FIM - COLA A PARTE 2 EMBAIXO --><script>
-let modo='testar', neveOn=false, mapaOn=false;
-let px=200, py=200, vx=0, vy=0;
+<!-- FIM PARTE 1 --><script>
+let modo='testar', chuvaOn=false, neveOn=false, musicaOn=false, mapaOn=false;
+let px=200, py=200, vx=0, vy=0, vida=100;
 let objs=[
 {x:120,y:80,t:'casa'},
+{x:650,y:300,t:'casa'},
 {x:350,y:250,t:'arvore'},
 {x:520,y:120,t:'arvore'},
-{x:650,y:300,t:'casa'},
 {x:100,y:400,t:'arvore'},
-{x:420,y:450,t:'arvore'}
+{x:420,y:450,t:'arvore'},
+{x:750,y:450,t:'pedra'},
+{x:250,y:550,t:'pedra'}
+];
+let npcs=[
+{x:300,y:150,emoji:'🧑‍🌾',fala:'Olá! Bem vindo!'},
+{x:550,y:400,emoji:'👩',fala:'Vai chover hoje!'}
 ];
 let col=[];
 function criar(){
@@ -61,24 +78,29 @@ let d=document.createElement('div'); d.className=(x+y)%7==0?'terra':'chao';
 d.style.left=x*48+'px'; d.style.top=y*48+'px'; g.appendChild(d);
 }
 col=[];
+<!-- CONTINUA NA 2-2 -->// BLOCOS - CASAS, ARVORES, PEDRAS
 objs.forEach(o=>{
 if(o.t=='casa'){
 let c=document.createElement('div'); c.className='casa'; c.style.left=o.x+'px'; c.style.top=o.y+'px';
 c.innerHTML='<div class="telhado"></div><div class="porta"></div>'; g.appendChild(c);
 col.push({x:o.x,y:o.y,w:96,h:96});
-}else{
+}else if(o.t=='arvore'){
 let a=document.createElement('div'); a.className='arvore'; a.style.left=o.x+'px'; a.style.top=o.y+'px'; a.textContent='🌳'; g.appendChild(a);
 col.push({x:o.x,y:o.y,w:48,h:64});
+}else if(o.t=='pedra'){
+let a=document.createElement('div'); a.className='pedra'; a.style.left=o.x+'px'; a.style.top=o.y+'px'; a.textContent='🪨'; g.appendChild(a);
+col.push({x:o.x,y:o.y,w:48,h:48});
 }
 });
+// PLAYER
 let p=document.createElement('div'); p.id='player'; p.textContent='🧑'; g.appendChild(p);
+// COLISAO - SO APARECE NO EDITAR, NO TESTAR FICA INVISIVEL
 if(modo=='editar'){
 col.forEach(c=>{
 let d=document.createElement('div'); d.className='colisao'; d.style.left=c.x+'px'; d.style.top=c.y+'px'; d.style.width=c.w+'px'; d.style.height=c.h+'px'; g.appendChild(d);
 });
 }
-}
-function bate(nx,ny){
+<!-- CONTINUA NA 2-3 -->function bate(nx,ny){
 for(let c of col){ if(nx+10<c.x+c.w && nx+26>c.x && ny+20<c.y+c.h && ny+44>c.y) return true; }
 if(nx<0||ny<0||nx>920||ny>680) return true;
 return false;
@@ -91,30 +113,52 @@ if(!bate(px,ny)) py=ny;
 }
 let p=document.getElementById('player');
 if(p){ p.style.left=px+'px'; p.style.top=py+'px'; }
-if(mapaOn) desenhar();
+if(mapaOn) desenharMapa();
 requestAnimationFrame(loop);
 }
-function gerarMapa(){ mapaOn=true; document.getElementById('miniWrap').style.display='block'; desenhar(); }
-function atualizarMapa(){ desenhar(); document.getElementById('aviso').textContent='Mapa atualizado!'; }
-function desenhar(){
+function trocarModo(){ modo=modo=='testar'?'editar':'testar'; document.getElementById('btnModo').textContent='MODO: '+modo.toUpperCase(); criar(); montarNPCs(); }
+function ligarChuva(){ chuvaOn=!chuvaOn; document.getElementById('btnChuva').textContent=chuvaOn?'🌧 CHUVA: ON':'🌧 CHUVA: OFF'; }
+function ligarNeve(){ neveOn=!neveOn; document.getElementById('btnNeve').textContent=neveOn?'❄ NEVE: ON':'❄ NEVE: OFF'; }
+function ligarMusica(){
+musicaOn=!musicaOn; document.getElementById('btnMusica').textContent=musicaOn?'🎵 MUSICA: ON':'🎵 MUSICA: OFF';
+if(musicaOn){ let a=new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'); a.loop=true; a.play(); window._musica=a; }
+else{ if(window._musica) window._musica.pause(); }
+}
+function perderVida(q){ vida-=q; if(vida<0) vida=0; document.getElementById('barraVida').style.width=vida+'%'; if(vida==0){ vida=100; document.getElementById('barraVida').style.width='100%'; px=200; py=200; document.getElementById('aviso').textContent='Você morreu! Voltou pro começo!'; } }
+setInterval(()=>{
+if(chuvaOn){
+let s=document.createElement('div'); s.className='chuva'; s.textContent='💧'; s.style.left=Math.random()*window.innerWidth+'px';
+document.getElementById('game').appendChild(s); let t=0; let it=setInterval(()=>{ t+=6; s.style.top=t+'px'; if(t>window.innerHeight){ clearInterval(it); s.remove(); } },20);
+}
+if(neveOn){
+let s=document.createElement('div'); s.className='neve'; s.textContent='❄'; s.style.left=Math.random()*window.innerWidth+'px'; s.style.fontSize=(12+Math.random()*12)+'px';
+document.getElementById('game').appendChild(s); let t=0; let it=setInterval(()=>{ t+=3; s.style.top=t+'px'; if(t>window.innerHeight){ clearInterval(it); s.remove(); } },30);
+}
+},250);
+<!-- CONTINUA NA 2-4 -->function montarNPCs(){
+npcs.forEach(n=>{
+let d=document.createElement('div'); d.className='npc'; d.style.left=n.x+'px'; d.style.top=n.y+'px'; d.textContent=n.emoji;
+d.onclick=()=>{ document.getElementById('aviso').textContent=n.fala; };
+document.getElementById('game').appendChild(d);
+});
+// FOTO - TROCA O LINK PELA SUA FOTO
+let f=document.createElement('img'); f.className='foto'; f.style.left='800px'; f.style.top='500px';
+f.src='https://via.placeholder.com/70'; document.getElementById('game').appendChild(f);
+}
+function gerarMapa(){ mapaOn=true; document.getElementById('miniWrap').style.display='block'; desenharMapa(); }
+function atualizarMapa(){ desenharMapa(); document.getElementById('aviso').textContent='Mapa atualizado!'; }
+function desenharMapa(){
 let cv=document.getElementById('mini'); let ctx=cv.getContext('2d');
 ctx.fillStyle='#5aa84e'; ctx.fillRect(0,0,120,120);
 objs.forEach(o=>{
 if(o.t=='casa'){ ctx.fillStyle='#ffcc66'; ctx.fillRect(o.x/8,o.y/8,12,12); }
-else{ ctx.fillStyle='#0a7a2a'; ctx.beginPath(); ctx.arc(o.x/8+6,o.y/8+6,5,0,7); ctx.fill(); }
+else if(o.t=='arvore'){ ctx.fillStyle='#0a7a2a'; ctx.beginPath(); ctx.arc(o.x/8+6,o.y/8+6,5,0,7); ctx.fill(); }
+else{ ctx.fillStyle='#888'; ctx.fillRect(o.x/8,o.y/8,6,6); }
 });
+npcs.forEach(n=>{ ctx.fillStyle='yellow'; ctx.beginPath(); ctx.arc(n.x/8+4,n.y/8+4,4,0,7); ctx.fill(); });
 ctx.fillStyle='red'; ctx.strokeStyle='#fff'; ctx.lineWidth=1;
 ctx.beginPath(); ctx.arc(px/8+4,py/8+4,5,0,7); ctx.fill(); ctx.stroke();
 }
-function trocarModo(){ modo=modo=='testar'?'editar':'testar'; document.getElementById('btnModo').textContent='MODO: '+modo.toUpperCase(); criar(); }
-function ligarNeve(){ neveOn=!neveOn; document.getElementById('btnNeve').textContent=neveOn?'❄ NEVE: ON':'❄ NEVE: OFF'; }
-setInterval(()=>{
-if(!neveOn) return;
-let s=document.createElement('div'); s.className='neve'; s.textContent='❄';
-s.style.left=Math.random()*window.innerWidth+'px'; s.style.fontSize=(12+Math.random()*12)+'px';
-document.getElementById('game').appendChild(s);
-let t=0; let it=setInterval(()=>{ t+=4; s.style.top=t+'px'; if(t>window.innerHeight){ clearInterval(it); s.remove(); } },30);
-},250);
 let joy=document.getElementById('joy'), bola=document.getElementById('bola');
 function mover(e){
 let r=joy.getBoundingClientRect(); let cx=r.left+60, cy=r.top+60;
@@ -126,7 +170,7 @@ bola.style.left=(35+x)+'px'; bola.style.top=(35+y)+'px'; vx=x/15; vy=y/15;
 joy.addEventListener('touchstart',e=>mover(e));
 joy.addEventListener('touchmove',e=>mover(e));
 joy.addEventListener('touchend',()=>{ vx=0; vy=0; bola.style.left='35px'; bola.style.top='35px'; });
-criar(); loop();
+criar(); montarNPCs(); loop();
 </script>
 </body>
 </html>
