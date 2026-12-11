@@ -67,15 +67,53 @@ input,textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid 
 .ladoBtn.sel{background:#ffab00;color:#000;border-color:#ffab00}
 #zoomBox{position:fixed;top:55px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:80}
 #zoomBox button{width:45px;height:45px;border:none;border-radius:50%;background:#222;color:#fff;font-size:20px;border:2px solid #00e676;font-weight:bold}
+/* ===== CONSERTO FINAL - TESTAR ===== */
+/* Esconde botões e alças em tudo no TESTAR */
 body.modo-jogar .drag-dot, body.modo-jogar .mini-trash, body.modo-jogar .handle{display:none !important}
-body.modo-jogar .block{border-color:transparent !important;box-shadow:none !important}
-body.modo-jogar .block.collision{opacity:0 !important;background:transparent !important;border-color:transparent !important;pointer-events:none !important}
-body.modo-jogar .block.collision *{display:none !important}
 body.modo-jogar #panel{display:none !important}
 body.modo-jogar .block.sprite{background:transparent !important;border:none !important}
-#miniMapaWrap{position:fixed;top:55px;right:62px;z-index:85;background:rgba(0,0,0,.75);padding:5px;border-radius:10px;text-align:center;display:none;border:1px solid #fff}
-#miniMapa{width:110px;height:110px;background:#5aa84e;border-radius:8px}
-#miniMapaWrap span{font-size:11px;color:#fff}
+/* BLOCO COLISÃO, GRAVIDADE, MÚSICA, GIRAR, VIDA - SOME 100% NO TESTAR */
+body.modo-jogar .block.collision,
+body.modo-jogar .block.gravity,
+body.modo-jogar .block.musica,
+body.modo-jogar .block.girar,
+body.modo-jogar .block.vida{
+  opacity:0 !important;
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  pointer-events:none !important;
+  color:transparent !important;
+}
+body.modo-jogar .block.collision *,
+body.modo-jogar .block.gravity *,
+body.modo-jogar .block.musica *,
+body.modo-jogar .block.girar *,
+body.modo-jogar .block.vida *{display:none !important}
+/* BLOCO CHUVA E NEVE - SOME O QUADRADO, MAS A CHUVA E A NEVE NÃO SOMEM! */
+body.modo-jogar .block.chuva,
+body.modo-jogar .block.neve{
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  color:transparent !important;
+  pointer-events:none !important;
+}
+/* Esconde TUDO dentro da chuva/neve, MENOS a gota e o floco */
+body.modo-jogar .block.chuva > *:not(.gota),
+body.modo-jogar .block.neve > *:not(.floco){
+  display:none !important;
+}
+body.modo-jogar .block.chuva .gota,
+body.modo-jogar .block.neve .floco{
+  display:block !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+/* MAPA REDONDO */
+#miniMapaWrap{position:fixed;top:55px;right:62px;z-index:85;background:rgba(0,0,0,.75);padding:6px;border-radius:50%;text-align:center;display:none;border:3px solid #fff;width:130px;height:130px}
+#miniMapa{width:118px;height:118px;background:#5aa84e;border-radius:50%;display:block}
+#miniMapaWrap span{font-size:10px;color:#fff;position:absolute;bottom:-2px;left:0;right:0}
 </style>
 </head>
 <body>
@@ -87,7 +125,7 @@ body.modo-jogar .block.sprite{background:transparent !important;border:none !imp
 <button class="btnTop" onclick="gerarMapa()" style="background:#00b0ff;color:#fff">🗺️ GERAR MAPA</button>
 <button class="btnTop" onclick="atualizarMapa()" style="background:#ff9800;color:#fff">🔄 ATUALIZAR MAPA</button>
 </div>
-<div id="miniMapaWrap"><canvas id="miniMapa" width="110" height="110"></canvas><br><span>MAPA</span></div>
+<div id="miniMapaWrap"><canvas id="miniMapa" width="118" height="118"></canvas><span>MAPA</span></div>
 <div id="zoomBox"><button onclick="zoomMais()">+</button><button onclick="zoomMenos()">-</button><button onclick="zoomReset()" style="font-size:12px">100%</button></div>
 <div id="barraVidaTopo">❤️ VIDA <b id="textoVida">100 / 100</b><div class="fundo"><div id="enchimentoVida"></div></div><button onclick="encherVida()" style="margin-top:5px;padding:5px;border:none;border-radius:6px;background:#00e676;font-weight:bold;width:100%">💚 ENCHER VIDA</button></div>
 <div id="panel">
@@ -121,8 +159,7 @@ body.modo-jogar .block.sprite{background:transparent !important;border:none !imp
 <button></button><button onpointerdown="moverMeu('baixo')" onpointerup="pararMeu()" onpointerleave="pararMeu()">⬇️</button><button></button>
 </div>
 <div id="toast"></div>
-<div id="confirmBox"><div><p id="confirmNome"></p><p>Você tem certeza que quer apagar este item?</p><button onclick="confirmarApagar()" style="background:#ff1744;color:#fff">SIM, APAGAR</button><button onclick="fecharConfirm()">NÃO</button></div></div>
-<!-- FIM PARTE 1 --><script>
+<div id="confirmBox"><div><p id="confirmNome"></p><p>Você tem certeza que quer apagar este item?</p><button onclick="confirmarApagar()" style="background:#ff1744;color:#fff">SIM, APAGAR</button><button onclick="fecharConfirm()">NÃO</button></div></div><script>
 let world=document.getElementById('world'), viewport=document.getElementById('viewport');
 let selecionado=null, idCount=0, pendenteApagar=null;
 let camX=0, camY=0, isPanning=false, startPanX=0, startPanY=0, startCamX=0, startCamY=0;
@@ -151,11 +188,11 @@ function alternarModoJogar(){
    document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel'));
    selecionado=null;
    verCidadeToda();
-   showToast('▶️ MODO TESTAR! Colisão invisível!');
+   showToast('▶️ MODO TESTAR! Blocos sumiram, chuva/neve continuam!');
    setTimeout(()=>{ if(meuBoneco){ zoomAtual=1; centralizarCameraNoBoneco(true); } }, 1200);
  } else {
    if(btnTopo){ btnTopo.textContent='▶️ TESTAR JOGO'; btnTopo.classList.remove('ligado'); }
-   zoomReset(); showToast('✏️ MODO EDITAR! Colisão aparece!');
+   zoomReset(); showToast('✏️ MODO EDITAR! Tudo aparece!');
  }
 }
 function centralizarCameraNoBoneco(instantaneo){
@@ -209,8 +246,7 @@ function vaiBater(novoLeft, novoTop, quem){
    if(!(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom)) bateu = true;
  });
  return bateu;
-}
-<!-- CONTINUA 2-2 --><script>
+}<script>
 function criarBloco(tipo){
  idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
  div.style.left=(-camX/zoomAtual+100+Math.random()*40)+'px'; div.style.top=(-camY/zoomAtual+150)+'px'; div.style.width='110px'; div.style.height='110px';
@@ -268,8 +304,7 @@ function salvar(){
    dados.push({tipo:b.dataset.tipo,id:b.dataset.id,left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,pinned:b.classList.contains('pinned'),fotos:fotos,foto:fotoUnica,musica:b.dataset.musica||'',angulo:b.dataset.angulo||'0'});
  });
  localStorage.setItem('meuJogoPro',JSON.stringify(dados)); localStorage.setItem('codigoMeuSalvo',codigoMeu); localStorage.setItem('vidaSalva',vidaAtual); showToast('Salvo! ✅');
-}
-<!-- CONTINUA 2-3 --><script>
+}<script>
 function atualizarVida(){
  let pct = Math.max(0, (vidaAtual/vidaMax)*100);
  let ench = document.getElementById('enchimentoVida'); if(ench){ ench.style.width=pct+'%'; ench.style.background = pct>50 ? '#00e676' : pct>25 ? '#ffab00' : '#ff1744'; }
@@ -395,8 +430,7 @@ function rodarSelecionado(btn){
  let blocoGirar = btn.closest('.block');
  if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - RODADO 🔄';
  showToast('Rodou! Agora tá '+ang+'°!');
-}
-<!-- CONTINUA 2-4 --><script>
+}<script>
 document.getElementById('fileFoto').addEventListener('change',function(e){
  Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosCenario.push(ev.target.result); atualizarPreviewFoto();}; r.readAsDataURL(f);});
  e.target.value='';
@@ -561,28 +595,45 @@ function mostrarCodigos(){
 }
 function usarCodigoMeu(i){let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); codigoMeu=lista[i]; document.getElementById('meuCodigo').value=codigoMeu; conectarMeu(); showToast('Código conectado!');}
 function apagarUmCodigo(i){if(!confirm('Você tem certeza que quer apagar este item?')) return; let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); lista.splice(i,1); localStorage.setItem('codigosMeu',JSON.stringify(lista)); mostrarCodigos();}
-// MAPA - GERAR / ATUALIZAR / PONTINHO ANDA JUNTO
-function gerarMapa(){ mapaLigado=true; document.getElementById('miniMapaWrap').style.display='block'; desenharMapa(); showToast('🗺️ Mapa gerado!'); }
+// MAPA REDONDO - ESPELHA A CIDADE, VOCÊ NO MEIO, MAPA ANDA JUNTO COM A CÂMERA
+function gerarMapa(){ mapaLigado=true; document.getElementById('miniMapaWrap').style.display='block'; desenharMapa(); showToast('🗺️ Mapa redondo gerado!'); }
 function atualizarMapa(){ desenharMapa(); showToast('🔄 Mapa atualizado!'); }
 function desenharMapa(){
  let cv=document.getElementById('miniMapa'); if(!cv) return;
  let ctx=cv.getContext('2d');
- ctx.fillStyle='#5aa84e'; ctx.fillRect(0,0,110,110);
+ let S=118, C=S/2;
+ ctx.save();
+ ctx.beginPath(); ctx.arc(C,C,C-1,0,7); ctx.clip();
+ ctx.fillStyle='#5aa84e'; ctx.fillRect(0,0,S,S);
+ ctx.strokeStyle='rgba(0,0,0,.15)'; ctx.lineWidth=1;
+ for(let i=0;i<4000;i+=200){ let p=i/4000*S; ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(S,p); ctx.stroke(); }
+ let cx = meuBoneco ? meuBoneco.offsetLeft+meuBoneco.offsetWidth/2 : 2000;
+ let cy = meuBoneco ? meuBoneco.offsetTop+meuBoneco.offsetHeight/2 : 2000;
+ let escala = S/800;
+ function px(wx){ return C + (wx-cx)*escala; }
+ function py(wy){ return C + (wy-cy)*escala; }
  document.querySelectorAll('.block').forEach(b=>{
-   let x=b.offsetLeft/4000*110, y=b.offsetTop/4000*110;
-   let w=Math.max(3,b.offsetWidth/4000*110), h=Math.max(3,b.offsetHeight/4000*110);
-   if(b.dataset.tipo==='collision'){ ctx.fillStyle='rgba(255,0,0,.7)'; ctx.fillRect(x,y,w,h); }
-   else if(b.dataset.tipo==='foto'){ ctx.fillStyle='#ffcc66'; ctx.fillRect(x,y,w,h); }
-   else if(b.dataset.tipo==='chuva'){ ctx.fillStyle='#00b0ff'; ctx.fillRect(x,y,w,h); }
-   else if(b.dataset.tipo==='neve'){ ctx.fillStyle='#fff'; ctx.fillRect(x,y,w,h); }
-   else if(b.dataset.tipo==='vida'){ ctx.fillStyle='#ff1744'; ctx.fillRect(x,y,w,h); }
-   else { ctx.fillStyle='#333'; ctx.fillRect(x,y,w,h); }
+   let x1=px(b.offsetLeft), y1=py(b.offsetTop);
+   let w=Math.max(3,b.offsetWidth*escala), h=Math.max(3,b.offsetHeight*escala);
+   if(x1<-20||y1<-20||x1>S+20||y1>S+20) return;
+   if(b.dataset.tipo==='collision'){ ctx.fillStyle='rgba(255,30,30,.85)'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='foto'){ ctx.fillStyle='#ffcc66'; ctx.strokeStyle='#fff'; ctx.fillRect(x1,y1,w,h); ctx.strokeRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='chuva'){ ctx.fillStyle='rgba(0,176,255,.8)'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='neve'){ ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='comida'){ ctx.fillStyle='#ff1744'; ctx.beginPath(); ctx.arc(x1+w/2,y1+h/2,3,0,7); ctx.fill(); }
+   else if(b.dataset.tipo==='armadilha'){ ctx.fillStyle='#ff9800'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='vida'){ ctx.fillStyle='#ff1744'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='musica'){ ctx.fillStyle='#00e676'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='gravity'){ ctx.fillStyle='#9e9e9e'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='girar'){ ctx.fillStyle='#ffab00'; ctx.fillRect(x1,y1,w,h); }
+   else if(b.dataset.tipo==='npc'){ ctx.fillStyle='#ffeb3b'; ctx.beginPath(); ctx.arc(x1+w/2,y1+h/2,4,0,7); ctx.fill(); }
+   else { ctx.fillStyle='#333'; ctx.fillRect(x1,y1,w,h); }
  });
- if(meuBoneco){
-   let px=meuBoneco.offsetLeft/4000*110, py=meuBoneco.offsetTop/4000*110;
-   ctx.fillStyle='red'; ctx.strokeStyle='#fff'; ctx.lineWidth=1;
-   ctx.beginPath(); ctx.arc(px,py,5,0,7); ctx.fill(); ctx.stroke();
- }
+ ctx.fillStyle='red'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.arc(C,C,6,0,7); ctx.fill(); ctx.stroke();
+ ctx.fillStyle='#fff'; ctx.font='bold 10px Arial'; ctx.textAlign='center'; ctx.fillText('N',C,12);
+ ctx.restore();
+ ctx.beginPath(); ctx.arc(C,C,C-1,0,7); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
 }
 setInterval(()=>{ if(mapaLigado) desenharMapa(); }, 200);
 window.onload=()=>{
