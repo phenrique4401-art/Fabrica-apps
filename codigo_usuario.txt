@@ -9,17 +9,21 @@
 body{margin:0;font-family:Arial,sans-serif;background:#0a0a0a;color:#fff;overflow:hidden;touch-action:none}
 #viewport{position:fixed;inset:0;overflow:hidden;background:#0a0a0a;touch-action:none}
 #world{position:absolute;left:0;top:0;width:4000px;height:4000px;background-color:#111;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px;will-change:transform;transform-origin:0 0}
-#topBar{position:fixed;top:0;left:0;right:0;height:50px;background:#111;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676;overflow-x:auto}
-#topBar button{border:none;padding:8px 10px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;white-space:nowrap}
+
+/* BARRA SUPERIOR */
+#topBar{position:fixed;top:0;left:0;right:0;height:50px;background:#111;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676;overflow-x:auto;pointer-events:auto}
+#topBar button{border:none;padding:8px 10px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;white-space:nowrap;pointer-events:auto}
 #btnTestarTopo{background:#00e676;color:#000}
 #btnTestarTopo.ligado{background:#ff1744;color:#fff}
-.btnTop{background:#222;color:#fff}
-#panel{position:fixed;top:50px;left:0;bottom:0;width:300px;background:#111;z-index:90;transform:translateX(-100%);transition:.3s;overflow-y:auto;padding:10px;padding-bottom:120px}
+.btnTop{background:#222;color:#fff;border:1px solid #333 !important}
+
+/* PAINEL LATERAL */
+#panel{position:fixed;top:50px;left:0;bottom:0;width:300px;background:#111;z-index:95;transform:translateX(-100%);transition:.25s;overflow-y:auto;padding:10px;padding-bottom:120px;pointer-events:auto}
 #panel.open{transform:translateX(0)}
 .topoAba{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .topoAba button{width:32px;height:32px;border:none;border-radius:50%;background:#ff1744;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
 .abaTop{display:flex;gap:5px;margin-bottom:10px}
-.abaTop button{flex:1;padding:8px;border:none;border-radius:8px;background:#222;color:#fff;font-weight:bold}
+.abaTop button{flex:1;padding:8px;border:none;border-radius:8px;background:#222;color:#fff;font-weight:bold;cursor:pointer}
 .abaTop button.sel{background:#00e676;color:#000}
 .secao{display:none}
 .secao.ativa{display:block}
@@ -30,840 +34,258 @@ body{margin:0;font-family:Arial,sans-serif;background:#0a0a0a;color:#fff;overflo
 input,textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;margin-top:5px}
 .preview{width:100%;height:110px;background:#222;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border:2px dashed #00e676}
 .preview img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* BLOCOS E SPRITES NO MUNDO */
 .block{position:absolute;background:#222;border:2px solid #00e676;border-radius:10px;padding:8px;font-size:12px;text-align:center;cursor:grab;user-select:none;overflow:hidden;z-index:1}
 .block.sel{border-color:#ffab00;box-shadow:0 0 0 3px #ffab00}
 .block.pinned{border-style:dashed}
 .block.collision{border-color:#ff1744;background:#3a1a1a}
 .block.sprite{padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important;overflow:visible !important}
-.block.foto{padding:0;background:transparent;border:none}
-.block.foto img{width:100%;height:100%;object-fit:contain;display:block}
-.block.sprite .frame-box{width:100%;height:100%;position:relative;background:transparent}
+.block.foto{padding:0;background:#000}
+.block.foto img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.block.sprite .frame-box{width:100%;height:100%;position:relative;background:transparent;pointer-events:none}
 .block.sprite .frame-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:transparent}
 .block.sprite .frame-box img.ativo{display:block}
 .block.chuva,.block.neve{overflow:visible !important}
-.drag-dot{position:absolute;top:2px;left:2px;background:#ffab00;color:#000;font-size:9px;padding:2px 5px;border-radius:10px;z-index:5;font-weight:bold}
-.mini-trash{position:absolute;top:2px;right:2px;background:#ff1744;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;z-index:6}
-.handle{position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;z-index:5}
-.h-t{top:-2px;left:50%;transform:translateX(-50%);cursor:ns-resize}
-.h-b{bottom:-2px;left:50%;transform:translateX(-50%);cursor:ns-resize}
-.h-l{left:-2px;top:50%;transform:translateY(-50%);cursor:ew-resize}
-.h-r{right:-2px;top:50%;transform:translateY(-50%);cursor:ew-resize}
-.btn-musica,.btn-rodar{width:100%;padding:8px;border:none;border-radius:8px;font-weight:bold;margin-top:5px;cursor:pointer;background:#333;color:#fff;font-size:11px}
+.drag-dot{position:absolute;top:2px;left:2px;background:#ffab00;color:#000;font-size:9px;padding:2px 5px;border-radius:10px;z-index:5;font-weight:bold;pointer-events:none}
+.mini-trash{position:absolute;top:2px;right:2px;background:#ff1744;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;z-index:6;pointer-events:auto}
+.handle{position:absolute;width:18px;height:18px;background:#fff;border:2px solid #000;border-radius:50%;z-index:5;pointer-events:auto}
+.h-t{top:-4px;left:50%;transform:translateX(-50%);cursor:ns-resize}
+.h-b{bottom:-4px;left:50%;transform:translateX(-50%);cursor:ns-resize}
+.h-l{left:-4px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.h-r{right:-4px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.btn-musica,.btn-rodar{width:100%;padding:8px;border:none;border-radius:8px;font-weight:bold;margin-top:5px;cursor:pointer;background:#333;color:#fff;font-size:11px;pointer-events:auto}
 .gota{position:absolute;width:3px;height:14px;background:#00b0ff;border-radius:5px;pointer-events:none;z-index:10}
 .floco{position:absolute;color:#fff;pointer-events:none;z-index:10;font-size:18px}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:200;display:none;text-align:center;max-width:90%;font-size:13px}
-#confirmBox{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:300}
+
+/* AVISOS E CONFIRMAÇÃO */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:200;display:none;text-align:center;max-width:90%;font-size:13px;pointer-events:none}
+#confirmBox{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:300;pointer-events:auto}
 #confirmBox>div{background:#222;padding:20px;border-radius:12px;text-align:center;max-width:90%}
-#confirmBox button{padding:10px 16px;border:none;border-radius:8px;font-weight:bold;margin:5px}
-#joy{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:50px 50px 50px;grid-template-rows:50px 50px 50px;gap:4px;z-index:80}
-#joy button{border:none;border-radius:50%;background:#222;color:#fff;font-size:20px;border:2px solid #00e676}
+#confirmBox button{padding:10px 16px;border:none;border-radius:8px;font-weight:bold;margin:5px;cursor:pointer}
+
+/* CONTROLES DE JOGAR */
+#joy{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px 54px;gap:5px;z-index:90;pointer-events:auto}
+#joy button{border:none;border-radius:50%;background:rgba(20,20,20,0.88);color:#fff;font-size:22px;border:2px solid #00e676;cursor:pointer;pointer-events:auto}
 #joy button:active{background:#00e676;color:#000}
-#btnMaoFlutuante{position:fixed;bottom:190px;right:10px;width:60px;height:60px;border-radius:50%;background:#fff;border:3px solid #ffab00;font-size:28px;z-index:80}
+#joy button.vazio{background:transparent;border:none;pointer-events:none}
+#btnMaoFlutuante{position:fixed;bottom:190px;right:12px;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #ffab00;font-size:26px;z-index:90;cursor:pointer;pointer-events:auto}
 #btnMaoFlutuante.ativa{background:#ffab00}
-#btnComerFlutuante{position:fixed;bottom:260px;right:10px;padding:10px;border:none;border-radius:20px;background:#00e676;font-weight:bold;z-index:80;display:none}
-#barraVidaTopo{position:fixed;top:55px;left:10px;background:#111;padding:8px 10px;border-radius:10px;z-index:80;border:1px solid #333;font-size:12px}
-#barraVidaTopo .fundo{width:140px;height:12px;background:#333;border-radius:10px;overflow:hidden;margin-top:4px}
+#btnComerFlutuante{position:fixed;bottom:258px;right:12px;padding:10px 14px;border:none;border-radius:20px;background:#00e676;color:#000;font-weight:bold;z-index:90;display:none;cursor:pointer;pointer-events:auto}
+#barraVidaTopo{position:fixed;top:56px;left:10px;background:rgba(15,15,15,0.9);padding:8px 10px;border-radius:10px;z-index:85;border:1px solid #333;font-size:12px;pointer-events:none}
+#barraVidaTopo .fundo{width:130px;height:11px;background:#333;border-radius:10px;overflow:hidden;margin-top:4px}
 #enchimentoVida{height:100%;background:#00e676;width:100%}
 .ladoBtn{padding:8px;border:2px solid #333;border-radius:8px;background:#222;color:#fff;font-weight:bold;cursor:pointer;margin:3px}
 .ladoBtn.sel{background:#ffab00;color:#000;border-color:#ffab00}
-#zoomBox{position:fixed;top:55px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:80}
-#zoomBox button{width:45px;height:45px;border:none;border-radius:50%;background:#222;color:#fff;font-size:20px;border:2px solid #00e676;font-weight:bold}
-body.modo-jogar .drag-dot, body.modo-jogar .mini-trash, body.modo-jogar .handle{display:none !important}
-body.modo-jogar #panel{display:none !important}
-body.modo-jogar .block.sprite, body.modo-jogar .block.foto{background:transparent !important;border:none !important;box-shadow:none !important}
+
+/* ZOOM NA EDIÇÃO */
+#zoomBox{position:fixed;bottom:20px;left:10px;display:flex;flex-direction:column;gap:6px;z-index:85;pointer-events:auto}
+#zoomBox button{width:42px;height:42px;border:none;border-radius:50%;background:#222;color:#fff;font-size:18px;border:2px solid #00e676;font-weight:bold;cursor:pointer}
+
+/* MINIMAPA QUADRADO PROFISSIONAL (CÂMERA NO CÉU) */
+#miniMapaWrap{position:fixed;top:56px;right:10px;z-index:88;background:rgba(15,18,22,0.92);padding:5px;border-radius:10px;border:2px solid #00e676;box-shadow:0 4px 15px rgba(0,0,0,0.85);display:none;text-align:center;pointer-events:auto}
+#miniMapa{width:130px;height:130px;background:#1e2d20;border-radius:6px;display:block}
+#miniMapaWrap button{width:100%;margin-top:5px;padding:6px;border:none;border-radius:6px;background:#00e676;color:#000;font-weight:bold;font-size:11px;cursor:pointer}
+
+/* === MODO TESTAR JOGO 100% LIMPO === */
+body.modo-jogar #topBar{background:transparent !important;border-bottom:none !important;pointer-events:none !important}
+body.modo-jogar #topBar > *:not(#btnTestarTopo){display:none !important}
+body.modo-jogar #btnTestarTopo{pointer-events:auto !important;background:#ff1744 !important;color:#fff !important;box-shadow:0 4px 14px rgba(0,0,0,0.85)}
+body.modo-jogar #panel,
+body.modo-jogar #zoomBox,
+body.modo-jogar .drag-dot,
+body.modo-jogar .mini-trash,
+body.modo-jogar .handle{display:none !important}
+body.modo-jogar #miniMapaWrap{top:10px !important;right:10px !important;display:block !important}
+body.modo-jogar #miniMapaWrap > *:not(#miniMapa){display:none !important}
+body.modo-jogar .block.sprite{background:transparent !important;border:none !important}
 body.modo-jogar .block.collision,
 body.modo-jogar .block.gravity,
 body.modo-jogar .block.musica,
 body.modo-jogar .block.girar,
-body.modo-jogar .block.vida{
-  opacity:0 !important;
-  background:transparent !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
-  pointer-events:none !important;
-  color:transparent !important;
-}
+body.modo-jogar .block.vida{opacity:0 !important;background:transparent !important;border-color:transparent !important;box-shadow:none !important;pointer-events:none !important;color:transparent !important}
 body.modo-jogar .block.collision *,
 body.modo-jogar .block.gravity *,
 body.modo-jogar .block.musica *,
 body.modo-jogar .block.girar *,
 body.modo-jogar .block.vida *{display:none !important}
 body.modo-jogar .block.chuva,
-body.modo-jogar .block.neve{
-  background:transparent !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
-  color:transparent !important;
-  pointer-events:none !important;
-}
+body.modo-jogar .block.neve{background:transparent !important;border-color:transparent !important;box-shadow:none !important;color:transparent !important;pointer-events:none !important}
 body.modo-jogar .block.chuva > *:not(.gota),
-body.modo-jogar .block.neve > *:not(.floco){
-  display:none !important;
-}
+body.modo-jogar .block.neve > *:not(.floco){display:none !important}
 body.modo-jogar .block.chuva .gota,
-body.modo-jogar .block.neve .floco{
-  display:block !important;
-  opacity:1 !important;
-  visibility:visible !important;
-}
-#miniMapaWrap{position:fixed;top:55px;right:62px;z-index:85;background:rgba(15,15,15,.9);padding:5px;border-radius:10px;text-align:center;display:none;border:2px solid #00e676;width:132px}
-#miniMapa{width:118px;height:118px;background:#3b7a32;border-radius:6px;display:block;border:1px solid #fff}
-#miniMapaWrap .mapaBtns{display:flex;gap:4px;margin-top:4px}
-#miniMapaWrap .mapaBtns button{flex:1;border:none;border-radius:5px;background:#00e676;color:#000;font-size:10px;font-weight:bold;padding:4px 2px;cursor:pointer}
-</style>
-</head>
-<body>
-
-<div id="topBar">
-  <button class="btnTop" onclick="togglePanel()">☰ MENU</button>
-  <button id="btnTestarTopo" onclick="alternarModoJogar()">▶️ TESTAR JOGO</button>
-  <button class="btnTop" onclick="gerarMapa()">🗺️ GERAR MAPA</button>
-  <button class="btnTop" onclick="atualizarMapa()">🔄 ATUALIZAR MAPA</button>
-  <button class="btnTop" onclick="salvarProjeto()">💾 SALVAR</button>
-  <button class="btnTop" onclick="verCidadeToda()">🏙️ VER CIDADE</button>
-</div>
-
-<div id="viewport">
-  <div id="world"></div>
-</div>
-
-<div id="barraVidaTopo">
-  ❤️ VIDA: <b id="textoVida">100 / 100</b>
-  <div class="fundo"><div id="enchimentoVida"></div></div>
-</div>
-
-<div id="miniMapaWrap">
-  <canvas id="miniMapa" width="118" height="118"></canvas>
-  <div class="mapaBtns">
-    <button onclick="atualizarMapa()">🔄 ATUALIZAR</button>
-    <button onclick="fecharMapa()" style="background:#ff1744;color:#fff">X</button>
-  </div>
-</div>
-
-<div id="zoomBox">
-  <button onclick="zoomMais()">+</button>
-  <button onclick="zoomMenos()">-</button>
-  <button onclick="zoomReset()">1x</button>
-</div><div id="panel">
-  <div class="topoAba"><b>☰ MENU</b><button onclick="fecharPanel()">X</button></div>
-  <div class="abaTop">
-    <button id="abaBtnNPC" class="sel" onclick="trocarAba('npc')">🤖 NPC</button>
-    <button id="abaBtnMeu" onclick="trocarAba('meu')">🕹️ MEU</button>
-    <button id="abaBtnFoto" onclick="trocarAba('foto')">🖼️ FOTOS</button>
-    <button id="abaBtnCodigo" onclick="trocarAba('codigo')">💻 CÓDIGO</button>
-  </div>
-
-  <div id="secao-npc" class="secao ativa">
-    <div class="card">
-      <h3>🤖 NPC - GALINHA ROBÔ</h3>
-      <div class="preview" id="previewIA">Nenhum NPC ainda</div>
-      <input type="file" id="fileIA" accept="image/*" multiple style="display:none">
-      <button onclick="document.getElementById('fileIA').click()">📸 COLOCAR FOTO DO NPC</button>
-      <button class="sec" onclick="cortarBrancoIA()">✂️ CORTAR BRANCO - 16 FRAMES</button>
-      <button class="sec" onclick="levarPraAreaNPC()">📍 LEVAR NPC PRA ÁREA</button>
-      <button class="sec" onclick="apagarSpriteIA()">🗑️ APAGAR NPC</button>
-    </div>
-    <div class="card">
-      <h3>🐔 PRA ONDE A GALINHA ANDA?</h3>
-      <button class="ladoBtn sel" onclick="escolherLado('direita',this)">➡️ DIREITA</button>
-      <button class="ladoBtn" onclick="escolherLado('esquerda',this)">⬅️ ESQUERDA</button>
-      <button class="ladoBtn" onclick="escolherLado('cima',this)">⬆️ CIMA</button>
-      <button class="ladoBtn" onclick="escolherLado('baixo',this)">⬇️ BAIXO</button>
-      <label>Quantas grades?</label>
-      <input type="number" id="qtdGrade" value="8">
-      <button onclick="testarAndarIA()">▶️ GALINHA ANDAR</button>
-      <button class="sec" onclick="pararNPC()">⏹️ PARAR GALINHA</button>
-    </div>
-    <div class="card">
-      <h3>🧱 BLOCOS</h3>
-      <button onclick="criarBloco('collision')">🧱 COLISÃO - TRAVA</button>
-      <button class="sec" onclick="criarBloco('gravity')">🌍 GRAVIDADE</button>
-      <button class="sec" onclick="criarBloco('musica')">🎵 MÚSICA</button>
-      <button class="sec" onclick="criarBloco('chuva')">🌧️ CHUVA - CAI 4 GRADES</button>
-      <button class="sec" onclick="criarBloco('neve')">❄️ NEVE - CAI NEVE</button>
-      <button class="sec" onclick="criarBloco('girar')">🔄 GIRAR / DEITAR</button>
-      <button class="sec" onclick="criarBloco('vida')">❤️ VIDA</button>
-      <button class="sec" onclick="criarBloco('comida')">🍎 COMIDA - MAÇÃ</button>
-      <button class="sec" onclick="criarBloco('armadilha')">🪤 ARMADILHA</button>
-    </div>
-    <div class="card">
-      <h3>📐 TAMANHO DO SELECIONADO</h3>
-      <button class="sec" onclick="crescerSprite()">➕ CRESCER</button>
-      <button class="sec" onclick="encolherSprite()">➖ ENCOLHER</button>
-      <button class="sec" onclick="esticarLados()">↔️ ESTICAR LADOS</button>
-      <button class="sec" onclick="esticarCimaBaixo()">↕️ ESTICAR CIMA / BAIXO</button>
-      <button class="sec" onclick="fixarSelecionado()">📌 FIXAR / DESFIXAR</button>
-      <button class="sec" onclick="pedirApagarSelecionado()" style="background:#ff1744;color:#fff">🗑️ APAGAR SELECIONADO</button>
-    </div>
-    <div class="card">
-      <h3>❤️ CONFIGURAR VIDA</h3>
-      <label>Vida máxima</label><input type="number" id="vidaMaxima" value="100">
-      <label>Dano porrada</label><input type="number" id="danoPorrada" value="10">
-      <label>Cura comida</label><input type="number" id="curaComida" value="20">
-      <label>Dano armadilha</label><input type="number" id="danoArmadilha" value="30">
-      <button onclick="configurarVida()">✅ SALVAR VIDA</button>
-    </div>
-    <div class="card">
-      <h3>💻 CÓDIGO DO NPC</h3>
-      <textarea id="codigoNPC" rows="4" placeholder="Cola o código do NPC aqui..."></textarea>
-      <button onclick="salvarCodigoNPC()">🔗 SALVAR CÓDIGO NPC</button>
-      <div id="listaCodigosNPC"></div>
-    </div>
-  </div>
-
-  <div id="secao-meu" class="secao">
-    <div class="card">
-      <h3>🕹️ MEU BONECO</h3>
-      <div class="preview" id="previewMeu">Nenhum MEU ainda</div>
-      <input type="file" id="fileMeu" accept="image/*" multiple style="display:none">
-      <button onclick="document.getElementById('fileMeu').click()">📸 COLOCAR MEU SPRITE</button>
-      <button class="sec" onclick="cortarBrancoMeu()">✂️ CORTAR BRANCO - MEU</button>
-      <button class="sec" onclick="levarPraAreaMeu()">📍 LEVAR MEU PRA ÁREA</button>
-      <button class="sec" onclick="apagarMeu()">🗑️ APAGAR MEU</button>
-    </div>
-    <div class="card">
-      <h3>💻 MEU CÓDIGO</h3>
-      <textarea id="meuCodigo" rows="4" placeholder="Cola seu código aqui..."></textarea>
-      <button onclick="salvarCodigoIA()">🔗 SALVAR E CONECTAR MEU</button>
-      <div id="listaCodigos"></div>
-    </div>
-  </div>
-
-  <div id="secao-foto" class="secao">
-    <div class="card">
-      <div class="topoAba"><b>🖼️ FOTOS / CIDADE</b><button onclick="trocarAba('npc')">X</button></div>
-      <p style="font-size:12px">Pega foto da galeria (cidade, casa, carro) e corta o fundo branco ou colorido!</p>
-      <div class="preview" id="previewFoto">Nenhuma foto ainda</div>
-      <input type="file" id="fileFoto" accept="image/*" multiple style="display:none">
-      <button onclick="document.getElementById('fileFoto').click()">🖼️ PEGAR FOTO DA GALERIA</button>
-      <label style="font-size:11px;display:block;margin-top:8px">Cor do fundo para apagar:</label>
-      <select id="corFundoFoto">
-        <option value="auto">✨ AUTOMÁTICO (Pela borda da foto)</option>
-        <option value="branco">⬜ FUNDO BRANCO</option>
-        <option value="verde">🟩 FUNDO VERDE-LIMÃO</option>
-        <option value="preto">⬛ FUNDO PRETO</option>
-      </select>
-      <button class="sec" onclick="cortarFundoFotoUnica()" style="background:#ffab00;color:#000">✂️ CORTAR FUNDO (FOTO ÚNICA)</button>
-      <button class="sec" onclick="levarFotoPraArea()">📍 LEVAR FOTO PRA ÁREA</button>
-      <button class="sec" onclick="apagarFoto()" style="background:#ff1744;color:#fff">🗑️ APAGAR FOTO</button>
-    </div>
-    <div class="card">
-      <h3>🔍 ZOOM</h3>
-      <button onclick="zoomMais()">🔍 + APROXIMAR</button>
-      <button class="sec" onclick="zoomMenos()">🔍 - AFASTAR</button>
-      <button class="sec" onclick="verCidadeToda()">🗺️ VER CIDADE TODA</button>
-      <button class="sec" onclick="zoomReset()">↩️ VOLTAR 100%</button>
-    </div>
-  </div>
-
-  <div id="secao-codigo" class="secao">
-    <div class="card"><h3>💻 CÓDIGOS</h3><p style="font-size:12px">Seus códigos ficam salvos aqui!</p></div>
-  </div>
-</div>
-
-<input type="file" id="fileInput" accept="image/*" multiple style="display:none">
-<input type="file" id="fileMusica" accept="audio/*" style="display:none">
-<button id="btnMaoFlutuante" onclick="alternarMaoGlobal()">✋</button>
-<button id="btnComerFlutuante" onclick="comerAlimentoGlobal()">🍽️ COMER</button>
-<div id="joy">
-  <button></button><button onpointerdown="moverMeu('cima')" onpointerup="pararMeu()" onpointerleave="pararMeu()">⬆️</button><button></button>
-  <button onpointerdown="moverMeu('esquerda')" onpointerup="pararMeu()" onpointerleave="pararMeu()">⬅️</button><button onpointerdown="pararMeu()">⏹️</button><button onpointerdown="moverMeu('direita')" onpointerup="pararMeu()" onpointerleave="pararMeu()">➡️</button>
-  <button></button><button onpointerdown="moverMeu('baixo')" onpointerup="pararMeu()" onpointerleave="pararMeu()">⬇️</button><button></button>
-</div>
-<div id="toast"></div>
-<div id="confirmBox"><div><p id="confirmNome"></p><p>Você tem certeza que quer apagar este item?</p><button onclick="confirmarApagar()" style="background:#ff1744;color:#fff">SIM, APAGAR</button><button onclick="fecharConfirm()">NÃO</button></div></div>
+body.modo-jogar .block.neve .floco{display:block !important;opacity:1 !important;visibility:visible !important}
+body.modo-jogar .block.comida,
 <script>
 let world=document.getElementById('world'), viewport=document.getElementById('viewport');
 let selecionado=null, idCount=0, pendenteApagar=null;
 let camX=0, camY=0, isPanning=false, startPanX=0, startPanY=0, startCamX=0, startCamY=0;
 let fotosNPC=[], fotosMeu=[], fotoCortadaNPC=[], fotoCortadaMeu=[], fotosCenario=[];
 let ladoEscolhido='direita', meuBoneco=null, timerMeu=null, codigoMeu='', codigoNPC='';
-let animacoes={}, blocoMusicaAtual=null, audios={};
+let audios={}, blocoMusicaAtual=null;
 let framesPorDirecao={baixo:[],cima:[],esquerda:[],direita:[]};
 let direcaoAtualMeu='baixo', indiceFrameMeu=0;
 let vidaMax=100, vidaAtual=100, danoPorrada=10, curaComida=20, danoArmadilha=30;
 let inventarioComida=0, comidasPegadas=[];
 let modoMao=false, npcTimer=null, modoJogar=false;
-let zoomAtual=1;
-let mapaLigado=false;
+let zoomAtual=1, mapaLigado=false, fotoAereaMapa=null;
 
-function aplicarZoom(){ world.style.transform=`translate(${camX}px,${camY}px) scale(${zoomAtual})`; }
+function aplicarZoom(){
+  world.style.transform=`translate(${camX}px,${camY}px) scale(${zoomAtual})`;
+}
 function zoomMais(){ zoomAtual=Math.min(2.5, zoomAtual+0.2); aplicarZoom(); }
 function zoomMenos(){ zoomAtual=Math.max(0.2, zoomAtual-0.2); aplicarZoom(); }
 function zoomReset(){ zoomAtual=1; camX=0; camY=0; aplicarZoom(); }
-function verCidadeToda(){ let vw=viewport.clientWidth, vh=viewport.clientHeight; zoomAtual=Math.min(vw/4000, vh/4000); if(zoomAtual>0.5) zoomAtual=0.5; camX=0; camY=0; aplicarZoom(); }
+function verCidadeToda(){
+  let vw=viewport.clientWidth, vh=viewport.clientHeight;
+  zoomAtual=Math.min(vw/4000, vh/4000);
+  if(zoomAtual>0.5) zoomAtual=0.5;
+  camX=0; camY=0;
+  aplicarZoom();
+}
 
+// === MODO TESTAR JOGO LIMPO ===
 function alternarModoJogar(){
- modoJogar = !modoJogar;
- document.body.classList.toggle('modo-jogar', modoJogar);
- let btnTopo = document.getElementById('btnTestarTopo');
- if(modoJogar){
-   if(btnTopo){ btnTopo.textContent='⏹️ SAIR DO TESTE'; btnTopo.classList.add('ligado'); }
-   document.getElementById('panel').classList.remove('open');
-   document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel'));
-   selecionado=null;
-   verCidadeToda();
-   showToast('▶️ MODO TESTAR! Blocos sumiram, chuva/neve continuam!');
-   setTimeout(()=>{ if(meuBoneco){ zoomAtual=1; centralizarCameraNoBoneco(true); } }, 1200);
- } else {
-   if(btnTopo){ btnTopo.textContent='▶️ TESTAR JOGO'; btnTopo.classList.remove('ligado'); }
-   zoomReset(); showToast('✏️ MODO EDITAR! Tudo aparece!');
- }
+  modoJogar = !modoJogar;
+  document.body.classList.toggle('modo-jogar', modoJogar);
+  let btnTopo = document.getElementById('btnTestarTopo');
+  let wrapMapa = document.getElementById('miniMapaWrap');
+
+  isPanning = false;
+  pararMeu();
+
+  if(modoJogar){
+    if(btnTopo){
+      btnTopo.textContent='🔙 VOLTAR PRO PROJETO';
+      btnTopo.classList.add('ligado');
+    }
+    document.getElementById('panel').classList.remove('open');
+    document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel'));
+    selecionado=null;
+
+    // Câmera no céu tira foto atualizada e ativa o mapa quadrado seguindo o jogador
+    fotografarCidadeDoCeu();
+    mapaLigado=true;
+    if(wrapMapa) wrapMapa.style.display='block';
+    desenharMapa();
+
+    // Liga automaticamente chuva, neve e música do cenário
+    document.querySelectorAll('.block.chuva').forEach(b=>{
+      if(b.dataset.chovendo!=='1') rodarChuva(b.querySelector('button'));
+    });
+    document.querySelectorAll('.block.neve').forEach(b=>{
+      if(b.dataset.nevando!=='1') rodarNeve(b.querySelector('button'));
+    });
+    document.querySelectorAll('.block.musica').forEach(b=>{
+      if(b.dataset.musica){
+        let id=b.dataset.id;
+        if(!audios[id]) audios[id]=new Audio(b.dataset.musica);
+        audios[id].loop=true;
+        audios[id].play().catch(()=>{});
+      }
+    });
+
+    if(meuBoneco){
+      zoomAtual=1;
+      centralizarCameraNoBoneco(true);
+    } else {
+      verCidadeToda();
+    }
+  } else {
+    if(btnTopo){
+      btnTopo.textContent='▶️ TESTAR JOGO';
+      btnTopo.classList.remove('ligado');
+    }
+    Object.values(audios).forEach(a=>a.pause());
+    zoomReset();
+  }
 }
 
 function centralizarCameraNoBoneco(instantaneo){
- if(!meuBoneco) return;
- let vw = viewport.clientWidth, vh = viewport.clientHeight;
- let bonecoX = (meuBoneco.offsetLeft + meuBoneco.offsetWidth/2) * zoomAtual;
- let bonecoY = (meuBoneco.offsetTop + meuBoneco.offsetHeight/2) * zoomAtual;
- let alvoX = -(bonecoX - vw/2);
- let alvoY = -(bonecoY - vh/2);
- let minX = -(4000*zoomAtual - vw);
- let minY = -(4000*zoomAtual - vh);
- if(minX > 0) minX = 0;
- if(minY > 0) minY = 0;
- alvoX = Math.min(0, Math.max(minX, alvoX));
- alvoY = Math.min(0, Math.max(minY, alvoY));
- if(instantaneo){ camX=alvoX; camY=alvoY; }
- else { camX = camX + (alvoX - camX) * 0.25; camY = camY + (alvoY - camY) * 0.25; }
- aplicarZoom();
+  if(!meuBoneco) return;
+  let vw = viewport.clientWidth, vh = viewport.clientHeight;
+  let bonecoX = (meuBoneco.offsetLeft + meuBoneco.offsetWidth/2) * zoomAtual;
+  let bonecoY = (meuBoneco.offsetTop + meuBoneco.offsetHeight/2) * zoomAtual;
+  let alvoX = -(bonecoX - vw/2);
+  let alvoY = -(bonecoY - vh/2);
+  let minX = -(4000*zoomAtual - vw);
+  let minY = -(4000*zoomAtual - vh);
+  if(minX > 0) minX = 0;
+  if(minY > 0) minY = 0;
+  alvoX = Math.min(0, Math.max(minX, alvoX));
+  alvoY = Math.min(0, Math.max(minY, alvoY));
+  if(instantaneo){ camX=alvoX; camY=alvoY; }
+  else { camX = camX + (alvoX - camX) * 0.25; camY = camY + (alvoY - camY) * 0.25; }
+  aplicarZoom();
 }
 setInterval(()=>{ if(meuBoneco && modoJogar) centralizarCameraNoBoneco(false); }, 30);
 
+// === ARRASTAR CÂMERA NO MODO EDIÇÃO ===
 viewport.addEventListener('pointerdown',e=>{
- if(modoJogar) return;
- if(e.target!==world && e.target!==viewport) return;
- isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;
+  if(modoJogar) return;
+  if(e.target!==world && e.target!==viewport) return;
+  isPanning=true; startPanX=e.clientX; startPanY=e.clientY; startCamX=camX; startCamY=camY;
 });
-window.addEventListener('pointermove',e=>{if(!isPanning) return; camX=startCamX+(e.clientX-startPanX); camY=startCamY+(e.clientY-startPanY); aplicarZoom();});
+window.addEventListener('pointermove',e=>{
+  if(!isPanning) return;
+  camX=startCamX+(e.clientX-startPanX);
+  camY=startCamY+(e.clientY-startPanY);
+  aplicarZoom();
+});
 window.addEventListener('pointerup',()=>isPanning=false);
+window.addEventListener('pointercancel',()=>isPanning=false);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
-function togglePanel(){if(modoJogar) return; document.getElementById('panel').classList.toggle('open')}
-function fecharPanel(){document.getElementById('panel').classList.remove('open')}
-function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
-function selecionar(el){ if(modoJogar) return; document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); selecionado=el; }
+function togglePanel(){ if(modoJogar) return; document.getElementById('panel').classList.toggle('open'); }
+function fecharPanel(){ document.getElementById('panel').classList.remove('open'); }
+function showToast(t){
+  if(modoJogar) return;
+  let el=document.getElementById('toast');
+  el.textContent=t; el.style.display='block';
+  setTimeout(()=>el.style.display='none',2200);
+}
+function selecionar(el){
+  if(modoJogar) return;
+  document.querySelectorAll('.block').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  selecionado=el;
+}
 function trocarAba(qual){
- document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
- document.getElementById('secao-'+qual).classList.add('ativa');
- document.querySelectorAll('.abaTop button').forEach(b=>b.classList.remove('sel'));
- if(qual==='npc') document.getElementById('abaBtnNPC').classList.add('sel');
- if(qual==='meu') document.getElementById('abaBtnMeu').classList.add('sel');
- if(qual==='foto') document.getElementById('abaBtnFoto').classList.add('sel');
- if(qual==='codigo') document.getElementById('abaBtnCodigo').classList.add('sel');
+  document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
+  document.getElementById('secao-'+qual).classList.add('ativa');
+  document.querySelectorAll('.abaTop button').forEach(b=>b.classList.remove('sel'));
+  if(qual==='npc') document.getElementById('abaBtnNPC').classList.add('sel');
+  if(qual==='meu') document.getElementById('abaBtnMeu').classList.add('sel');
+  if(qual==='foto') document.getElementById('abaBtnFoto').classList.add('sel');
+  if(qual==='codigo') document.getElementById('abaBtnCodigo').classList.add('sel');
 }
 
 function vaiBater(novoLeft, novoTop, quem){
- if(!quem) return false;
- let peW = quem.offsetWidth * 0.5; let peH = quem.offsetHeight * 0.3;
- let peLeft = novoLeft + (quem.offsetWidth - peW)/2; let peTop = novoTop + quem.offsetHeight - peH;
- let r1 = {left:peLeft, top:peTop, right:peLeft+peW, bottom:peTop+peH};
- let bateu = false;
- document.querySelectorAll('.block.collision').forEach(col=>{
-   if(col===quem) return; let margem = 6;
-   let r2 = {left:col.offsetLeft+margem, top:col.offsetTop+margem, right:col.offsetLeft+col.offsetWidth-margem, bottom:col.offsetTop+col.offsetHeight-margem};
-   if(!(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom)) bateu = true;
- });
- return bateu;
+  if(!quem) return false;
+  let peW = quem.offsetWidth * 0.5;
+  let peH = quem.offsetHeight * 0.3;
+  let peLeft = novoLeft + (quem.offsetWidth - peW)/2;
+  let peTop = novoTop + quem.offsetHeight - peH;
+  let r1 = {left:peLeft, top:peTop, right:peLeft+peW, bottom:peTop+peH};
+  let bateu = false;
+  document.querySelectorAll('.block.collision').forEach(col=>{
+    if(col===quem) return;
+    let margem = 6;
+    let r2 = {left:col.offsetLeft+margem, top:col.offsetTop+margem, right:col.offsetLeft+col.offsetWidth-margem, bottom:col.offsetTop+col.offsetHeight-margem};
+    if(!(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom)) bateu = true;
+  });
+  return bateu;
 }
 
+// === CRIAÇÃO E EDIÇÃO DE BLOCOS ===
 function criarBloco(tipo){
- idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
- div.style.left=(-camX/zoomAtual+100+Math.random()*40)+'px'; div.style.top=(-camY/zoomAtual+150)+'px'; div.style.width='110px'; div.style.height='110px';
- if(tipo==='collision') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🧱 COLISÃO - TRAVA!<div style="font-size:9px">Coloca na casa!</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- if(tipo==='gravity') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌍 GRAVIDADE<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- if(tipo==='musica'){ div.dataset.musica=''; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🎵 MÚSICA<div style="font-size:10px" class="nomeMusica">Nenhuma música</div><button class="btn-musica" onclick="escolherMusica(this)">📂 PEGAR DA GALERIA</button><button class="btn-musica" onclick="rodarAudio(this)" style="background:#00e676;color:#000">▶️ RODAR ÁUDIO</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- if(tipo==='chuva'){ div.dataset.chovendo='0'; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA - CAI 4 GRADES!<div style="font-size:10px">Cai 4 grades pra baixo!</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- if(tipo==='neve'){ div.dataset.nevando='0'; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>❄️ NEVE - CAI NEVE!<div style="font-size:10px">Cai neve pra baixo!</div><button class="btn-musica" onclick="rodarNeve(this)" style="background:#fff;color:#000">❄️ RODAR NEVE</button><button class="btn-musica" onclick="pararNeve(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- if(tipo==='girar'){ div.dataset.angulo='0'; div.style.height='150px'; div.style.width='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🔄 GIRAR / DEITAR<div style="font-size:10px">1. Clica no boneco<br>2. Aperta aqui!</div><div class="anguloTxt" style="font-size:11px;color:#ffab00;font-weight:bold">0° - EM PÉ</div><button class="btn-rodar" onclick="deitarSelecionado(this)">🛏️ DEITAR / LEVANTAR</button><button class="btn-rodar" onclick="rodarSelecionado(this)">🔄 RODAR +45°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- if(tipo==='vida'){ div.style.height='170px'; div.style.width='140px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>❤️ VIDA<div style="font-size:11px" class="txtVidaBloco">${vidaAtual} / ${vidaMax}</div><div style="width:90%;height:12px;background:#333;border-radius:10px;overflow:hidden"><div class="barraVidaBloco" style="height:100%;background:#00e676;width:100%"></div></div><div style="font-size:10px">🍎 Comidas: <b class="qtdComida">0</b></div><div class="miniInventario" style="font-size:18px;min-height:22px"></div><button class="btn-rodar" onclick="ativarMao(this)" style="background:#fff">✋ MÃO - PEGAR MAÇÃ</button><button class="btn-rodar" onclick="comerAlimento(this)" style="background:#00e676;color:#000">🍽️ COMER - ENCHE VIDA</button><button class="btn-rodar" onclick="levarPorrada(this)" style="background:#ff1744;color:#fff">💥 LEVAR PORRADA</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
-if(tipo==='comida'){ div.style.height='140px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:30px">🍎</div>MAÇÃ - COMIDA<div style="font-size:10px">Cola no chão!</div><button class="btn-rodar" onclick="pegarComidaDireto(this)" style="background:#00e676;color:#000">✋ PEGAR ESSA MAÇÃ</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- if(tipo==='armadilha'){ div.style.height='150px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:30px">🪤</div>ARMADILHA<div style="font-size:10px">Cola no chão!</div><button class="btn-rodar" onclick="testarArmadilha(this)" style="background:#ff6d00">🪤 TESTAR PISAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
- world.appendChild(div); tornarArrastavel(div); selecionar(div);
-}
+  idCount++; let div=document.createElement('div'); div.className='block '+tipo; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
+  div.style.left=(-camX/zoomAtual+100+Math.random()*40)+'px'; div.style.top=(-camY/zoomAtual+150)+'px'; div.style.width='110px'; div.style.height='110px';
+  if(tipo==='collision') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🧱 COLISÃO - TRAVA!<div style="font-size:9px">Coloca na casa!</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+  if(tipo==='gravity') div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌍 GRAVIDADE<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
+  if(tipo==='musica'){ div.dataset.musica=''; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🎵 MÚSICA<div style="font-size:10px" class="nomeMusica">Nenhuma música</div><button class="btn-musica" onclick="escolherMusica(this)">📂 PEGAR DA GALERIA</button><button class="btn-musica" onclick="rodarAudio(this)" style="background:#00e676;color:#000">▶️ RODAR ÁUDIO</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
+  if(tipo==='chuva'){ div.dataset.chovendo='0'; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA - CAI 4 GRADES!<div style="font-size:10px">Cai 4 grades pra baixo!</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
+  if(tipo==='neve'){ div.dataset.nevando='0'; div.style.height='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>❄️ NEVE - CAI NEVE!<div style="font-size:10px">Cai neve pra baixo!</div><button class="btn-musica" onclick="rodarNeve(this)" style="background:#fff;color:#000">❄️ RODAR NEVE</button><button class="btn-musica" onclick="pararNeve(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
+  if(tipo==='girar'){ div.dataset.angulo='0'; div.style.height='150px'; div.style.width='130px'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🔄 GIRAR / DEITAR<div style="font-size:10px">1. Clica no boneco<br>2. Aperta aqui!</div><div class="anguloTxt" style="font-size:11px;color:#ffab00;font-weight:bold">0° - EM PÉ</div><button class="btn-rodar" onclick="deitarSelecionado(this)">🛏️ DEITAR / LEVANTAR</button><button class="btn-rodar" onclick="rodarSelecionado(this)">🔄 RODAR +45°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; }
 
-function pedirApagarEste(btn){pendenteApagar=btn.parentElement; document.getElementById('confirmNome').textContent='Tipo: '+pendenteApagar.dataset.tipo; document.getElementById('confirmBox').style.display='flex';}
-function pedirApagarSelecionado(){if(!selecionado){showToast('Clica num bloco primeiro!');return;} pendenteApagar=selecionado; document.getElementById('confirmBox').style.display='flex';}
-function confirmarApagar(){if(pendenteApagar){if(pendenteApagar===meuBoneco) meuBoneco=null; if(audios[pendenteApagar.dataset.id]){audios[pendenteApagar.dataset.id].pause(); delete audios[pendenteApagar.dataset.id];} pendenteApagar.remove();} pendenteApagar=null; selecionado=null; fecharConfirm(); showToast('Apagado só esse!');}
-function fecharConfirm(){document.getElementById('confirmBox').style.display='none'; pendenteApagar=null;}
-
-function tornarArrastavel(el){
- let dragging=false, resizing=null, sx=0, sy=0, ox=0, oy=0, ow=0, oh=0;
- el.addEventListener('pointerdown',e=>{
-   if(modoJogar) return;
-   if(e.target.classList.contains('mini-trash')||e.target.tagName==='BUTTON') return;
-   selecionar(el);
-   if(el.classList.contains('pinned')) return;
-   if(e.target.classList.contains('handle')){resizing=e.target.className.split(' ')[1]; sx=e.clientX; sy=e.clientY; ow=el.offsetWidth; oh=el.offsetHeight; ox=el.offsetLeft; oy=el.offsetTop;}
-   else{dragging=true; sx=e.clientX; sy=e.clientY; ox=el.offsetLeft; oy=el.offsetTop;}
-   document.querySelectorAll('.block').forEach(b=>b.style.zIndex=1); el.style.zIndex=20;
-   try{el.setPointerCapture(e.pointerId)}catch(err){}
- });
- el.addEventListener('pointermove',e=>{
-   if(dragging){el.style.left=(ox+(e.clientX-sx)/zoomAtual)+'px'; el.style.top=(oy+(e.clientY-sy)/zoomAtual)+'px'; checarColisoes();}
-   if(resizing){let dx=(e.clientX-sx)/zoomAtual, dy=(e.clientY-sy)/zoomAtual; if(resizing==='h-r') el.style.width=Math.max(40,ow+dx)+'px'; if(resizing==='h-b') el.style.height=Math.max(40,oh+dy)+'px'; if(resizing==='h-l'){el.style.width=Math.max(40,ow-dx)+'px'; el.style.left=(ox+dx)+'px';} if(resizing==='h-t'){el.style.height=Math.max(40,oh-dy)+'px'; el.style.top=(oy+dy)+'px';}}
- });
- el.addEventListener('pointerup',()=>{dragging=false; resizing=null;});
-}
-
-function fixarSelecionado(){
- if(!selecionado){showToast('Clica num item primeiro!'); return;}
- selecionado.classList.toggle('pinned');
- showToast(selecionado.classList.contains('pinned') ? '📌 Item fixado!' : '🔓 Item destravado!');
-}
-
-function criarSpriteNaArea(listaFotos, tipo){
- idCount++; let div=document.createElement('div'); div.className='block sprite'; div.dataset.tipo=tipo; div.dataset.id=tipo+'-'+idCount;
- div.style.left=(-camX/zoomAtual+120)+'px'; div.style.top=(-camY/zoomAtual+180)+'px'; div.style.width='80px'; div.style.height='100px';
- let imgs=listaFotos.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join('');
- div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- world.appendChild(div); tornarArrastavel(div); selecionar(div);
- if(tipo==='meu') meuBoneco=div;
-}
-
-function pararAnimacaoFlip(el){
- if(!el) return;
- let imgs = el.querySelectorAll('.frame-box img');
- if(imgs.length>0){ imgs.forEach(im=>im.classList.remove('ativo')); imgs[0].classList.add('ativo'); }
-}
-
-function atualizarVida(){
- let pct = Math.max(0, (vidaAtual/vidaMax)*100);
- let ench = document.getElementById('enchimentoVida'); if(ench){ ench.style.width=pct+'%'; ench.style.background = pct>50 ? '#00e676' : pct>25 ? '#ffab00' : '#ff1744'; }
- let txt = document.getElementById('textoVida'); if(txt) txt.textContent = vidaAtual+' / '+vidaMax;
- document.querySelectorAll('.block.vida').forEach(b=>{
-   let t=b.querySelector('.txtVidaBloco'); if(t) t.textContent = vidaAtual+' / '+vidaMax;
-   let barra=b.querySelector('.barraVidaBloco'); if(barra){ barra.style.width=pct+'%'; barra.style.background = pct>50 ? '#00e676' : pct>25 ? '#ffab00' : '#ff1744'; }
-   let q=b.querySelector('.qtdComida'); if(q) q.textContent = inventarioComida;
-   let inv=b.querySelector('.miniInventario'); if(inv) inv.textContent = comidasPegadas.join(' ');
- });
-}
-function configurarVida(){
- vidaMax = parseInt(document.getElementById('vidaMaxima').value)||100;
- danoPorrada = parseInt(document.getElementById('danoPorrada').value)||10;
- curaComida = parseInt(document.getElementById('curaComida').value)||20;
- danoArmadilha = parseInt(document.getElementById('danoArmadilha').value)||30;
- vidaAtual = vidaMax; atualizarVida(); showToast('Vida configurada! ❤️ '+vidaMax);
-}
-function levarPorrada(btn){ vidaAtual = Math.max(0, vidaAtual - danoPorrada); atualizarVida(); showToast('💥 Levou porrada! -'+danoPorrada); }
-function ativarMao(btn){ alternarMaoGlobal(); }
-function alternarMaoGlobal(){
- modoMao = !modoMao;
- let btnFlut = document.getElementById('btnMaoFlutuante');
- let btnComer = document.getElementById('btnComerFlutuante');
- if(modoMao){ showToast('✋ MÃO ATIVADA!'); if(btnFlut) btnFlut.classList.add('ativa'); if(btnComer) btnComer.style.display='block'; }
- else { showToast('Mão desligada!'); if(btnFlut) btnFlut.classList.remove('ativa'); if(btnComer) btnComer.style.display='none'; }
-}
-function pegarComidaDireto(btn){
- comidasPegadas.push('🍎'); inventarioComida++; atualizarVida();
- showToast('✋ Pegou a maçã!');
- let blocoComida = btn.closest ? btn.closest('.block') : btn;
- if(blocoComida){ blocoComida.style.opacity='0.3'; setTimeout(()=>{ if(document.body.contains(blocoComida)) blocoComida.style.opacity='1'; }, 800); }
- let btnComer = document.getElementById('btnComerFlutuante'); if(btnComer) btnComer.style.display='block';
-}
-function comerAlimento(btn){ comerAlimentoGlobal(); }
-function comerAlimentoGlobal(){
- if(inventarioComida<=0){ showToast('Você não tem comida! Pega com a MÃO! ✋🍎'); return; }
- inventarioComida--; comidasPegadas.pop();
- vidaAtual = Math.min(vidaMax, vidaAtual + curaComida);
- atualizarVida(); showToast('🍽️ COMEU! +'+curaComida+' vida!');
-}
-function testarArmadilha(btn){ pisarArmadilha(); }
-function pisarArmadilha(){ vidaAtual = Math.max(0, vidaAtual - danoArmadilha); atualizarVida(); showToast('🪤 PISOU NA ARMADILHA! -'+danoArmadilha); }
-function checarColisoes(){
- if(!meuBoneco) return;
- let rMeu = {left:meuBoneco.offsetLeft, top:meuBoneco.offsetTop, right:meuBoneco.offsetLeft+meuBoneco.offsetWidth, bottom:meuBoneco.offsetTop+meuBoneco.offsetHeight};
- document.querySelectorAll('.block.armadilha').forEach(arm=>{
-   let r = {left:arm.offsetLeft, top:arm.offsetTop, right:arm.offsetLeft+arm.offsetWidth, bottom:arm.offsetTop+arm.offsetHeight};
-   let bateu = !(rMeu.right < r.left || rMeu.left > r.right || rMeu.bottom < r.top || rMeu.top > r.bottom);
-   if(bateu && !arm.dataset.jaBateu){ arm.dataset.jaBateu='1'; pisarArmadilha(); setTimeout(()=>{ arm.dataset.jaBateu=''; }, 1500); }
- });
- document.querySelectorAll('.block.comida').forEach(com=>{
-   let r = {left:com.offsetLeft, top:com.offsetTop, right:com.offsetLeft+com.offsetWidth, bottom:com.offsetTop+com.offsetHeight};
-   let perto = !(rMeu.right < r.left-20 || rMeu.left > r.right+20 || rMeu.bottom < r.top-20 || rMeu.top > r.bottom+20);
-   if(perto && modoMao && !com.dataset.jaPegou){ com.dataset.jaPegou='1'; pegarComidaDireto(com); setTimeout(()=>{ com.dataset.jaPegou=''; }, 1500); }
- });
-}
-
-function escolherMusica(btn){blocoMusicaAtual=btn.closest('.block'); document.getElementById('fileMusica').click();}
-document.getElementById('fileMusica').addEventListener('change',function(e){
- let f=e.target.files[0]; if(!f||!blocoMusicaAtual) return; let r=new FileReader();
- r.onload=function(ev){blocoMusicaAtual.dataset.musica=ev.target.result; blocoMusicaAtual.querySelector('.nomeMusica').textContent='🎵 '+f.name; showToast('Música dentro do bloco!');}; r.readAsDataURL(f); e.target.value='';
-});
-function rodarAudio(btn){
- let bloco=btn.closest('.block'); if(!bloco.dataset.musica||bloco.dataset.musica===''){showToast('Pega a música da galeria primeiro!'); return;}
- let id=bloco.dataset.id;
- if(audios[id] && !audios[id].paused){audios[id].pause(); btn.textContent='▶️ RODAR ÁUDIO'; showToast('Pausou!'); return;}
- if(!audios[id]) audios[id]=new Audio(bloco.dataset.musica);
- audios[id].play(); btn.textContent='⏸️ PAUSAR'; showToast('Tocando música! 🎵');
-}
-function rodarChuva(btn){
- let bloco=btn.closest('.block');
- if(bloco.dataset.chovendo==='1'){showToast('Já tá chovendo!'); return;}
- bloco.dataset.chovendo='1'; showToast('🌧️ Chuva ligada!');
- let timer=setInterval(()=>{
-   if(bloco.dataset.chovendo!=='1'||!document.body.contains(bloco)){clearInterval(timer); return;}
-   for(let i=0;i<10;i++){
-     let gota=document.createElement('div'); gota.className='gota';
-     gota.style.left=(Math.random()*bloco.offsetWidth)+'px'; gota.style.top=(bloco.offsetHeight-10)+'px';
-     bloco.appendChild(gota);
-     let y=bloco.offsetHeight-10; let limite = bloco.offsetHeight + 200;
-     let cai=setInterval(()=>{ y+=10; gota.style.top=y+'px'; if(y>=limite){clearInterval(cai); gota.remove();} },30);
-   }
- }, 250);
-}
-function pararChuva(btn){let bloco=btn.closest('.block'); bloco.dataset.chovendo='0'; bloco.querySelectorAll('.gota').forEach(g=>g.remove()); showToast('Chuva parada!');}
-function rodarNeve(btn){
- let bloco=btn.closest('.block');
- if(bloco.dataset.nevando==='1'){showToast('Já tá nevando!'); return;}
- bloco.dataset.nevando='1'; showToast('❄️ Neve ligada!');
- let timer=setInterval(()=>{
-   if(bloco.dataset.nevando!=='1'||!document.body.contains(bloco)){clearInterval(timer); return;}
-   for(let i=0;i<6;i++){
-     let f=document.createElement('div'); f.className='floco'; f.textContent='❄';
-     f.style.left=(Math.random()*bloco.offsetWidth)+'px'; f.style.top=(bloco.offsetHeight-10)+'px';
-     bloco.appendChild(f);
-     let y=bloco.offsetHeight-10; let limite=bloco.offsetHeight+200;
-     let cai=setInterval(()=>{ y+=4; f.style.top=y+'px'; if(y>=limite){clearInterval(cai); f.remove();} },30);
-   }
- }, 300);
-}
-function pararNeve(btn){let bloco=btn.closest('.block'); bloco.dataset.nevando='0'; bloco.querySelectorAll('.floco').forEach(g=>g.remove()); showToast('Neve parada!');}
-function pegarAlvoGirar(btn){
- let alvo = selecionado;
- if(!alvo || alvo.dataset.tipo==='girar' || alvo.dataset.tipo==='musica' || alvo.dataset.tipo==='chuva'){ alvo = meuBoneco; }
- return alvo;
-}
-function deitarSelecionado(btn){
- let alvo = pegarAlvoGirar(btn);
- if(!alvo){showToast('Clica no boneco primeiro!'); return;}
- let ang = parseInt(alvo.dataset.angulo||'0');
- ang = (ang===90) ? 0 : 90;
- alvo.dataset.angulo = ang; alvo.style.transform = `rotate(${ang}deg)`;
- let blocoGirar = btn.closest('.block');
- if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - '+(ang===90?'DEITADO 🛏️':'EM PÉ');
- showToast(ang===90 ? 'Deitou! 🛏️' : 'Levantou!');
-}
-function rodarSelecionado(btn){
- let alvo = pegarAlvoGirar(btn);
- if(!alvo){showToast('Clica no boneco primeiro!'); return;}
- let ang = parseInt(alvo.dataset.angulo||'0');
- ang = (ang+45)%360; alvo.dataset.angulo = ang; alvo.style.transform = `rotate(${ang}deg)`;
- let blocoGirar = btn.closest('.block');
- if(blocoGirar) blocoGirar.querySelector('.anguloTxt').textContent = ang+'° - RODADO 🔄';
- showToast('Rodou! Agora tá '+ang+'°!');
-}
-document.getElementById('fileFoto').addEventListener('change',function(e){
- Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosCenario.push(ev.target.result); atualizarPreviewFoto();}; r.readAsDataURL(f);});
- e.target.value='';
-});
-function atualizarPreviewFoto(){
- if(fotosCenario.length===0) return;
- document.getElementById('previewFoto').innerHTML=`<img src="${fotosCenario[fotosCenario.length-1]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotosCenario.length} fotos</span>`;
- showToast('Foto foi pro quadro!');
-}
-function cortarFundoFotoUnica(){
- if(fotosCenario.length===0){showToast('Pega uma foto da galeria primeiro!'); return;}
- let modoCor = document.getElementById('corFundoFoto').value;
- let src = fotosCenario[fotosCenario.length-1];
- let img = new Image();
- img.onload = function(){
-   let c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-   let ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-   let d = ctx.getImageData(0, 0, c.width, c.height);
-   let W = c.width, H = c.height, data = d.data;
-   let rAlvo = 255, gAlvo = 255, bAlvo = 255;
-   if(modoCor === 'verde'){ rAlvo = 0; gAlvo = 255; bAlvo = 0; }
-   else if(modoCor === 'preto'){ rAlvo = 0; gAlvo = 0; bAlvo = 0; }
-   else if(modoCor === 'auto'){ rAlvo = data[0]; gAlvo = data[1]; bAlvo = data[2]; }
-
-   function ehFundo(idx){
-     let r = data[idx], g = data[idx+1], b = data[idx+2], a = data[idx+3];
-     if(a < 20) return true;
-     if(modoCor === 'verde') return (g > 150 && g > r + 50 && g > b + 50);
-     let dist = Math.abs(r - rAlvo) + Math.abs(g - gAlvo) + Math.abs(b - bAlvo);
-     return dist < 95;
-   }
-
-   let visitado = new Uint8Array(W * H);
-   let fila = [];
-   for(let x=0; x<W; x++){
-     if(ehFundo(x*4)){ visitado[x]=1; fila.push(x); }
-     let bIdx = (H-1)*W + x;
-     if(ehFundo(bIdx*4)){ visitado[bIdx]=1; fila.push(bIdx); }
-   }
-   for(let y=0; y<H; y++){
-     let lIdx = y*W;
-     if(ehFundo(lIdx*4)){ visitado[lIdx]=1; fila.push(lIdx); }
-     let rIdx = y*W + (W-1);
-     if(ehFundo(rIdx*4)){ visitado[rIdx]=1; fila.push(rIdx); }
-   }
-
-   while(fila.length > 0){
-     let pos = fila.pop();
-     data[pos*4 + 3] = 0;
-     let x = pos % W, y = Math.floor(pos / W);
-     if(x > 0 && !visitado[pos-1] && ehFundo((pos-1)*4)){ visitado[pos-1]=1; fila.push(pos-1); }
-     if(x < W-1 && !visitado[pos+1] && ehFundo((pos+1)*4)){ visitado[pos+1]=1; fila.push(pos+1); }
-     if(y > 0 && !visitado[pos-W] && ehFundo((pos-W)*4)){ visitado[pos-W]=1; fila.push(pos-W); }
-     if(y < H-1 && !visitado[pos+W] && ehFundo((pos+W)*4)){ visitado[pos+W]=1; fila.push(pos+W); }
-   }
-
-   ctx.putImageData(d, 0, 0);
-   let minX=W, maxX=0, minY=H, maxY=0, achou=false;
-   for(let y=0; y<H; y++){
-     for(let x=0; x<W; x++){
-       if(data[(y*W+x)*4 + 3] > 20){
-         achou=true;
-         if(x<minX) minX=x; if(x>maxX) maxX=x;
-         if(y<minY) minY=y; if(y>maxY) maxY=y;
-       }
-     }
-   }
-   if(achou){
-     let rw = maxX - minX + 1, rh = maxY - minY + 1;
-     let c2 = document.createElement('canvas'); c2.width = rw; c2.height = rh;
-     c2.getContext('2d').drawImage(c, minX, minY, rw, rh, 0, 0, rw, rh);
-     fotosCenario[fotosCenario.length-1] = c2.toDataURL('image/png');
-   } else {
-     fotosCenario[fotosCenario.length-1] = c.toDataURL('image/png');
-   }
-   atualizarPreviewFoto();
-   showToast('✂️ Fundo removido e recortado!');
- };
- img.src = src;
-}
-function levarFotoPraArea(){
- if(fotosCenario.length===0){showToast('Pega foto da galeria primeiro!');return;}
- let src = fotosCenario[fotosCenario.length-1];
- idCount++; let div=document.createElement('div'); div.className='block foto'; div.dataset.tipo='foto'; div.dataset.id='foto-'+idCount;
- div.style.left=(-camX/zoomAtual+120)+'px'; div.style.top=(-camY/zoomAtual+180)+'px'; div.style.width='200px'; div.style.height='150px';
- div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR FOTO</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><img src="${src}"><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
- world.appendChild(div); tornarArrastavel(div); selecionar(div);
- showToast('Foto na área! 🖼️');
-}
-function apagarFoto(){ if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosCenario=[]; document.getElementById('previewFoto').textContent='Nenhuma foto ainda'; showToast('Foto apagada!'); }
-function cortarSpriteSheet16(src, cbFinal){
-  let img = new Image();
-  img.onload = function(){
-    let c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    let ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-    let d = ctx.getImageData(0, 0, c.width, c.height);
-    let W = c.width, H = c.height;
-    let visitado = new Uint8Array(W*H); let ilhas = [];
-    function ehVisivel(x,y){ let i = (y*W + x)*4; return d.data[i+3] > 20 && !(d.data[i]>240 && d.data[i+1]>240 && d.data[i+2]>240); }
-    for(let y=0; y<H; y++){ for(let x=0; x<W; x++){
-        let idx = y*W+x; if(visitado[idx] || !ehVisivel(x,y)) continue;
-        let fila = [[x,y]]; visitado[idx]=1; let minX=x, maxX=x, minY=y, maxY=y; let pixels=[];
-        while(fila.length>0){ let [cx,cy]=fila.pop(); pixels.push([cx,cy]); if(cx<minX) minX=cx; if(cx>maxX) maxX=cx; if(cy<minY) minY=cy; if(cy>maxY) maxY=cy;
-          let vizinhos=[[1,0],[-1,0],[0,1],[0,-1]];
-          for(let [dx,dy] of vizinhos){ let nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>=W||ny>=H) continue; let nidx=ny*W+nx; if(visitado[nidx]) continue; if(!ehVisivel(nx,ny)) continue; visitado[nidx]=1; fila.push([nx,ny]); }
-        }
-        if(pixels.length < 100) continue;
-        ilhas.push({minX:minX,maxX:maxX,minY:minY,maxY:maxY,w:maxX-minX+1,h:maxY-minY+1});
-      }
-    }
-    if(ilhas.length < 4){ let cw = Math.floor(W/4), ch = Math.floor(H/4); ilhas=[]; for(let linha=0; linha<4; linha++){ for(let col=0; col<4; col++){ ilhas.push({minX:col*cw,maxX:(col+1)*cw-1,minY:linha*ch,maxY:(linha+1)*ch-1,w:cw,h:ch}); } } }
-    ilhas.sort((a,b)=> ((a.minY+a.maxY)/2) - ((b.minY+b.maxY)/2));
-    let linhas = [[],[],[],[]]; let porLinha = Math.ceil(ilhas.length/4);
-    ilhas.forEach((ilha,i)=>{ let linhaIdx = Math.min(3, Math.floor(i/porLinha)); linhas[linhaIdx].push(ilha); });
-    linhas.forEach(l=> l.sort((a,b)=> a.minX - b.minX));
-    let maiorW=0, maiorH=0; ilhas.forEach(il=>{ if(il.w>maiorW) maiorW=il.w; if(il.h>maiorH) maiorH=il.h; });
-    function normalizar(ilha){
-      let final = document.createElement('canvas'); final.width=maiorW; final.height=maiorH;
-      let fctx = final.getContext('2d'); let tmp = document.createElement('canvas'); tmp.width=ilha.w; tmp.height=ilha.h;
-      let tctx = tmp.getContext('2d'); tctx.drawImage(c, ilha.minX, ilha.minY, ilha.w, ilha.h, 0, 0, ilha.w, ilha.h);
-      let td = tctx.getImageData(0,0,ilha.w,ilha.h); let somaXcabeca=0, qtdCabeca=0; let limiteCabeca = Math.floor(ilha.h*0.30);
-      for(let y=0; y<limiteCabeca; y++){ for(let x=0; x<ilha.w; x++){ let i=(y*ilha.w+x)*4; if(td.data[i+3]>20 && !(td.data[i]>240 && td.data[i+1]>240 && td.data[i+2]>240)){ somaXcabeca+=x; qtdCabeca++; } } }
-      let centroCabecaX = qtdCabeca>0 ? somaXcabeca/qtdCabeca : ilha.w/2;
-      let destY = maiorH - ilha.h; let destX = Math.round((maiorW/2) - centroCabecaX);
-      fctx.drawImage(tmp, destX, destY); return final.toDataURL();
-    }
-    let baixo = linhas[0].map(normalizar); let cima = linhas[1].map(normalizar); let esquerda = linhas[2].map(normalizar); let direita = linhas[3].map(normalizar);
-    cbFinal({ baixo:baixo, cima:cima, esquerda:esquerda, direita:direita, todos:[...baixo,...cima,...esquerda,...direita] });
-  }; img.src = src;
-}
-document.getElementById('fileIA').addEventListener('change',function(e){ Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosNPC.push(ev.target.result); fotoCortadaNPC.push(ev.target.result); atualizarPreviewNPC();}; r.readAsDataURL(f);}); e.target.value=''; });
-function atualizarPreviewNPC(){ if(fotosNPC.length===0) return; document.getElementById('previewIA').innerHTML=`<img src="${fotoCortadaNPC[0]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotoCortadaNPC.length} fotos</span>`; showToast('Foi pro quadro de editar!'); }
-document.getElementById('fileMeu').addEventListener('change',function(e){ Array.from(e.target.files).forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosMeu.push(ev.target.result); fotoCortadaMeu.push(ev.target.result); atualizarPreviewMeu();}; r.readAsDataURL(f);}); e.target.value=''; });
-function atualizarPreviewMeu(){ if(fotosMeu.length===0) return; document.getElementById('previewMeu').innerHTML=`<img src="${fotoCortadaMeu[0]}"><span style="position:absolute;bottom:2px;right:4px;background:#00e676;color:#000;font-size:10px;padding:2px 6px;border-radius:10px">${fotoCortadaMeu.length} fotos - MEU</span>`; showToast('Foi pro quadro de editar!'); }
-document.getElementById('fileInput').addEventListener('change',function(e){ let arquivos=Array.from(e.target.files); if(arquivos.length===0) return; let fotosJuntas=[]; let falta=arquivos.length; arquivos.forEach(f=>{let r=new FileReader(); r.onload=function(ev){fotosJuntas.push(ev.target.result); falta--; if(falta===0){criarSpriteNaArea(fotosJuntas,'npc');}}; r.readAsDataURL(f);}); e.target.value=''; });
-function escolherLado(lado,btn){ ladoEscolhido=lado; document.querySelectorAll('.ladoBtn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); if(npcTimer){ pararNPC(); setTimeout(()=>testarAndarIA(), 100); } showToast('Galinha vai andar pra: '+lado); }
-function levarPraAreaNPC(){if(fotosNPC.length===0){showToast('Coloca foto do NPC primeiro!');return;} criarSpriteNaArea(fotoCortadaNPC,'npc'); showToast('NPC na área!');}
-function apagarSpriteIA(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosNPC=[]; fotoCortadaNPC=[]; document.getElementById('previewIA').textContent='Nenhum NPC ainda'; showToast('NPC apagado!');}
-function crescerSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+20)+'px'; selecionado.style.height=(selecionado.offsetHeight+20)+'px';}
-function encolherSprite(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=Math.max(30,selecionado.offsetWidth-20)+'px'; selecionado.style.height=Math.max(30,selecionado.offsetHeight-20)+'px';}
-function esticarLados(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.width=(selecionado.offsetWidth+30)+'px';}
-function esticarCimaBaixo(){if(!selecionado){showToast('Clica no boneco!');return;} selecionado.style.height=(selecionado.offsetHeight+30)+'px';}
-function cortarBrancoIA(){ if(fotosNPC.length===0){showToast('Coloca foto primeiro!');return;} cortarSpriteSheet16(fotosNPC[0], (res)=>{ fotoCortadaNPC = res.todos; framesPorDirecao = res; atualizarPreviewNPC(); showToast('Cortou! 16 bonecos! ✂️'); }); }
-function pararNPC(){ if(npcTimer){ clearInterval(npcTimer); npcTimer=null; } let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(s){ pararAnimacaoFlip(s); } showToast('⏹️ Galinha parada!'); }
-function testarAndarIA(){
- let s=document.querySelector('.block.sprite[data-tipo="npc"]'); if(!s){showToast('Leva o NPC pra área primeiro!');return;} selecionar(s);
- let grades=parseInt(document.getElementById('qtdGrade').value)||8;
- let dir = ladoEscolhido; let passo=0; let startLeft=s.offsetLeft, startTop=s.offsetTop;
- if(npcTimer) clearInterval(npcTimer); pararAnimacaoFlip(s);
- let lista = framesPorDirecao[dir]; let imgs = s.querySelectorAll('.frame-box img');
- let inicio = 0;
- if(framesPorDirecao.baixo && framesPorDirecao.baixo.length>0){ inicio = dir==='baixo'?0 : dir==='cima'?framesPorDirecao.baixo.length : dir==='esquerda'?framesPorDirecao.baixo.length+framesPorDirecao.cima.length : framesPorDirecao.baixo.length+framesPorDirecao.cima.length+framesPorDirecao.esquerda.length; }
- let frameAtual = 0;
- if(imgs[inicio]){ imgs.forEach(im=>im.classList.remove('ativo')); imgs[inicio].classList.add('ativo'); }
- npcTimer=setInterval(()=>{
-   passo++; if(passo>grades*2){clearInterval(npcTimer); npcTimer=null; pararAnimacaoFlip(s); return;}
-   let novoL = startLeft, novoT = startTop;
-   if(dir==='direita') novoL = startLeft+passo*10;
-   if(dir==='esquerda') novoL = startLeft-passo*10;
-   if(dir==='baixo') novoT = startTop+passo*10;
-   if(dir==='cima') novoT = startTop-passo*10;
-   if(vaiBater(novoL, novoT, s)){ clearInterval(npcTimer); npcTimer=null; if(!modoJogar) showToast('🧱 Galinha bateu na casa!'); return; }
-   s.style.left = novoL+'px'; s.style.top = novoT+'px';
-   if(lista && lista.length>0 && imgs.length>0){ frameAtual = passo % lista.length; imgs.forEach(im=>im.classList.remove('ativo')); let idx = inicio + frameAtual; if(imgs[idx]) imgs[idx].classList.add('ativo'); }
- }, 150);
- showToast('🐔 Galinha andando pra '+dir+'!');
-}
-
-function salvarCodigoNPC(){
- let cod=document.getElementById('codigoNPC').value; if(!cod){showToast('Cola código do NPC primeiro!');return;}
- codigoNPC=cod; localStorage.setItem('codigoNPCSalvo',cod);
- document.getElementById('listaCodigosNPC').innerHTML=`<div style="background:#1a1a2a;padding:8px;border-radius:8px;margin:5px 0;font-size:11px;border:1px solid #ffab00"><b style="color:#ffab00">🔗 CÓDIGO DO NPC</b><br>${cod}</div>`;
- showToast('Código do NPC salvo!');
-}
-function levarPraAreaMeu(){if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;} criarSpriteNaArea(fotoCortadaMeu,'meu'); showToast('SEU boneco na área! 🕹️');}
-function apagarMeu(){if(!confirm('Você tem certeza que quer apagar este item?')) return; fotosMeu=[]; fotoCortadaMeu=[]; document.getElementById('previewMeu').textContent='Nenhum MEU ainda'; if(meuBoneco){meuBoneco.remove(); meuBoneco=null;} showToast('MEU apagado!');}
-function cortarBrancoMeu(){ if(fotosMeu.length===0){showToast('Coloca seu sprite primeiro!');return;} cortarSpriteSheet16(fotosMeu[0], (res)=>{ fotoCortadaMeu = res.todos; framesPorDirecao = res; atualizarPreviewMeu(); showToast('Cortou MEU! ✂️'); }); }
-function conectarMeu(){if(!meuBoneco){showToast('Leva o MEU pra área primeiro!');return;} showToast('🔗 MEU conectado!');}
-function trocarFrameMeu(dir){
- let lista = framesPorDirecao[dir]; if(!lista || lista.length===0 || !meuBoneco) return;
- if(direcaoAtualMeu !== dir){ direcaoAtualMeu = dir; indiceFrameMeu = 0; }
- let todos = meuBoneco.querySelectorAll('.frame-box img'); if(todos.length===0) return;
- if(meuBoneco.dataset.trocado!=='1' && framesPorDirecao.todos){
-   let box = meuBoneco.querySelector('.frame-box');
-   let todosFrames = [...framesPorDirecao.baixo, ...framesPorDirecao.cima, ...framesPorDirecao.esquerda, ...framesPorDirecao.direita];
-   box.innerHTML = todosFrames.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join('');
-   meuBoneco.dataset.trocado='1'; todos = meuBoneco.querySelectorAll('.frame-box img');
- }
- let inicio = dir==='baixo'?0 : dir==='cima'?framesPorDirecao.baixo.length : dir==='esquerda'?framesPorDirecao.baixo.length+framesPorDirecao.cima.length : framesPorDirecao.baixo.length+framesPorDirecao.cima.length+framesPorDirecao.esquerda.length;
- todos.forEach(im=>im.classList.remove('ativo'));
- let idx = inicio + (indiceFrameMeu % lista.length);
- if(todos[idx]) todos[idx].classList.add('ativo');
- indiceFrameMeu++;
-}
-function moverMeu(direcao){
- if(!meuBoneco){showToast('Coloca o MEU primeiro!'); return;}
- let mapa = { 'esquerda':'esquerda', 'direita':'direita', 'cima':'cima', 'baixo':'baixo' };
- let dir = mapa[direcao] || 'baixo';
- trocarFrameMeu(dir);
- clearInterval(timerMeu);
- timerMeu=setInterval(()=>{
-   let novoL = meuBoneco.offsetLeft, novoT = meuBoneco.offsetTop;
-   if(direcao==='esquerda') novoL = meuBoneco.offsetLeft - 8;
-   if(direcao==='direita') novoL = meuBoneco.offsetLeft + 8;
-   if(direcao==='cima') novoT = meuBoneco.offsetTop - 8;
-   if(direcao==='baixo') novoT = meuBoneco.offsetTop + 8;
-   if(vaiBater(novoL, novoT, meuBoneco)){ clearInterval(timerMeu); if(!modoJogar) showToast('🧱 Bateu na casa!'); return; }
-   meuBoneco.style.left = novoL+'px'; meuBoneco.style.top = novoT+'px';
-   trocarFrameMeu(dir); checarColisoes();
-   if(modoJogar) centralizarCameraNoBoneco(false);
- }, 60);
-}
-function pararMeu(){clearInterval(timerMeu);}
-function salvarCodigoIA(){
- let cod=document.getElementById('meuCodigo').value; if(!cod){showToast('Cola seu código do MEU primeiro!');return;}
- codigoMeu=cod; localStorage.setItem('codigoMeuSalvo',cod);
- let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); lista.push(cod); localStorage.setItem('codigosMeu',JSON.stringify(lista));
- mostrarCodigos(); conectarMeu(); showToast('Código do MEU salvo!');
-}
-function mostrarCodigos(){
- let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]');
- document.getElementById('listaCodigos').innerHTML=lista.map((c,i)=>`<div style="background:#1a1a2a;padding:8px;border-radius:8px;margin:5px 0;font-size:11px;white-space:pre-wrap;border:1px solid #00e676"><b style="color:#00e676">🔗 CÓDIGO DO MEU</b><br>${c}<br><button onclick="usarCodigoMeu(${i})" style="background:#00e676;border:none;padding:5px 10px;border-radius:6px;margin-top:5px;font-weight:bold">▶️ USAR ESSE NO MEU</button> <button onclick="apagarUmCodigo(${i})" style="background:#ff1744;color:#fff;border:none;padding:5px 10px;border-radius:6px;margin-top:5px">🗑️ Apagar</button></div>`).join('');
-}
-function usarCodigoMeu(i){let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); codigoMeu=lista[i]; document.getElementById('meuCodigo').value=codigoMeu; conectarMeu(); showToast('Código conectado!');}
-function apagarUmCodigo(i){if(!confirm('Você tem certeza que quer apagar este item?')) return; let lista=JSON.parse(localStorage.getItem('codigosMeu')||'[]'); lista.splice(i,1); localStorage.setItem('codigosMeu',JSON.stringify(lista)); mostrarCodigos();}
-function gerarMapa(){ mapaLigado=true; document.getElementById('miniMapaWrap').style.display='block'; desenharMapa(); showToast('🗺️ Minimapa quadrado gerado!'); }
-function atualizarMapa(){ mapaLigado=true; document.getElementById('miniMapaWrap').style.display='block'; desenharMapa(); showToast('🔄 Minimapa atualizado!'); }
-function fecharMapa(){ mapaLigado=false; document.getElementById('miniMapaWrap').style.display='none'; }
-function desenharMapa(){
- let cv=document.getElementById('miniMapa'); if(!cv) return;
- let ctx=cv.getContext('2d');
- let S=118, C=S/2;
- ctx.clearRect(0,0,S,S);
- ctx.fillStyle='#3b7a32'; ctx.fillRect(0,0,S,S);
- ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.lineWidth=1;
- for(let i=0;i<=4000;i+=200){
-   let p=i/4000*S;
-   ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,S); ctx.stroke();
-   ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(S,p); ctx.stroke();
- }
- let cx = meuBoneco ? meuBoneco.offsetLeft+meuBoneco.offsetWidth/2 : 2000;
- let cy = meuBoneco ? meuBoneco.offsetTop+meuBoneco.offsetHeight/2 : 2000;
- let escala = S/1200;
- function px(wx){ return C + (wx-cx)*escala; }
- function py(wy){ return C + (wy-cy)*escala; }
- document.querySelectorAll('.block').forEach(b=>{
-   let x1=px(b.offsetLeft), y1=py(b.offsetTop);
-   let w=Math.max(3,b.offsetWidth*escala), h=Math.max(3,b.offsetHeight*escala);
-   if(x1+w<0||y1+h<0||x1>S||y1>S) return;
-   if(b.dataset.tipo==='collision'){ ctx.fillStyle='rgba(255,30,30,.85)'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='foto'){
-     let imgEl = b.querySelector('img');
-     if(imgEl && imgEl.complete && imgEl.naturalWidth>0){
-       try{ ctx.drawImage(imgEl,x1,y1,w,h); }catch(e){ ctx.fillStyle='#ffcc66'; ctx.fillRect(x1,y1,w,h); }
-     } else { ctx.fillStyle='#ffcc66'; ctx.fillRect(x1,y1,w,h); }
-     ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.strokeRect(x1,y1,w,h);
-   }
-   else if(b.dataset.tipo==='chuva'){ ctx.fillStyle='rgba(0,176,255,.8)'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='neve'){ ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='comida'){ ctx.fillStyle='#ff1744'; ctx.beginPath(); ctx.arc(x1+w/2,y1+h/2,3,0,7); ctx.fill(); }
-   else if(b.dataset.tipo==='armadilha'){ ctx.fillStyle='#ff9800'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='vida'){ ctx.fillStyle='#ff1744'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='musica'){ ctx.fillStyle='#00e676'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='gravity'){ ctx.fillStyle='#9e9e9e'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='girar'){ ctx.fillStyle='#ffab00'; ctx.fillRect(x1,y1,w,h); }
-   else if(b.dataset.tipo==='npc'){ ctx.fillStyle='#ffeb3b'; ctx.beginPath(); ctx.arc(x1+w/2,y1+h/2,4,0,7); ctx.fill(); }
- });
- ctx.fillStyle='#ff1744'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.arc(C,C,5,0,7); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#fff'; ctx.font='bold 10px Arial'; ctx.textAlign='center'; ctx.fillText('N',C,11);
-}
-setInterval(()=>{ if(mapaLigado) desenharMapa(); }, 200);
-function salvarProjeto(){
- let dados = [];
- document.querySelectorAll('.block').forEach(b=>{
-   let item = { tipo:b.dataset.tipo, id:b.dataset.id, left:b.style.left, top:b.style.top, width:b.style.width, height:b.style.height, pinned:b.classList.contains('pinned'), angulo:b.dataset.angulo||'0', musica:b.dataset.musica||'' };
-   if(b.dataset.tipo==='foto'){ let img=b.querySelector('img'); item.foto=img?img.src:''; }
-   if(b.classList.contains('sprite')){ item.fotos=Array.from(b.querySelectorAll('.frame-box img')).map(im=>im.src); }
-   dados.push(item);
- });
- try{ localStorage.setItem('meuJogoPro', JSON.stringify(dados)); localStorage.setItem('vidaSalva', vidaAtual); showToast('💾 Jogo salvo com sucesso!'); }
- catch(e){ showToast('⚠️ Fotos muito pesadas para salvar na memória!'); }
-}
-window.onload=()=>{
- codigoMeu=localStorage.getItem('codigoMeuSalvo')||''; if(codigoMeu) document.getElementById('meuCodigo').value=codigoMeu;
- codigoNPC=localStorage.getItem('codigoNPCSalvo')||''; if(codigoNPC) document.getElementById('codigoNPC').value=codigoNPC;
- let vidaSalva=localStorage.getItem('vidaSalva'); if(vidaSalva) vidaAtual=parseInt(vidaSalva);
- mostrarCodigos(); atualizarVida();
- let s=localStorage.getItem('meuJogoPro'); if(!s) return;
- JSON.parse(s).forEach(d=>{
-   idCount++; let div=document.createElement('div');
-   let ehSprite = (d.tipo==='npc' || d.tipo==='meu' || d.tipo==='sprite');
-   div.className='block '+(ehSprite?'sprite':d.tipo)+(d.pinned?' pinned':'');
-   div.dataset.tipo=d.tipo; div.dataset.id=d.id||('id-'+idCount);
-   div.style.left=d.left; div.style.top=d.top; div.style.width=d.width; div.style.height=d.height;
-   if(d.tipo==='musica'){div.dataset.musica=d.musica||''; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🎵 MÚSICA<div style="font-size:10px" class="nomeMusica">${d.musica?'🎵 Música salva': 'Nenhuma música'}</div><button class="btn-musica" onclick="escolherMusica(this)">📂 PEGAR DA GALERIA</button><button class="btn-musica" onclick="rodarAudio(this)" style="background:#00e676;color:#000">▶️ RODAR ÁUDIO</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='chuva'){div.dataset.chovendo='0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🌧️ CHUVA - CAI 4 GRADES!<div style="font-size:10px">Cai 4 grades!</div><button class="btn-musica" onclick="rodarChuva(this)" style="background:#00b0ff">🌧️ RODAR CHUVA</button><button class="btn-musica" onclick="pararChuva(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='neve'){div.dataset.nevando='0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>❄️ NEVE - CAI NEVE!<div style="font-size:10px">Cai neve!</div><button class="btn-musica" onclick="rodarNeve(this)" style="background:#fff;color:#000">❄️ RODAR NEVE</button><button class="btn-musica" onclick="pararNeve(this)" style="background:#333">⏹️ PARAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='girar'){div.dataset.angulo=d.angulo||'0'; div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>🔄 GIRAR / DEITAR<div style="font-size:10px">1. Clica no boneco<br>2. Aperta aqui!</div><div class="anguloTxt" style="font-size:11px;color:#ffab00;font-weight:bold">${d.angulo||0}°</div><button class="btn-rodar" onclick="deitarSelecionado(this)">🛏️ DEITAR / LEVANTAR</button><button class="btn-rodar" onclick="rodarSelecionado(this)">🔄 RODAR +45°</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='vida'){div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>❤️ VIDA<div style="font-size:11px" class="txtVidaBloco">${vidaAtual} / ${vidaMax}</div><div style="width:90%;height:12px;background:#333;border-radius:10px;overflow:hidden"><div class="barraVidaBloco" style="height:100%;background:#00e676;width:100%"></div></div><div style="font-size:10px">🍎 Comidas: <b class="qtdComida">0</b></div><div class="miniInventario" style="font-size:18px;min-height:22px"></div><button class="btn-rodar" onclick="ativarMao(this)" style="background:#fff">✋ MÃO - PEGAR MAÇÃ</button><button class="btn-rodar" onclick="comerAlimento(this)" style="background:#00e676;color:#000">🍽️ COMER - ENCHE VIDA</button><button class="btn-rodar" onclick="levarPorrada(this)" style="background:#ff1744;color:#fff">💥 LEVAR PORRADA</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='comida'){div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:30px">🍎</div>MAÇÃ - COMIDA<div style="font-size:10px">Cola no chão!</div><button class="btn-rodar" onclick="pegarComidaDireto(this)" style="background:#00e676;color:#000">✋ PEGAR ESSA MAÇÃ</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='armadilha'){div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div style="font-size:30px">🪤</div>ARMADILHA<div style="font-size:10px">Cola no chão!</div><button class="btn-rodar" onclick="testarArmadilha(this)" style="background:#ff6d00">🪤 TESTAR PISAR</button><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(d.tipo==='foto'){div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR FOTO</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><img src="${d.foto||''}"><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;}
-   else if(ehSprite){ let listaF=d.fotos||new Array(); let imgs=listaF.map((src,i)=>`<img src="${src}" class="${i===0?'ativo':''}">`).join(''); div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button><div class="frame-box">${imgs}</div><div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`; if(d.angulo && d.angulo!=='0') div.style.transform=`rotate(${d.angulo}deg)`; }
-   else div.innerHTML=`<span class="drag-dot">⠿ ARRASTAR</span><button class="mini-trash" onclick="pedirApagarEste(this)">🗑️</button>${d.tipo==='collision'?'🧱 COLISÃO - TRAVA!':'🌍 GRAVIDADE'}<div class="handle h-t"></div><div class="handle h-b"></div><div class="handle h-l"></div><div class="handle h-r"></div>`;
-   world.appendChild(div); tornarArrastavel(div);
-   if(d.tipo==='meu') meuBoneco=div;
- });
- atualizarVida();
-};
-</script>
-</body>
-</html>
 
