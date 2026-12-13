@@ -3,1019 +3,390 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STUDIO PRO - Minimapa</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<title>STUDIO PRO</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;background:#111;color:#fff;overflow:hidden}
-#game{position:fixed;inset:0;display:block}
-#topo{position:fixed;top:0;left:0;right:0;z-index:10;background:rgba(0,0,0,.85);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
+#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
 #topo b{color:#00e676}
-button{border:0;border-radius:10px;padding:10px 12px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
+button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
 button.verde{background:#00e676;color:#000}
 button.azul{background:#00b0ff;color:#000}
 button.laranja{background:#ff6d00;color:#fff}
-button.vermelho{background:#ff1744;color:#fff}
-button.ativo{outline:3px solid #00e676}
-#info{position:fixed;top:58px;left:8px;z-index:10;background:rgba(0,0,0,.7);padding:8px 10px;border-radius:10px;font-size:12px}
-#minimapaWrap{position:fixed;top:58px;right:8px;z-index:20;width:150px;height:150px;background:#000;border:3px solid #fff;border-radius:12px;overflow:hidden}
-#minimapaImg{width:100%;height:100%;display:block;object-fit:fill;background:#2e7d32}
-#semMapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:8px;background:rgba(0,0,0,.6)}
-#pontoPlayer{position:absolute;width:10px;height:10px;background:#ff1744;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:5;box-shadow:0 0 8px #ff1744}
-#norte{position:absolute;top:2px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:6px;z-index:6}
-#joy{position:fixed;bottom:16px;left:16px;z-index:20;display:none;grid-template-columns:repeat(3,52px);gap:4px}
-#joy button{height:52px;font-size:22px;background:rgba(255,255,255,.9);color:#000}
-#btnVoltar{position:fixed;bottom:16px;right:16px;z-index:20;display:none}
-.modo-jogar #topo, .modo-jogar #info{display:none}
-.modo-jogar #joy{display:grid}
-.modo-jogar #btnVoltar{display:block}
-.modo-jogar #minimapaWrap{top:10px}
-</style>
-</head>
-<body>
-
-<canvas id="game"></canvas>
-
-<div id="topo">
-  <b>STUDIO PRO</b>
-  <button id="btnCasa" onclick="setFerramenta('casa')">🏠 Casa</button>
-  <button id="btnRua" onclick="setFerramenta('rua')">🛣️ Rua</button>
-  <button id="btnArvore" onclick="setFerramenta('arvore')">🌳 Árvore</button>
-  <button id="btnApagar" onclick="setFerramenta('apagar')">🗑️ Apagar</button>
-  <button class="azul" onclick="gerarMapa()">🗺️ Gerar Mapa</button>
-  <button class="verde" onclick="atualizarMapa()">🔄 Atualizar Mapa</button>
-  <button class="laranja" onclick="entrarJogar()">▶️ TESTAR / JOGAR</button>
-</div>
-
-<div id="info">Clique no chão pra construir.<br>Ferramenta: <span id="txtFerramenta">casa</span><br>Cidade: <span id="txtTamanho">0 x 0</span></div>
-
-<div id="minimapaWrap">
-  <img id="minimapaImg">
-  <div id="semMapa">Sem mapa<br>Clica em<br>Gerar Mapa</div>
-  <div id="norte">N</div>
-  <div id="pontoPlayer"></div>
-</div>
-
-<div id="joy">
-  <button></button><button ontouchstart="mover('cima',true)" ontouchend="mover('cima',false)" onmousedown="mover('cima',true)" onmouseup="mover('cima',false)">⬆️</button><button></button>
-  <button ontouchstart="mover('esquerda',true)" ontouchend="mover('esquerda',false)" onmousedown="mover('esquerda',true)" onmouseup="mover('esquerda',false)">⬅️</button><button>⏹️</button><button ontouchstart="mover('direita',true)" ontouchend="mover('direita',false)" onmousedown="mover('direita',true)" onmouseup="mover('direita',false)">➡️</button>
-  <button></button><button ontouchstart="mover('baixo',true)" ontouchend="mover('baixo',false)" onmousedown="mover('baixo',true)" onmouseup="mover('baixo',false)">⬇️</button><button></button>
-</div>
-<button id="btnVoltar" class="vermelho" onclick="sairJogar()">⏹️ VOLTAR PRO PROJETO</button>
-
-<script>
-let canvas = document.getElementById('game');
-let renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true});
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-let scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = null;
-
-// Luz
-scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-let sol = new THREE.DirectionalLight(0xffffff, 0.8);
-sol.position.set(50, 100, 30);
-scene.add(sol);
-
-// Câmera principal, perspectiva
-let camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
-camera.position.set(20, 25, 30);
-camera.lookAt(0, 0, 0);
-
-// CÂMERA DO CÉU, ortográfica, invisível, top-down
-let cameraCeu = new THREE.OrthographicCamera(-50, 50, 50, -50, 0.1, 500);
-cameraCeu.position.set(0, 200, 0);
-cameraCeu.up.set(0, 0, -1); // faz o norte ficar pra cima no mapa
-cameraCeu.lookAt(0, 0, 0);
-
-// Grupo da cidade
-let cidade = new THREE.Group();
-scene.add(cidade);
-
-// Chão base
-let chao = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshLambertMaterial({color:0x2e7d32})
-);
-chao.rotation.x = -Math.PI/2;
-scene.add(chao);
-
-// Grade pra ajudar a construir
-let grade = new THREE.GridHelper(200, 40, 0xffffff, 0xffffff);
-grade.material.transparent = true;
-grade.material.opacity = 0.15;
-scene.add(grade);
-
-// Jogador
-let player = new THREE.Group();
-let corpo = new THREE.Mesh(new THREE.BoxGeometry(1, 1.8, 0.6), new THREE.MeshLambertMaterial({color:0xff1744}));
-corpo.position.y = 0.9;
-let cabeca = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({color:0xffcc80}));
-cabeca.position.y = 2.2;
-player.add(corpo, cabeca);
-player.position.set(0, 0, 0);
-scene.add(player);
-
-// Estado
-let ferramenta = 'casa';
-let modoJogar = false;
-let teclas = {};
-let limitesMapa = {minX:-25, maxX:25, minZ:-25, maxZ:25};
-let mapaGerado = false;
-let renderTarget = null;
-
-// Materiais
-function criarCasa(x, z){
-  let g = new THREE.Group();
-  let base = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), new THREE.MeshLambertMaterial({color:0xffffff}));
-  base.position.y = 1.5;
-  let telhado = new THREE.Mesh(new THREE.ConeGeometry(3.5, 2, 4), new THREE.MeshLambertMaterial({color:0xff6d00}));
-  telhado.position.y = 4; telhado.rotation.y = Math.PI/4;
-  let porta = new THREE.Mesh(new THREE.BoxGeometry(1, 1.8, 0.1), new THREE.MeshLambertMaterial({color:0x5d4037}));
-  porta.position.set(0, 0.9, 2.05);
-  g.add(base, telhado, porta);
-  g.position.set(x, 0, z);
-  g.userData.tipo = 'casa';
-  return g;
-}
-function criarRua(x, z){
-  let m = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 5), new THREE.MeshLambertMaterial({color:0x333333}));
-  m.position.set(x, 0.05, z);
-  m.userData.tipo = 'rua';
-  return m;
-}
-function criarArvore(x, z){
-  let g = new THREE.Group();
-  let tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2), new THREE.MeshLambertMaterial({color:0x5d4037}));
-  tronco.position.y = 1;
-  let copa = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), new THREE.MeshLambertMaterial({color:0x00e676}));
-  copa.position.y = 3;
-  g.add(tronco, copa);
-  g.position.set(x, 0, z);
-  g.userData.tipo = 'arvore';
-  return g;
-}
-
-// Casas iniciais pra testar
-cidade.add(criarCasa(-10, -10));
-cidade.add(criarCasa(10, -5));
-cidade.add(criarRua(0, 0));
-cidade.add(criarRua(5, 0));
-cidade.add(criarArvore(0, 10));
-
-function setFerramenta(f){
-  ferramenta = f;
-  document.getElementById('txtFerramenta').textContent = f;
-  document.querySelectorAll('#topo button').forEach(b=>b.classList.remove('ativo'));
-  document.getElementById('btnCasa').classList.toggle('ativo', f==='casa');
-}
-
-// Clique pra construir
-let ray = new THREE.Raycaster();
-let mouse = new THREE.Vector2();
-canvas.addEventListener('pointerdown', (e)=>{
-  if(modoJogar) return;
-  mouse.x = (e.clientX/window.innerWidth)*2 - 1;
-  mouse.y = -(e.clientY/window.innerHeight)*2 + 1;
-  ray.setFromCamera(mouse, camera);
-  let hit = ray.intersectObject(chao)[0];
-  if(!hit) return;
-  let x = Math.round(hit.point.x/5)*5;
-  let z = Math.round(hit.point.z/5)*5;
-  if(ferramenta === 'apagar'){
-    let alvo = null;
-    cidade.children.forEach(o=>{ if(Math.abs(o.position.x-x)<2.5 && Math.abs(o.position.z-z)<2.5) alvo=o; });
-    if(alvo) cidade.remove(alvo);
-    return;
-  }
-  if(ferramenta === 'casa') cidade.add(criarCasa(x, z));
-  if(ferramenta === 'rua') cidade.add(criarRua(x, z));
-  if(ferramenta === 'arvore') cidade.add(criarArvore(x, z));
-});
-
-// 1. CALCULAR TAMANHO REAL DA CIDADE
-function calcularLimites(){
-  let minX=0, maxX=0, minZ=0, maxZ=0, tem=false;
-  cidade.children.forEach(o=>{
-    if(!tem){ minX=maxX=o.position.x; minZ=maxZ=o.position.z; tem=true; }
-    if(o.position.x<minX) minX=o.position.x;
-    if(o.position.x>maxX) maxX=o.position.x;
-    if(o.position.z<minZ) minZ=o.position.z;
-    if(o.position.z>maxZ) maxZ=o.position.z;
-  });
-  if(!tem){ minX=-25; maxX=25; minZ=-25; maxZ=25; }
-  // Margem de 10 em volta pra não cortar a borda
-  limitesMapa = {minX:minX-10, maxX:maxX+10, minZ:minZ-10, maxZ:maxZ+10};
-  let w = Math.round(limitesMapa.maxX - limitesMapa.minX);
-  let h = Math.round(limitesMapa.maxZ - limitesMapa.minZ);
-  document.getElementById('txtTamanho').textContent = w + ' x ' + h;
-  return limitesMapa;
-}
-
-// 2. TIRAR FOTO DO CÉU
-function tirarFotoCeu(){
-  let L = calcularLimites();
-  let centroX = (L.minX + L.maxX)/2;
-  let centroZ = (L.minZ + L.maxZ)/2;
-  let largura = L.maxX - L.minX;
-  let altura = L.maxZ - L.minZ;
-  let tamanho = Math.max(largura, altura);
-
-  // Ajusta a câmera do céu pra cobrir a cidade toda
-  cameraCeu.left = -tamanho/2;
-  cameraCeu.right = tamanho/2;
-  cameraCeu.top = tamanho/2;
-  cameraCeu.bottom = -tamanho/2;
-  cameraCeu.position.set(centroX, 200, centroZ);
-  cameraCeu.lookAt(centroX, 0, centroZ);
-  cameraCeu.updateProjectionMatrix();
-
-  // Cria o RenderTarget só na hora da foto
-  if(renderTarget) renderTarget.dispose();
-  renderTarget = new THREE.WebGLRenderTarget(512, 512);
-
-  // Esconde grade e jogador na foto, igual no RPG Maker
-  grade.visible = false;
-  player.visible = false;
-
-  // Renderiza só com a câmera do céu
-  renderer.setRenderTarget(renderTarget);
-  renderer.render(scene, cameraCeu);
-  renderer.setRenderTarget(null);
-
-  // Volta tudo
-  grade.visible = true;
-  player.visible = true;
-
-  // Transforma o print em imagem PNG e joga no minimapa
-  let pixels = new Uint8Array(512*512*4);
-  renderer.readRenderTargetPixels(renderTarget, 0, 0, 512, 512, pixels);
-
-  // readRenderTargetPixels vem de cabeça pra baixo, então vira
-  let c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  let ctx = c.getContext('2d');
-  let imgData = ctx.createImageData(512, 512);
-  for(let y=0; y<512; y++){
-    for(let x=0; x<512; x++){
-      let src = ((511-y)*512 + x)*4;
-      let dst = (y*512 + x)*4;
-      imgData.data[dst]=pixels[src];
-      imgData.data[dst+1]=pixels[src+1];
-      imgData.data[dst+2]=pixels[src+2];
-      imgData.data[dst+3]=255;
-    }
-  }
-  ctx.putImageData(imgData, 0, 0);
-  document.getElementById('minimapaImg').src = c.toDataURL('image/png');
-  document.getElementById('semMapa').style.display = 'none';
-  mapaGerado = true;
-
-  // DESLIGA a câmera do céu, limpa memória
-  renderTarget.dispose();
-  renderTarget = null;
-}
-
-function gerarMapa(){
-  tirarFotoCeu();
-  alert('Mapa gerado! 🗺️');
-}
-function atualizarMapa(){
-  if(!mapaGerado){
-    gerarMapa();
-    return;
-  }
-  tirarFotoCeu();
-  alert('Mapa atualizado com as coisas novas! 🔄');
-}
-
-// 3. PONTO DO JOGADOR NO MINIMAPA
-function atualizarPonto(){
-  let ponto = document.getElementById('pontoPlayer');
-  if(!mapaGerado || !modoJogar){
-    ponto.style.display = 'none';
-    return;
-  }
-  ponto.style.display = 'block';
-  let L = limitesMapa;
-  // Regra de 3: X do mundo -> % no mapa
-  let px = (player.position.x - L.minX) / (L.maxX - L.minX);
-  // Z do mundo -> % no mapa, invertido porque o norte é pra cima
-  let pz = (player.position.z - L.minZ) / (L.maxZ - L.minZ);
-  // Trava dentro do quadrado
-  px = Math.max(0, Math.min(1, px));
-  pz = Math.max(0, Math.min(1, pz));
-  ponto.style.left = (px*100) + '%';
-  ponto.style.top = (pz*100) + '%';
-}
-
-// Modo jogar
-function entrarJogar(){
-  if(!mapaGerado) tirarFotoCeu();
-  modoJogar = true;
-  document.body.classList.add('modo-jogar');
-  player.position.set(0, 0, 15);
-}
-function sairJogar(){
-  modoJogar = false;
-  document.body.classList.remove('modo-jogar');
-  camera.position.set(20, 25, 30);
-  camera.lookAt(0, 0, 0);
-}
-
-function mover(dir, ligado){ teclas[dir] = ligado; }
-window.addEventListener('keydown', e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=true;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=true;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=true;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=true;
-});
-window.addEventListener('keyup', e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=false;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=false;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=false;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=false;
-});
-
-function loop(){
-  requestAnimationFrame(loop);
-  if(modoJogar){
-    let vel = 0.15;
-    if(teclas['cima']) player.position.z -= vel;
-    if(teclas['baixo']) player.position.z += vel;
-    if(teclas['esquerda']) player.position.x -= vel;
-    if(teclas['direita']) player.position.x += vel;
-    // Câmera segue o boneco por trás
-    camera.position.set(player.position.x, 18, player.position.z + 20);
-    camera.lookAt(player.position.x, 0, player.position.z);
-  }
-  atualizarPonto();
-  renderer.render(scene, camera);
-}
-loop();
-
-window.addEventListener('resize', ()=>{
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STUDIO PRO</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
-body{font-family:Arial,sans-serif;background:#111;color:#fff;overflow:hidden}
-#game{position:fixed;inset:0;display:block}
-#topo{position:fixed;top:0;left:0;right:0;z-index:10;background:#0f0f0f;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid #00e676}
-#topo b{color:#00e676;font-size:16px}
-button{border:0;border-radius:10px;padding:11px 12px;font-weight:bold;cursor:pointer;background:#222;color:#fff;font-size:13px}
-button:active{transform:scale(.96)}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-button.vermelho{background:#ff1744;color:#fff}
-button.cinza{background:#333}
-button.ativo{outline:3px solid #00e676;background:#444}
-#info{position:fixed;top:64px;left:8px;z-index:10;background:rgba(0,0,0,.8);padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.5}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:50;display:none;white-space:nowrap}
-#minimapaWrap{position:fixed;top:64px;right:8px;z-index:20;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #000}
-#minimapaImg{width:100%;height:100%;display:block;object-fit:fill}
-#semMapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:14px;background:rgba(0,0,0,.75);z-index:3}
-#pontoPlayer{position:absolute;width:22px;height:22px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(0deg);display:none;z-index:5;font-size:16px;text-align:center;line-height:22px;filter:drop-shadow(0 0 3px #000)}
-#norte{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px;z-index:6}
-#joy{position:fixed;bottom:16px;left:16px;z-index:20;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:rgba(255,255,255,.95);color:#000;border-radius:50%}
-#btnVoltar{position:fixed;bottom:16px;right:16px;z-index:20;display:none}
-#btnAcao{position:fixed;bottom:90px;right:16px;z-index:20;display:none;width:64px;height:64px;border-radius:50%;font-size:26px;background:#00e676}
-.modo-jogar #topo,.modo-jogar #info{display:none}
-.modo-jogar #joy{display:grid}
-.modo-jogar #btnVoltar,.modo-jogar #btnAcao{display:block}
-.modo-jogar #minimapaWrap{top:10px}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-
-<div id="topo">
-  <b>STUDIO PRO</b>
-  <button id="bCasa" onclick="setFerramenta('casa')">🏠 Casa</button>
-  <button id="bRua" onclick="setFerramenta('rua')">🛣️ Rua</button>
-  <button id="bArvore" onclick="setFerramenta('arvore')">🌳 Árvore</button>
-  <button id="bApagar" onclick="setFerramenta('apagar')">🗑️ Apagar</button>
-  <button class="azul" onclick="gerarMapa()">🗺️ Gerar Mapa</button>
-  <button class="verde" onclick="atualizarMapa()">🔄 Atualizar</button>
-  <button class="cinza" onclick="limparCidade()">🧹 Limpar</button>
-  <button class="laranja" onclick="entrarJogar()">▶️ TESTAR</button>
-</div>
-
-<div id="info">Ferramenta: <b id="txtFerramenta">casa</b><br>Objetos: <b id="txtQtd">0</b><br>Cidade: <b id="txtTamanho">0 x 0</b><br>Toque no chão para construir</div>
-
-<div id="minimapaWrap">
-  <img id="minimapaImg">
-  <div id="semMapa">SEM MAPA<br><br>Clica em<br>Gerar Mapa</div>
-  <div id="norte">N</div>
-  <div id="pontoPlayer">🔺</div>
-</div>
-
-<div id="toast"></div>
-
-<div id="joy">
-  <button></button>
-  <button onpointerdown="mover('cima',true)" onpointerup="mover('cima',false)" onpointerleave="mover('cima',false)" onpointercancel="mover('cima',false)">⬆️</button>
-  <button></button>
-  <button onpointerdown="mover('esquerda',true)" onpointerup="mover('esquerda',false)" onpointerleave="mover('esquerda',false)" onpointercancel="mover('esquerda',false)">⬅️</button>
-  <button onclick="mover('cima',false);mover('baixo',false);mover('esquerda',false);mover('direita',false)">⏹️</button>
-  <button onpointerdown="mover('direita',true)" onpointerup="mover('direita',false)" onpointerleave="mover('direita',false)" onpointercancel="mover('direita',false)">➡️</button>
-  <button></button>
-  <button onpointerdown="mover('baixo',true)" onpointerup="mover('baixo',false)" onpointerleave="mover('baixo',false)" onpointercancel="mover('baixo',false)">⬇️</button>
-  <button></button>
-</div>
-<button id="btnVoltar" class="vermelho" onclick="sairJogar()">⏹️ VOLTAR</button>
-<button id="btnAcao" onclick="acaoPlayer()">✋</button>
-
-<script>
-let canvas=document.getElementById('game');
-let renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-let scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.add(new THREE.AmbientLight(0xffffff,0.95));
-let sol=new THREE.DirectionalLight(0xffffff,0.8);
-sol.position.set(50,100,30); scene.add(sol);
-let camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
-camera.position.set(20,25,30); camera.lookAt(0,0,0);
-
-// CAMERA DO CEU
-let cameraCeu=new THREE.OrthographicCamera(-50,50,50,-50,0.1,500);
-cameraCeu.position.set(0,200,0);
-cameraCeu.up.set(0,0,-1);
-cameraCeu.lookAt(0,0,0);
-
-let cidade=new THREE.Group(); scene.add(cidade);
-let chao=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshLambertMaterial({color:0x2e7d32}));
-chao.rotation.x=-Math.PI/2; scene.add(chao);
-let grade=new THREE.GridHelper(300,60,0xffffff,0xffffff);
-grade.material.transparent=true; grade.material.opacity=0.15; scene.add(grade);
-
-let player=new THREE.Group();
-let corpo=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,0.6),new THREE.MeshLambertMaterial({color:0xff1744}));
-corpo.position.y=0.9;
-let cabeca=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),new THREE.MeshLambertMaterial({color:0xffcc80}));
-cabeca.position.y=2.2;
-player.add(corpo,cabeca); player.position.set(0,0,15); scene.add(player);
-
-let ferramenta='casa', modoJogar=false, teclas={}, limitesMapa={minX:-25,maxX:25,minZ:-25,maxZ:25}, mapaGerado=false, renderTarget=null, direcaoPlayer=0;
-
-function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2000)}
-function setFerramenta(f){
-  ferramenta=f; document.getElementById('txtFerramenta').textContent=f;
-  ['bCasa','bRua','bArvore','bApagar'].forEach(id=>document.getElementById(id).classList.remove('ativo'));
-  if(f==='casa') document.getElementById('bCasa').classList.add('ativo');
-  if(f==='rua') document.getElementById('bRua').classList.add('ativo');
-  if(f==='arvore') document.getElementById('bArvore').classList.add('ativo');
-  if(f==='apagar') document.getElementById('bApagar').classList.add('ativo');
-}
-function criarCasa(x,z){
-  let g=new THREE.Group();
-  let base=new THREE.Mesh(new THREE.BoxGeometry(4,3,4),new THREE.MeshLambertMaterial({color:0xffffff})); base.position.y=1.5;
-  let telhado=new THREE.Mesh(new THREE.ConeGeometry(3.5,2,4),new THREE.MeshLambertMaterial({color:0xff6d00})); telhado.position.y=4; telhado.rotation.y=Math.PI/4;
-  let porta=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,0.1),new THREE.MeshLambertMaterial({color:0x5d4037})); porta.position.set(0,0.9,2.05);
-  g.add(base,telhado,porta); g.position.set(x,0,z); g.userData.tipo='casa'; return g;
-}
-function criarRua(x,z){let m=new THREE.Mesh(new THREE.BoxGeometry(5,0.1,5),new THREE.MeshLambertMaterial({color:0x333333})); m.position.set(x,0.05,z); m.userData.tipo='rua'; return m;}
-function criarArvore(x,z){
-  let g=new THREE.Group();
-  let tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,2),new THREE.MeshLambertMaterial({color:0x5d4037})); tronco.position.y=1;
-  let copa=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,8),new THREE.MeshLambertMaterial({color:0x00e676})); copa.position.y=3;
-  g.add(tronco,copa); g.position.set(x,0,z); g.userData.tipo='arvore'; return g;
-}
-cidade.add(criarCasa(-10,-10)); cidade.add(criarCasa(10,-5)); cidade.add(criarRua(0,0)); cidade.add(criarRua(5,0)); cidade.add(criarArvore(0,10));
-atualizarInfo();
-
-let ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
-canvas.addEventListener('pointerdown',e=>{
-  if(modoJogar) return;
-  mouse.x=(e.clientX/window.innerWidth)*2-1; mouse.y=-(e.clientY/window.innerHeight)*2+1;
-  ray.setFromCamera(mouse,camera);
-  let hit=ray.intersectObject(chao)[0]; if(!hit) return;
-  let x=Math.round(hit.point.x/5)*5, z=Math.round(hit.point.z/5)*5;
-  if(ferramenta==='apagar'){
-    let alvo=null;
-    cidade.children.forEach(o=>{if(Math.abs(o.position.x-x)<2.5&&Math.abs(o.position.z-z)<2.5) alvo=o;});
-    if(alvo){cidade.remove(alvo); toast('Apagado! 🗑️');}
-    else toast('Nada aqui pra apagar');
-    atualizarInfo(); return;
-  }
-  if(ferramenta==='casa') cidade.add(criarCasa(x,z));
-  if(ferramenta==='rua') cidade.add(criarRua(x,z));
-  if(ferramenta==='arvore') cidade.add(criarArvore(x,z));
-  toast('Colocado! ✅'); atualizarInfo();
-});
-function atualizarInfo(){
-  document.getElementById('txtQtd').textContent=cidade.children.length;
-  let L=calcularLimites(); document.getElementById('txtTamanho').textContent=Math.round(L.maxX-L.minX)+' x '+Math.round(L.maxZ-L.minZ);
-}
-function limparCidade(){
-  if(!confirm('Apagar TODA a cidade?')) return;
-  while(cidade.children.length>0) cidade.remove(cidade.children[0]);
-  mapaGerado=false; document.getElementById('minimapaImg').src=''; document.getElementById('semMapa').style.display='flex';
-  atualizarInfo(); toast('Cidade limpa! 🧹');
-}
-function calcularLimites(){
-  let minX=0,maxX=0,minZ=0,maxZ=0,tem=false;
-  cidade.children.forEach(o=>{
-    if(!tem){minX=maxX=o.position.x;minZ=maxZ=o.position.z;tem=true;}
-    if(o.position.x<minX)minX=o.position.x; if(o.position.x>maxX)maxX=o.position.x;
-    if(o.position.z<minZ)minZ=o.position.z; if(o.position.z>maxZ)maxZ=o.position.z;
-  });
-  if(!tem){minX=-25;maxX=25;minZ=-25;maxZ=25;}
-  limitesMapa={minX:minX-10,maxX:maxX+10,minZ:minZ-10,maxZ:maxZ+10};
-  return limitesMapa;
-}
-function tirarFotoCeu(){
-  let L=calcularLimites();
-  let cx=(L.minX+L.maxX)/2, cz=(L.minZ+L.maxZ)/2;
-  let tamanho=Math.max(L.maxX-L.minX, L.maxZ-L.minZ);
-  cameraCeu.left=-tamanho/2; cameraCeu.right=tamanho/2; cameraCeu.top=tamanho/2; cameraCeu.bottom=-tamanho/2;
-  cameraCeu.position.set(cx,200,cz); cameraCeu.lookAt(cx,0,cz); cameraCeu.updateProjectionMatrix();
-  if(renderTarget) renderTarget.dispose();
-  renderTarget=new THREE.WebGLRenderTarget(512,512);
-  grade.visible=false; player.visible=false;
-  renderer.setRenderTarget(renderTarget); renderer.render(scene,cameraCeu); renderer.setRenderTarget(null);
-  grade.visible=true; player.visible=true;
-  let pixels=new Uint8Array(512*512*4);
-  renderer.readRenderTargetPixels(renderTarget,0,0,512,512,pixels);
-  let c=document.createElement('canvas'); c.width=512; c.height=512;
-  let ctx=c.getContext('2d'); let imgData=ctx.createImageData(512,512);
-  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-    let s=((511-y)*512+x)*4, d=(y*512+x)*4;
-    imgData.data[d]=pixels[s]; imgData.data[d+1]=pixels[s+1]; imgData.data[d+2]=pixels[s+2]; imgData.data[d+3]=255;
-  }
-  ctx.putImageData(imgData,0,0);
-  document.getElementById('minimapaImg').src=c.toDataURL('image/png');
-  document.getElementById('semMapa').style.display='none'; mapaGerado=true;
-  renderTarget.dispose(); renderTarget=null;
-}
-function gerarMapa(){tirarFotoCeu(); toast('Mapa gerado! 🗺️');}
-function atualizarMapa(){
-  if(!mapaGerado){gerarMapa(); return;}
-  tirarFotoCeu(); toast('Mapa atualizado! 🔄');
-}
-function atualizarPonto(){
-  let ponto=document.getElementById('pontoPlayer');
-  if(!mapaGerado||!modoJogar){ponto.style.display='none'; return;}
-  ponto.style.display='block';
-  let L=limitesMapa;
-  let px=(player.position.x-L.minX)/(L.maxX-L.minX);
-  let pz=(player.position.z-L.minZ)/(L.maxZ-L.minZ);
-  px=Math.max(0.05,Math.min(0.95,px)); pz=Math.max(0.05,Math.min(0.95,pz));
-  ponto.style.left=(px*100)+'%'; ponto.style.top=(pz*100)+'%';
-  // Gira a seta conforme a direção
-  ponto.style.transform='translate(-50%,-50%) rotate('+direcaoPlayer+'deg)';
-}
-function entrarJogar(){
-  if(!mapaGerado) tirarFotoCeu();
-  modoJogar=true; document.body.classList.add('modo-jogar');
-  player.position.set(0,0,15); toast('Modo JOGAR! Use o joystick');
-}
-function sairJogar(){
-  modoJogar=false; document.body.classList.remove('modo-jogar');
-  camera.position.set(20,25,30); camera.lookAt(0,0,0); toast('Modo EDITAR!');
-}
-function mover(dir,ligado){teclas[dir]=ligado;}
-function acaoPlayer(){toast('Você apertou a mão! ✋'); player.rotation.y+=0.5;}
-window.addEventListener('keydown',e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=true;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=true;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=true;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=true;
-});
-window.addEventListener('keyup',e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=false;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=false;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=false;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=false;
-});
-function loop(){
-  requestAnimationFrame(loop);
-  if(modoJogar){
-    let vel=0.15, mx=0, mz=0;
-    if(teclas['cima']){mz-=vel; direcaoPlayer=0;}
-    if(teclas['baixo']){mz+=vel; direcaoPlayer=180;}
-    if(teclas['esquerda']){mx-=vel; direcaoPlayer=-90;}
-    if(teclas['direita']){mx+=vel; direcaoPlayer=90;}
-    if(teclas['cima']&&teclas['direita']) direcaoPlayer=45;
-    if(teclas['cima']&&teclas['esquerda']) direcaoPlayer=-45;
-    if(teclas['baixo']&&teclas['direita']) direcaoPlayer=135;
-    if(teclas['baixo']&&teclas['esquerda']) direcaoPlayer=-135;
-    player.position.x+=mx; player.position.z+=mz;
-    player.rotation.y=direcaoPlayer*Math.PI/180;
-    camera.position.set(player.position.x,18,player.position.z+20);
-    camera.lookAt(player.position.x,0,player.position.z);
-  }
-  atualizarPonto();
-  renderer.render(scene,camera);
-}
-loop();
-window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
-});
-setFerramenta('casa');
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STUDIO PRO</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
-body{font-family:Arial,sans-serif;background:#111;color:#fff;overflow:hidden}
-#game{position:fixed;inset:0;display:block}
-#topo{position:fixed;top:0;left:0;right:0;z-index:10;background:#0f0f0f;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid #00e676}
-#topo b{color:#00e676;font-size:16px}
-button{border:0;border-radius:10px;padding:11px 12px;font-weight:bold;cursor:pointer;background:#222;color:#fff;font-size:13px}
-button:active{transform:scale(.96)}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-button.vermelho{background:#ff1744;color:#fff}
-button.cinza{background:#333}
 button.roxo{background:#7c4dff;color:#fff}
-button.ativo{outline:3px solid #00e676;background:#444}
-#info{position:fixed;top:64px;left:8px;z-index:10;background:rgba(0,0,0,.8);padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.5}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;z-index:50;display:none;white-space:nowrap;max-width:90%;text-align:center}
-#minimapaWrap{position:fixed;top:64px;right:8px;z-index:20;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #000}
-#minimapaImg{width:100%;height:100%;display:block;object-fit:fill}
-#semMapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:14px;background:rgba(0,0,0,.75);z-index:3}
-#pontoPlayer{position:absolute;width:22px;height:22px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(0deg);display:none;z-index:5;font-size:16px;text-align:center;line-height:22px;filter:drop-shadow(0 0 3px #000)}
-#pontoNPC{position:absolute;width:18px;height:18px;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:4;font-size:14px;text-align:center;line-height:18px}
-#norte{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px;z-index:6}
-#joy{position:fixed;bottom:16px;left:16px;z-index:20;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:rgba(255,255,255,.95);color:#000;border-radius:50%}
-#btnVoltar{position:fixed;bottom:16px;right:16px;z-index:20;display:none}
-#btnAcao{position:fixed;bottom:90px;right:16px;z-index:20;display:none;width:64px;height:64px;border-radius:50%;font-size:26px;background:#00e676}
-.modo-jogar #topo,.modo-jogar #info{display:none}
-.modo-jogar #joy{display:grid}
-.modo-jogar #btnVoltar,.modo-jogar #btnAcao{display:block}
-.modo-jogar #minimapaWrap{top:10px}
+#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+.block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+#meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
+#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
+#minimapaCanvas{width:100%;height:100%;display:block}
+#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
+#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
+#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+body.modo-jogar #joy{display:grid}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-
 <div id="topo">
-  <b>STUDIO PRO</b>
-  <button id="bCasa" onclick="setFerramenta('casa')">🏠 Casa</button>
-  <button id="bRua" onclick="setFerramenta('rua')">🛣️ Rua</button>
-  <button id="bArvore" onclick="setFerramenta('arvore')">🌳 Árvore</button>
-  <button id="bApagar" onclick="setFerramenta('apagar')">🗑️ Apagar</button>
-  <button class="azul" onclick="gerarMapa()">🗺️ Gerar Mapa</button>
-  <button class="verde" onclick="atualizarMapa()">🔄 Atualizar</button>
-  <button class="roxo" onclick="toggleNPC()">🐔 Galinha</button>
-  <button class="cinza" onclick="limparCidade()">🧹 Limpar</button>
-  <button class="verde" onclick="salvarProjeto()">💾 Salvar</button>
-  <button class="azul" onclick="carregarProjeto()">📂 Carregar</button>
-  <button class="laranja" onclick="entrarJogar()">▶️ TESTAR</button>
+<b>STUDIO PRO</b>
+<button onclick="setFerramenta('block')">🧱 Bloco</button>
+<button onclick="setFerramenta('foto')">🖼️ Foto</button>
+<button onclick="setFerramenta('sprite')">👾 Sprite</button>
+<button onclick="setFerramenta('collision')">🧱 Colisão</button>
+<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
+<button onclick="setFerramenta('musica')">🎵 Música</button>
+<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
+<button onclick="setFerramenta('neve')">❄️ Neve</button>
+<button onclick="setFerramenta('vida')">❤️ Vida</button>
+<button onclick="setFerramenta('comida')">🍎 Comida</button>
+<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
+<button onclick="setFerramenta('npc')">🤖 NPC</button>
+<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
+<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
 </div>
-
-<div id="info">Ferramenta: <b id="txtFerramenta">casa</b><br>Objetos: <b id="txtQtd">0</b><br>Cidade: <b id="txtTamanho">0 x 0</b><br>Galinha: <b id="txtNPC">desligada</b><br>Toque no chão para construir</div>
-
+<div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
 <div id="minimapaWrap">
-  <img id="minimapaImg">
-  <div id="semMapa">SEM MAPA<br><br>Clica em<br>Gerar Mapa</div>
-  <div id="norte">N</div>
-  <div id="pontoNPC">🐔</div>
-  <div id="pontoPlayer">🔺</div>
+<canvas id="minimapaCanvas" width="150" height="150"></canvas>
+<div id="norteMapa">N</div>
+<div id="semMapaTxt">SEM MAPA</div>
 </div>
-
-<div id="toast"></div>
-
 <div id="joy">
-  <button></button>
-  <button onpointerdown="mover('cima',true)" onpointerup="mover('cima',false)" onpointerleave="mover('cima',false)" onpointercancel="mover('cima',false)">⬆️</button>
-  <button></button>
-  <button onpointerdown="mover('esquerda',true)" onpointerup="mover('esquerda',false)" onpointerleave="mover('esquerda',false)" onpointercancel="mover('esquerda',false)">⬅️</button>
-  <button onclick="pararTudo()">⏹️</button>
-  <button onpointerdown="mover('direita',true)" onpointerup="mover('direita',false)" onpointerleave="mover('direita',false)" onpointercancel="mover('direita',false)">➡️</button>
-  <button></button>
-  <button onpointerdown="mover('baixo',true)" onpointerup="mover('baixo',false)" onpointerleave="mover('baixo',false)" onpointercancel="mover('baixo',false)">⬇️</button>
-  <button></button>
+<button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button>
+<button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button>
+<button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button>
 </div>
-<button id="btnVoltar" class="vermelho" onclick="sairJogar()">⏹️ VOLTAR</button>
-<button id="btnAcao" onclick="acaoPlayer()">✋</button>
-
+<div id="toast"></div>
 <script>
-let canvas=document.getElementById('game');
-let renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-let scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.add(new THREE.AmbientLight(0xffffff,0.95));
-let sol=new THREE.DirectionalLight(0xffffff,0.8);
-sol.position.set(50,100,30); scene.add(sol);
-let camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
-camera.position.set(20,25,30); camera.lookAt(0,0,0);
-
-// CAMERA DO CEU - PARTE 1
-let cameraCeu=new THREE.OrthographicCamera(-50,50,50,-50,0.1,500);
-cameraCeu.position.set(0,200,0);
-cameraCeu.up.set(0,0,-1);
-cameraCeu.lookAt(0,0,0);
-
-let cidade=new THREE.Group(); scene.add(cidade);
-let chao=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshLambertMaterial({color:0x2e7d32}));
-chao.rotation.x=-Math.PI/2; scene.add(chao);
-let grade=new THREE.GridHelper(300,60,0xffffff,0xffffff);
-grade.material.transparent=true; grade.material.opacity=0.15; scene.add(grade);
-
-// PLAYER
-let player=new THREE.Group();
-let corpo=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,0.6),new THREE.MeshLambertMaterial({color:0xff1744}));
-corpo.position.y=0.9;
-let cabeca=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),new THREE.MeshLambertMaterial({color:0xffcc80}));
-cabeca.position.y=2.2;
-player.add(corpo,cabeca); player.position.set(0,0,15); scene.add(player);
-
-// NPC GALINHA
-let npc=null, npcLigado=false, npcAlvo=null, npcTimer=0;
-function criarGalinha(){
-  let g=new THREE.Group();
-  let c=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),new THREE.MeshLambertMaterial({color:0xffffff}));
-  c.position.y=0.7;
-  let cab=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),new THREE.MeshLambertMaterial({color:0xffffff}));
-  cab.position.set(0,1.3,0.3);
-  let bico=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.3),new THREE.MeshLambertMaterial({color:0xff6d00}));
-  bico.position.set(0,1.25,0.7);
-  let crista=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.3,0.2),new THREE.MeshLambertMaterial({color:0xff1744}));
-  crista.position.set(0,1.65,0.3);
-  g.add(c,cab,bico,crista);
-  g.position.set(5,0,5);
-  return g;
-}
-function toggleNPC(){
-  npcLigado=!npcLigado;
-  document.getElementById('txtNPC').textContent=npcLigado?'ligada':'desligada';
-  if(npcLigado){
-    if(!npc){ npc=criarGalinha(); scene.add(npc); }
-    npc.visible=true;
-    npcAlvo={x:Math.random()*20-10,z:Math.random()*20-10};
-    toast('Galinha ligada! 🐔');
-  } else {
-    if(npc) npc.visible=false;
-    document.getElementById('pontoNPC').style.display='none';
-    toast('Galinha desligada');
-  }
-}
-function atualizarNPC(){
-  if(!npcLigado||!npc||!npc.visible) return;
-  npcTimer--;
-  if(!npcAlvo||npcTimer<=0){
-    npcAlvo={x:Math.random()*30-15,z:Math.random()*30-15};
-    npcTimer=180;
-  }
-  let dx=npcAlvo.x-npc.position.x, dz=npcAlvo.z-npc.position.z;
-  let dist=Math.sqrt(dx*dx+dz*dz);
-  if(dist>0.3){
-    npc.position.x+=dx/dist*0.05;
-    npc.position.z+=dz/dist*0.05;
-    npc.rotation.y=Math.atan2(dx,dz);
-    // Balanço de andar
-    npc.position.y=Math.abs(Math.sin(Date.now()/100))*0.08;
-  }
-}
-
-let ferramenta='casa', modoJogar=false, teclas={}, limitesMapa={minX:-25,maxX:25,minZ:-25,maxZ:25}, mapaGerado=false, renderTarget=null, direcaoPlayer=0;
-
-function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2200)}
-function setFerramenta(f){
-  ferramenta=f; document.getElementById('txtFerramenta').textContent=f;
-  ['bCasa','bRua','bArvore','bApagar'].forEach(id=>document.getElementById(id).classList.remove('ativo'));
-  if(f==='casa') document.getElementById('bCasa').classList.add('ativo');
-  if(f==='rua') document.getElementById('bRua').classList.add('ativo');
-  if(f==='arvore') document.getElementById('bArvore').classList.add('ativo');
-  if(f==='apagar') document.getElementById('bApagar').classList.add('ativo');
-}
-function criarCasa(x,z){
-  let g=new THREE.Group();
-  let base=new THREE.Mesh(new THREE.BoxGeometry(4,3,4),new THREE.MeshLambertMaterial({color:0xffffff})); base.position.y=1.5;
-  let telhado=new THREE.Mesh(new THREE.ConeGeometry(3.5,2,4),new THREE.MeshLambertMaterial({color:0xff6d00})); telhado.position.y=4; telhado.rotation.y=Math.PI/4;
-  let porta=new THREE.Mesh(new THREE.BoxGeometry(1,1.8,0.1),new THREE.MeshLambertMaterial({color:0x5d4037})); porta.position.set(0,0.9,2.05);
-  g.add(base,telhado,porta); g.position.set(x,0,z); g.userData.tipo='casa'; return g;
-}
-function criarRua(x,z){let m=new THREE.Mesh(new THREE.BoxGeometry(5,0.1,5),new THREE.MeshLambertMaterial({color:0x333333})); m.position.set(x,0.05,z); m.userData.tipo='rua'; return m;}
-function criarArvore(x,z){
-  let g=new THREE.Group();
-  let tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,2),new THREE.MeshLambertMaterial({color:0x5d4037})); tronco.position.y=1;
-  let copa=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,8),new THREE.MeshLambertMaterial({color:0x00e676})); copa.position.y=3;
-  g.add(tronco,copa); g.position.set(x,0,z); g.userData.tipo='arvore'; return g;
-}
-
-let ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
-canvas.addEventListener('pointerdown',e=>{
-  if(modoJogar) return;
-  mouse.x=(e.clientX/window.innerWidth)*2-1; mouse.y=-(e.clientY/window.innerHeight)*2+1;
-  ray.setFromCamera(mouse,camera);
-  let hit=ray.intersectObject(chao)[0]; if(!hit) return;
-  let x=Math.round(hit.point.x/5)*5, z=Math.round(hit.point.z/5)*5;
-  if(ferramenta==='apagar'){
-    let alvo=null;
-    cidade.children.forEach(o=>{if(Math.abs(o.position.x-x)<2.5&&Math.abs(o.position.z-z)<2.5) alvo=o;});
-    if(alvo){cidade.remove(alvo); toast('Apagado! 🗑️');}
-    else toast('Nada aqui pra apagar');
-    atualizarInfo(); return;
-  }
-  if(ferramenta==='casa') cidade.add(criarCasa(x,z));
-  if(ferramenta==='rua') cidade.add(criarRua(x,z));
-  if(ferramenta==='arvore') cidade.add(criarArvore(x,z));
-  toast('Colocado! ✅'); atualizarInfo();
+let world=document.getElementById('world');
+let meuBoneco=document.getElementById('meuBoneco');
+let modoJogar=false; let ferramenta='block';
+meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
+function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px'}
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return;
+let r=world.getBoundingClientRect();
+let x=e.clientX-r.left; let y=e.clientY-r.top;
+let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta;
+d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
+if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
+if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
+if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
+if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
+if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+world.appendChild(d);
 });
-
-function atualizarInfo(){
-  document.getElementById('txtQtd').textContent=cidade.children.length;
-  let L=calcularLimites(); document.getElementById('txtTamanho').textContent=Math.round(L.maxX-L.minX)+' x '+Math.round(L.maxZ-L.minZ);
-}
-function limparCidade(){
-  if(!confirm('Apagar TODA a cidade?')) return;
-  while(cidade.children.length>0) cidade.remove(cidade.children[0]);
-  mapaGerado=false; document.getElementById('minimapaImg').src=''; document.getElementById('semMapa').style.display='flex';
-  atualizarInfo(); toast('Cidade limpa! 🧹');
-}
-function calcularLimites(){
-  let minX=0,maxX=0,minZ=0,maxZ=0,tem=false;
-  cidade.children.forEach(o=>{
-    if(!tem){minX=maxX=o.position.x;minZ=maxZ=o.position.z;tem=true;}
-    if(o.position.x<minX)minX=o.position.x; if(o.position.x>maxX)maxX=o.position.x;
-    if(o.position.z<minZ)minZ=o.position.z; if(o.position.z>maxZ)maxZ=o.position.z;
-  });
-  if(!tem){minX=-25;maxX=25;minZ=-25;maxZ=25;}
-  limitesMapa={minX:minX-10,maxX:maxX+10,minZ:minZ-10,maxZ:maxZ+10};
-  return limitesMapa;
-}
-function tirarFotoCeu(){
-  let L=calcularLimites();
-  let cx=(L.minX+L.maxX)/2, cz=(L.minZ+L.maxZ)/2;
-  let tamanho=Math.max(L.maxX-L.minX, L.maxZ-L.minZ);
-  cameraCeu.left=-tamanho/2; cameraCeu.right=tamanho/2; cameraCeu.top=tamanho/2; cameraCeu.bottom=-tamanho/2;
-  cameraCeu.position.set(cx,200,cz); cameraCeu.lookAt(cx,0,cz); cameraCeu.updateProjectionMatrix();
-  if(renderTarget) renderTarget.dispose();
-  renderTarget=new THREE.WebGLRenderTarget(512,512);
-  grade.visible=false; player.visible=false; if(npc) npc.visible=false;
-  renderer.setRenderTarget(renderTarget); renderer.render(scene,cameraCeu); renderer.setRenderTarget(null);
-  grade.visible=true; player.visible=true; if(npc&&npcLigado) npc.visible=true;
-  let pixels=new Uint8Array(512*512*4);
-  renderer.readRenderTargetPixels(renderTarget,0,0,512,512,pixels);
-  let c=document.createElement('canvas'); c.width=512; c.height=512;
-  let ctx=c.getContext('2d'); let imgData=ctx.createImageData(512,512);
-  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-    let s=((511-y)*512+x)*4, d=(y*512+x)*4;
-    imgData.data[d]=pixels[s]; imgData.data[d+1]=pixels[s+1]; imgData.data[d+2]=pixels[s+2]; imgData.data[d+3]=255;
-  }
-  ctx.putImageData(imgData,0,0);
-  document.getElementById('minimapaImg').src=c.toDataURL('image/png');
-  document.getElementById('semMapa').style.display='none'; mapaGerado=true;
-  renderTarget.dispose(); renderTarget=null;
-  return c.toDataURL('image/png');
-}
-function gerarMapa(){tirarFotoCeu(); toast('Mapa gerado! 🗺️');}
-function atualizarMapa(){
-  if(!mapaGerado){gerarMapa(); return;}
-  tirarFotoCeu(); toast('Mapa atualizado! 🔄');
-}
-
-// SALVAR / CARREGAR - PARTE 3
-function salvarProjeto(){
-  try{
-    let dados={
-      cidade: cidade.children.map(o=>({tipo:o.userData.tipo, x:o.position.x, z:o.position.z})),
-      player:{x:player.position.x, z:player.position.z},
-      npcLigado:npcLigado,
-      npcPos: npc?{x:npc.position.x, z:npc.position.z}:null,
-      mapaImg: document.getElementById('minimapaImg').src || '',
-      limites: limitesMapa
-    };
-    localStorage.setItem('studioProSave', JSON.stringify(dados));
-    toast('Salvo! 💾 Pode fechar e voltar depois');
-  }catch(e){ toast('Erro ao salvar: muita coisa! Tenta limpar um pouco'); }
-}
-function carregarProjeto(){
-  let s=localStorage.getItem('studioProSave');
-  if(!s){ toast('Nenhum save ainda! Clica em Salvar primeiro'); return; }
-  try{
-    let dados=JSON.parse(s);
-    while(cidade.children.length>0) cidade.remove(cidade.children[0]);
-    dados.cidade.forEach(o=>{
-      if(o.tipo==='casa') cidade.add(criarCasa(o.x,o.z));
-      if(o.tipo==='rua') cidade.add(criarRua(o.x,o.z));
-      if(o.tipo==='arvore') cidade.add(criarArvore(o.x,o.z));
-    });
-    player.position.set(dados.player.x,0,dados.player.z);
-    if(dados.mapaImg){
-      document.getElementById('minimapaImg').src=dados.mapaImg;
-      document.getElementById('semMapa').style.display='none';
-      mapaGerado=true; limitesMapa=dados.limites||limitesMapa;
-    }
-    if(dados.npcLigado && !npcLigado) toggleNPC();
-    if(npc && dados.npcPos) npc.position.set(dados.npcPos.x,0,dados.npcPos.z);
-    atualizarInfo(); toast('Carregado! 📂 Bem vindo de volta');
-  }catch(e){ toast('Save corrompido!'); }
-}
-// Carrega sozinho quando abre o app
-window.addEventListener('load', ()=>{
-  let s=localStorage.getItem('studioProSave');
-  if(s && cidade.children.length===0){ carregarProjeto(); }
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STUDIO PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
+#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
+#topo b{color:#00e676}
+button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
+button.verde{background:#00e676;color:#000}
+button.azul{background:#00b0ff;color:#000}
+button.laranja{background:#ff6d00;color:#fff}
+#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+.block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+#meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
+#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
+#minimapaCanvas{width:100%;height:100%;display:block}
+#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
+#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
+#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+body.modo-jogar #joy{display:grid}
+</style>
+</head>
+<body>
+<div id="topo">
+<b>STUDIO PRO</b>
+<button onclick="setFerramenta('block')">🧱 Bloco</button>
+<button onclick="setFerramenta('foto')">🖼️ Foto</button>
+<button onclick="setFerramenta('sprite')">👾 Sprite</button>
+<button onclick="setFerramenta('collision')">🧱 Colisão</button>
+<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
+<button onclick="setFerramenta('musica')">🎵 Música</button>
+<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
+<button onclick="setFerramenta('neve')">❄️ Neve</button>
+<button onclick="setFerramenta('vida')">❤️ Vida</button>
+<button onclick="setFerramenta('comida')">🍎 Comida</button>
+<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
+<button onclick="setFerramenta('npc')">🤖 NPC</button>
+<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
+<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
+<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
+<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
+</div>
+<div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
+<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
+<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="toast"></div>
+<script>
+let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
+let modoJogar=false; let ferramenta='block';
+let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
+function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px'}
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
+let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
+if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
+if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
+if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
+if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
+if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+world.appendChild(d);
 });
-
-function atualizarPonto(){
-  let ponto=document.getElementById('pontoPlayer');
-  let pontoNPC=document.getElementById('pontoNPC');
-  if(!mapaGerado||!modoJogar){ponto.style.display='none'; pontoNPC.style.display='none'; return;}
-  ponto.style.display='block';
-  let L=limitesMapa;
-  let px=(player.position.x-L.minX)/(L.maxX-L.minX);
-  let pz=(player.position.z-L.minZ)/(L.maxZ-L.minZ);
-  px=Math.max(0.05,Math.min(0.95,px)); pz=Math.max(0.05,Math.min(0.95,pz));
-  ponto.style.left=(px*100)+'%'; ponto.style.top=(pz*100)+'%';
-  ponto.style.transform='translate(-50%,-50%) rotate('+direcaoPlayer+'deg)';
-  if(npcLigado&&npc){
-    pontoNPC.style.display='block';
-    let nx=(npc.position.x-L.minX)/(L.maxX-L.minX);
-    let nz=(npc.position.z-L.minZ)/(L.maxZ-L.minZ);
-    nx=Math.max(0.05,Math.min(0.95,nx)); nz=Math.max(0.05,Math.min(0.95,nz));
-    pontoNPC.style.left=(nx*100)+'%'; pontoNPC.style.top=(nz*100)+'%';
-  } else pontoNPC.style.display='none';
-}
-function entrarJogar(){
-  if(!mapaGerado) tirarFotoCeu();
-  modoJogar=true; document.body.classList.add('modo-jogar');
-  toast('Modo JOGAR! Use o joystick');
-}
-function sairJogar(){
-  modoJogar=false; document.body.classList.remove('modo-jogar');
-  camera.position.set(20,25,30); camera.lookAt(0,0,0); toast('Modo EDITAR!');
-}
-function mover(dir,ligado){teclas[dir]=ligado;}
-function pararTudo(){teclas={};}
-function acaoPlayer(){
-  if(npc && npc.visible){
-    let d=Math.hypot(player.position.x-npc.position.x, player.position.z-npc.position.z);
-    if(d<3){ toast('Você pegou a galinha! 🐔'); npcAlvo={x:player.position.x+2,z:player.position.z+2}; }
-    else toast('Chega perto da galinha! 🐔');
-  } else toast('Você apertou a mão! ✋');
-}
-window.addEventListener('keydown',e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=true;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=true;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=true;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=true;
+function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
+function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
+function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
+function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STUDIO PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
+#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
+#topo b{color:#00e676}
+button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
+button.verde{background:#00e676;color:#000}
+button.azul{background:#00b0ff;color:#000}
+button.laranja{background:#ff6d00;color:#fff}
+#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+.block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+#meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
+#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
+#minimapaCanvas{width:100%;height:100%;display:block}
+#pontoPlayerMapa{position:absolute;width:10px;height:10px;background:#ff1744;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:5}
+#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
+#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
+#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+body.modo-jogar #joy{display:grid}
+body.modo-jogar #minimapaWrap{top:10px}
+</style>
+</head>
+<body>
+<div id="topo">
+<b>STUDIO PRO</b>
+<button onclick="setFerramenta('block')">🧱 Bloco</button>
+<button onclick="setFerramenta('foto')">🖼️ Foto</button>
+<button onclick="setFerramenta('sprite')">👾 Sprite</button>
+<button onclick="setFerramenta('collision')">🧱 Colisão</button>
+<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
+<button onclick="setFerramenta('musica')">🎵 Música</button>
+<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
+<button onclick="setFerramenta('neve')">❄️ Neve</button>
+<button onclick="setFerramenta('vida')">❤️ Vida</button>
+<button onclick="setFerramenta('comida')">🍎 Comida</button>
+<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
+<button onclick="setFerramenta('npc')">🤖 NPC</button>
+<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
+<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
+<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
+<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
+</div>
+<div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
+<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="pontoPlayerMapa"></div><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
+<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="toast"></div>
+<script>
+let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
+let modoJogar=false; let ferramenta='block';
+let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
+function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px';atualizarPontoNoMapa()}
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
+let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
+if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
+if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
+if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
+if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
+if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+world.appendChild(d);
 });
-window.addEventListener('keyup',e=>{
-  if(e.key==='ArrowUp'||e.key==='w') teclas['cima']=false;
-  if(e.key==='ArrowDown'||e.key==='s') teclas['baixo']=false;
-  if(e.key==='ArrowLeft'||e.key==='a') teclas['esquerda']=false;
-  if(e.key==='ArrowRight'||e.key==='d') teclas['direita']=false;
-});
-function loop(){
-  requestAnimationFrame(loop);
-  atualizarNPC();
-  if(modoJogar){
-    let vel=0.15, mx=0, mz=0;
-    if(teclas['cima']){mz-=vel; direcaoPlayer=0;}
-    if(teclas['baixo']){mz+=vel; direcaoPlayer=180;}
-    if(teclas['esquerda']){mx-=vel; direcaoPlayer=-90;}
-    if(teclas['direita']){mx+=vel; direcaoPlayer=90;}
-    if(teclas['cima']&&teclas['direita']) direcaoPlayer=45;
-    if(teclas['cima']&&teclas['esquerda']) direcaoPlayer=-45;
-    if(teclas['baixo']&&teclas['direita']) direcaoPlayer=135;
-    if(teclas['baixo']&&teclas['esquerda']) direcaoPlayer=-135;
-    player.position.x+=mx; player.position.z+=mz;
-    player.rotation.y=direcaoPlayer*Math.PI/180;
-    camera.position.set(player.position.x,18,player.position.z+20);
-    camera.lookAt(player.position.x,0,player.position.z);
-  }
-  atualizarPonto();
-  renderer.render(scene,camera);
+function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
+function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
+function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
+function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
+function atualizarPontoNoMapa(){
+let ponto=document.getElementById('pontoPlayerMapa');
+if(!mapaGerado||!modoJogar){ponto.style.display='none';return}
+ponto.style.display='block'; let L=limitesMapa;
+let px=(meuBoneco.offsetLeft-L.minX)/(L.maxX-L.minX); let py=(meuBoneco.offsetTop-L.minZ)/(L.maxZ-L.minZ);
+px=Math.max(0.03,Math.min(0.97,px)); py=Math.max(0.03,Math.min(0.97,py));
+ponto.style.left=(px*100)+'%'; ponto.style.top=(py*100)+'%';
 }
-loop();
-window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+setInterval(()=>{if(modoJogar) atualizarPontoNoMapa()},50);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STUDIO PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
+#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
+#topo b{color:#00e676}
+button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
+button.verde{background:#00e676;color:#000}
+button.azul{background:#00b0ff;color:#000}
+button.laranja{background:#ff6d00;color:#fff}
+button.roxo{background:#7c4dff;color:#fff}
+#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+.block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+#meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
+#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
+#minimapaCanvas{width:100%;height:100%;display:block}
+#pontoPlayerMapa{position:absolute;width:10px;height:10px;background:#ff1744;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:5}
+#pontoNPCMapa{position:absolute;width:9px;height:9px;background:#ffeb3b;border:2px solid #000;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:4}
+#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
+#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
+#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+body.modo-jogar #joy{display:grid}
+body.modo-jogar #minimapaWrap{top:10px}
+</style>
+</head>
+<body>
+<div id="topo">
+<b>STUDIO PRO</b>
+<button onclick="setFerramenta('block')">🧱 Bloco</button>
+<button onclick="setFerramenta('foto')">🖼️ Foto</button>
+<button onclick="setFerramenta('sprite')">👾 Sprite</button>
+<button onclick="setFerramenta('collision')">🧱 Colisão</button>
+<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
+<button onclick="setFerramenta('musica')">🎵 Música</button>
+<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
+<button onclick="setFerramenta('neve')">❄️ Neve</button>
+<button onclick="setFerramenta('vida')">❤️ Vida</button>
+<button onclick="setFerramenta('comida')">🍎 Comida</button>
+<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
+<button onclick="setFerramenta('npc')">🤖 NPC</button>
+<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
+<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
+<button onclick="salvarTudo()" class="verde">💾 Salvar</button>
+<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
+<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
+</div>
+<div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
+<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="pontoNPCMapa"></div><div id="pontoPlayerMapa"></div><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
+<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="toast"></div>
+<script>
+let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
+let modoJogar=false; let ferramenta='block';
+let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
+function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px';atualizarPontoNoMapa()}
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
+let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
+if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
+if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
+if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
+if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
+if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+world.appendChild(d);
 });
-setFerramenta('casa');
-atualizarInfo();
+function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
+function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
+function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
+function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
+function atualizarPontoNoMapa(){
+let ponto=document.getElementById('pontoPlayerMapa'); let pontoNPC=document.getElementById('pontoNPCMapa');
+if(!mapaGerado||!modoJogar){ponto.style.display='none'; pontoNPC.style.display='none'; return}
+ponto.style.display='block'; let L=limitesMapa;
+let px=(meuBoneco.offsetLeft-L.minX)/(L.maxX-L.minX); let py=(meuBoneco.offsetTop-L.minZ)/(L.maxZ-L.minZ);
+px=Math.max(0.03,Math.min(0.97,px)); py=Math.max(0.03,Math.min(0.97,py));
+ponto.style.left=(px*100)+'%'; ponto.style.top=(py*100)+'%';
+let npcEl=document.querySelector('.block[data-tipo="npc"]');
+if(npcEl){pontoNPC.style.display='block'; let nx=(npcEl.offsetLeft-L.minX)/(L.maxX-L.minX); let ny=(npcEl.offsetTop-L.minZ)/(L.maxZ-L.minZ); nx=Math.max(0.03,Math.min(0.97,nx)); ny=Math.max(0.03,Math.min(0.97,ny)); pontoNPC.style.left=(nx*100)+'%'; pontoNPC.style.top=(ny*100)+'%';}
+else pontoNPC.style.display='none';
+}
+setInterval(()=>{if(modoJogar) atualizarPontoNoMapa()},50);
+function salvarTudo(){
+if(!mapaGerado) desenharMapaNoCanvas();
+let lista=[]; document.querySelectorAll('.block').forEach(b=>{lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top})});
+localStorage.setItem('studioProSave',JSON.stringify(lista));
+localStorage.setItem('studioProMapaFoto',mapaFoto);
+localStorage.setItem('studioProMapaLimites',JSON.stringify(limitesMapa));
+showToast('Salvo!');
+}
+window.addEventListener('load',()=>{
+let s=localStorage.getItem('studioProSave'); let foto=localStorage.getItem('studioProMapaFoto'); let lim=localStorage.getItem('studioProMapaLimites');
+if(s){try{JSON.parse(s).forEach(o=>{let d=document.createElement('div'); d.className='block'; d.dataset.tipo=o.tipo; d.style.left=o.left; d.style.top=o.top; d.style.width='60px'; d.style.height='60px'; if(o.tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'} if(o.tipo==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'} if(o.tipo==='sprite'){d.style.background='#00e676';d.textContent='👾'} if(o.tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱'} if(o.tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'} if(o.tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'} if(o.tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'} if(o.tipo==='neve'){d.style.background='#ffffff';d.textContent='❄️'} if(o.tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'} if(o.tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'} if(o.tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'} if(o.tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'} world.appendChild(d);})}catch(e){}}
+if(foto&&lim){try{limitesMapa=JSON.parse(lim); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let img=new Image(); img.onload=()=>{ctx.drawImage(img,0,0,150,150); mapaFoto=foto}; img.src=foto;}catch(e){}}
+});
 </script>
 </body>
 </html>
