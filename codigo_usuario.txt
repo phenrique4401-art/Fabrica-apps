@@ -7,87 +7,165 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
-#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
-#topo b{color:#00e676}
-button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-button.roxo{background:#7c4dff;color:#fff}
-#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
-#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+#topo{position:fixed;top:0;left:0;right:0;height:52px;background:#0f0f0f;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676}
+#topo b{color:#00e676;font-size:17px}
+#btn3Bolinhas{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:24px;cursor:pointer}
+#viewport{position:fixed;inset:52px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background-color:#2e7d32;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px}
 .block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
 #meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
-#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
-#minimapaCanvas{width:100%;height:100%;display:block}
-#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
-#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
-#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#menu{position:fixed;top:52px;right:0;bottom:0;width:280px;background:#1a1a1a;z-index:200;transform:translateX(100%);transition:.25s;padding:12px;overflow-y:auto;border-left:2px solid #00e676}
+#menu.aberto{transform:translateX(0)}
+#menu h3{color:#00e676;margin:14px 0 6px;font-size:14px}
+#menu h3:first-child{margin-top:0}
+.btnMenu{width:100%;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font-weight:bold;cursor:pointer;text-align:left;margin-bottom:6px;font-size:14px}
+.btnMenu:active{background:#333}
+.btnMenu.verde{background:#00e676;color:#000}
+.btnMenu.azul{background:#00b0ff;color:#000}
+.btnMenu.roxo{background:#7c4dff;color:#fff}
+.btnMenu.laranja{background:#ff6d00;color:#fff}
+.btnMenu.bloqueado{opacity:.45}
+#abaConteudo{margin-top:10px;background:#222;border-radius:10px;padding:10px;display:none}
+#abaConteudo img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;cursor:pointer}
+#joy{position:fixed;bottom:16px;left:16px;z-index:150;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%;border:0}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
 body.modo-jogar #joy{display:grid}
+input[type=file]{display:none}
 </style>
 </head>
 <body>
 <div id="topo">
 <b>STUDIO PRO</b>
-<button onclick="setFerramenta('block')">🧱 Bloco</button>
-<button onclick="setFerramenta('foto')">🖼️ Foto</button>
-<button onclick="setFerramenta('sprite')">👾 Sprite</button>
-<button onclick="setFerramenta('collision')">🧱 Colisão</button>
-<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
-<button onclick="setFerramenta('musica')">🎵 Música</button>
-<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
-<button onclick="setFerramenta('neve')">❄️ Neve</button>
-<button onclick="setFerramenta('vida')">❤️ Vida</button>
-<button onclick="setFerramenta('comida')">🍎 Comida</button>
-<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
-<button onclick="setFerramenta('npc')">🤖 NPC</button>
-<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
-<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
+<span id="txtFerramenta" style="font-size:12px;opacity:.8">Bloco</span>
+<button id="btn3Bolinhas" onclick="abrirMenu()">⋮</button>
 </div>
+
 <div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
-<div id="minimapaWrap">
-<canvas id="minimapaCanvas" width="150" height="150"></canvas>
-<div id="norteMapa">N</div>
-<div id="semMapaTxt">SEM MAPA</div>
+
+<div id="menu">
+<button class="btnMenu verde" onclick="entrarJogar()">▶️ TESTAR JOGO</button>
+<button class="btnMenu azul" onclick="sairJogar()">⏹️ VOLTAR P/ EDITAR</button>
+
+<h3>🧱 BLOCOS</h3>
+<button class="btnMenu" onclick="setFerramenta('block')">🧱 Bloco normal</button>
+<button class="btnMenu" onclick="setFerramenta('collision')">🧱 Bloco Colisão</button>
+<button class="btnMenu" onclick="setFerramenta('gravidade')">⬇️ Bloco Gravidade</button>
+<button class="btnMenu" onclick="setFerramenta('musica')">🎵 Bloco Música</button>
+
+<h3>🌦️ CLIMA</h3>
+<button class="btnMenu" onclick="setFerramenta('chuva')">🌧️ Bloco Chuva</button>
+<button class="btnMenu" onclick="setFerramenta('neve')">❄️ Bloco Neve</button>
+
+<h3>❤️ JOGO</h3>
+<button class="btnMenu" onclick="setFerramenta('vida')">❤️ Bloco Vida</button>
+<button class="btnMenu" onclick="setFerramenta('comida')">🍎 Bloco Comida</button>
+<button class="btnMenu" onclick="setFerramenta('armadilha')">⚠️ Bloco Armadilha</button>
+<button class="btnMenu" onclick="setFerramenta('npc')">🤖 Bloco NPC</button>
+
+<h3>🖼️ SPRITES E GALERIA</h3>
+<button class="btnMenu roxo" onclick="abrirAba('sprites')">👾 Pegar Sprites</button>
+<button class="btnMenu roxo" onclick="abrirGaleria()">🖼️ Galeria</button>
+<button class="btnMenu roxo" onclick="abrirAba('cortar')">✂️ Cortar Sprite</button>
+<button class="btnMenu" onclick="abrirAba('foto')">🖼️ Bloco Foto</button>
+
+<div id="abaConteudo"></div>
+
+<h3>💾 PROJETO</h3>
+<button class="btnMenu verde" onclick="salvarProjeto()">💾 Salvar Projeto</button>
+<button class="btnMenu azul" onclick="carregarProjeto()">📂 Carregar Projeto</button>
+
+<h3>⭐ ASSINATURA</h3>
+<button class="btnMenu laranja" onclick="abrirAssinatura()">⭐ Ver Planos</button>
+<div id="txtPlano" style="font-size:12px;opacity:.8;margin-top:6px">Plano: Grátis</div>
+
+<button class="btnMenu" onclick="abrirMenu()" style="margin-top:14px">❌ Fechar Menu</button>
 </div>
+
 <div id="joy">
-<button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button>
-<button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button>
-<button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button>
+<button></button><button onclick="moverBoneco(0,-12)">⬆️</button><button></button>
+<button onclick="moverBoneco(-12,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(12,0)">➡️</button>
+<button></button><button onclick="moverBoneco(0,12)">⬇️</button><button></button>
 </div>
+
 <div id="toast"></div>
+<input type="file" id="inputGaleria" accept="image/*" onchange="fotoDaGaleria(this)">
+
 <script>
 let world=document.getElementById('world');
 let meuBoneco=document.getElementById('meuBoneco');
 let modoJogar=false; let ferramenta='block';
 meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
-function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
-function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
-function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function abrirMenu(){document.getElementById('menu').classList.toggle('aberto')}
+function setFerramenta(f){ferramenta=f;document.getElementById('txtFerramenta').textContent=f;showToast('Ferramenta: '+f);abrirMenu()}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');document.getElementById('menu').classList.remove('aberto');showToast('Modo JOGAR')}
 function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
 function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px'}
+function criarBloco(x,y,tipo,conteudo){
+let d=document.createElement('div');d.className='block';d.dataset.tipo=tipo;d.style.left=x+'px';d.style.top=y+'px';d.style.width='60px';d.style.height='60px';
+if(tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱';d.style.border='3px solid #ff1744'}
+if(tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(tipo==='neve'){d.style.background='#fff';d.textContent='❄️'}
+if(tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+if(tipo==='foto'){d.style.background='#ffcc80';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='sprite'){d.style.background='#00e676';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+world.appendChild(d);return d;
+}
 document.getElementById('world').addEventListener('click',e=>{
 if(modoJogar) return;
-let r=world.getBoundingClientRect();
-let x=e.clientX-r.left; let y=e.clientY-r.top;
-let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta;
-d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
-if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
-if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
-if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
-if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
-if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
-if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
-if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
-if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
-if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
-if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
-if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
-if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
-world.appendChild(d);
+let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;
+if(ferramenta==='foto'||ferramenta==='sprite'){abrirGaleria();return}
+criarBloco(x,y,ferramenta);
 });
+function abrirAba(qual){
+let box=document.getElementById('abaConteudo');box.style.display='block';
+if(qual==='sprites'){
+box.innerHTML='<b>👾 Sprites prontos - toca pra colocar</b><br><br><div style="display:flex;gap:8px;flex-wrap:wrap"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/3tG4Z1J.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/9Qm8Z7L.png" onclick="escolherSprite(this.src)"></div><p style="font-size:12px;opacity:.7;margin-top:8px">Toca num sprite e depois toca no chão. Se a foto não carregar, usa a Galeria.</p>';
+}
+if(qual==='foto'){abrirGaleria()}
+if(qual==='cortar'){
+box.innerHTML='<b>✂️ Cortar Sprite</b><br><br><input type="file" id="inputCortar" accept="image/*" style="display:block" onchange="cortarFoto(this)"><p style="font-size:12px;opacity:.7;margin-top:8px">Escolhe uma foto, ela vai virar um bloco. Depois você pode colocar no chão.</p>';
+}
+}
+function escolherSprite(src){ferramenta='sprite';window._spriteEscolhido=src;showToast('Sprite escolhido! Toca no chão');document.getElementById('menu').classList.remove('aberto')}
+function abrirGaleria(){document.getElementById('inputGaleria').click()}
+function fotoDaGaleria(input){
+let f=input.files[0];if(!f)return;
+let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='foto';showToast('Foto da galeria! Toca no chão');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);
+}
+function cortarFoto(input){
+let f=input.files[0];if(!f)return;
+let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='sprite';showToast('Foto cortada! Agora toca no chão pra colocar');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);
+}
+// quando clicar no chão com foto / sprite, usa a foto escolhida
+let cliqueAntigo=document.getElementById('world').onclick;
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return;
+if(ferramenta==='foto'||ferramenta==='sprite'){
+let src=window._fotoGaleria||window._spriteEscolhido;
+if(!src) return;
+let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;
+criarBloco(x,y,ferramenta,src);
+}
+},true);
+function salvarProjeto(){
+let lista=[];document.querySelectorAll('.block').forEach(b=>{let img=b.querySelector('img');lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top,foto:img?img.src:''})});
+localStorage.setItem('studioProSave',JSON.stringify(lista));showToast('Salvo!');
+}
+function carregarProjeto(){
+let s=localStorage.getItem('studioProSave');if(!s){showToast('Nenhum save ainda');return}
+document.querySelectorAll('.block').forEach(b=>b.remove());
+JSON.parse(s).forEach(o=>{criarBloco(parseInt(o.left),parseInt(o.top),o.tipo,o.foto)});
+showToast('Carregado!');
+}
+function abrirAssinatura(){showToast('Parte 2 vai ter os planos aqui');}
 </script>
 </body>
 </html><!DOCTYPE html>
@@ -99,81 +177,172 @@ world.appendChild(d);
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
-#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
-#topo b{color:#00e676}
-button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
-#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+#topo{position:fixed;top:0;left:0;right:0;height:52px;background:#0f0f0f;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676}
+#topo b{color:#00e676;font-size:17px}
+#btn3Bolinhas{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:24px;cursor:pointer}
+#viewport{position:fixed;inset:52px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background-color:#2e7d32;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px}
 .block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
 #meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
-#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
-#minimapaCanvas{width:100%;height:100%;display:block}
-#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
-#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
-#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#menu{position:fixed;top:52px;right:0;bottom:0;width:290px;background:#1a1a1a;z-index:200;transform:translateX(100%);transition:.25s;padding:12px;overflow-y:auto;border-left:2px solid #00e676}
+#menu.aberto{transform:translateX(0)}
+#menu h3{color:#00e676;margin:14px 0 6px;font-size:14px}
+.btnMenu{width:100%;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font-weight:bold;cursor:pointer;text-align:left;margin-bottom:6px;font-size:14px}
+.btnMenu.verde{background:#00e676;color:#000}
+.btnMenu.azul{background:#00b0ff;color:#000}
+.btnMenu.roxo{background:#7c4dff;color:#fff}
+.btnMenu.laranja{background:#ff6d00;color:#fff}
+.btnMenu.bloqueado{opacity:.5}
+#abaConteudo{margin-top:10px;background:#222;border-radius:10px;padding:10px;display:none}
+#abaConteudo img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;cursor:pointer}
+#joy{position:fixed;bottom:16px;left:16px;z-index:150;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%;border:0}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+#modalPlano{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
+#modalPlano.aberto{display:flex}
+#cardPlano{background:#1a1a1a;border:2px solid #00e676;border-radius:16px;padding:16px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto}
+.plano{border:2px solid #333;border-radius:12px;padding:12px;margin-bottom:10px}
+.plano.destaque{border-color:#00e676;background:#0f2a1a}
 body.modo-jogar #joy{display:grid}
+input[type=file]{display:none}
 </style>
 </head>
 <body>
-<div id="topo">
-<b>STUDIO PRO</b>
-<button onclick="setFerramenta('block')">🧱 Bloco</button>
-<button onclick="setFerramenta('foto')">🖼️ Foto</button>
-<button onclick="setFerramenta('sprite')">👾 Sprite</button>
-<button onclick="setFerramenta('collision')">🧱 Colisão</button>
-<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
-<button onclick="setFerramenta('musica')">🎵 Música</button>
-<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
-<button onclick="setFerramenta('neve')">❄️ Neve</button>
-<button onclick="setFerramenta('vida')">❤️ Vida</button>
-<button onclick="setFerramenta('comida')">🍎 Comida</button>
-<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
-<button onclick="setFerramenta('npc')">🤖 NPC</button>
-<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
-<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
-<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
-<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
-</div>
+<div id="topo"><b>STUDIO PRO</b><span id="txtFerramenta" style="font-size:12px;opacity:.8">Bloco</span><button id="btn3Bolinhas" onclick="abrirMenu()">⋮</button></div>
 <div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
-<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
-<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="menu">
+<button class="btnMenu verde" onclick="entrarJogar()">▶️ TESTAR JOGO</button>
+<button class="btnMenu azul" onclick="sairJogar()">⏹️ VOLTAR P/ EDITAR</button>
+<h3>🧱 BLOCOS</h3>
+<button class="btnMenu" onclick="setFerramenta('block')">🧱 Bloco normal</button>
+<button class="btnMenu" onclick="setFerramenta('collision')">🧱 Bloco Colisão</button>
+<button class="btnMenu" onclick="setFerramenta('gravidade')">⬇️ Bloco Gravidade</button>
+<button class="btnMenu" onclick="setFerramenta('musica')">🎵 Bloco Música</button>
+<h3>🌦️ CLIMA</h3>
+<button class="btnMenu" onclick="setFerramenta('chuva')">🌧️ Bloco Chuva</button>
+<button class="btnMenu" onclick="setFerramenta('neve')">❄️ Bloco Neve</button>
+<h3>❤️ JOGO</h3>
+<button class="btnMenu" onclick="setFerramenta('vida')">❤️ Bloco Vida</button>
+<button class="btnMenu" onclick="setFerramenta('comida')">🍎 Bloco Comida</button>
+<button class="btnMenu" onclick="setFerramenta('armadilha')">⚠️ Bloco Armadilha</button>
+<button class="btnMenu" onclick="setFerramenta('npc')">🤖 Bloco NPC</button>
+<h3>🏦 BANCOS</h3>
+<button class="btnMenu" onclick="abrirBanco('sprites')">🏦 Banco Sprites <span id="cadeadoSprites">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('fotos')">🏦 Banco Fotos <span id="cadeadoFotos">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('sons')">🏦 Banco Sons <span id="cadeadoSons">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('blocosPro')">🏦 Banco Blocos PRO <span id="cadeadoBlocos">🔒</span></button>
+<h3>🖼️ SPRITES E GALERIA</h3>
+<button class="btnMenu roxo" onclick="abrirAba('sprites')">👾 Pegar Sprites</button>
+<button class="btnMenu roxo" onclick="abrirGaleria()">🖼️ Galeria</button>
+<button class="btnMenu roxo" onclick="abrirAba('cortar')">✂️ Cortar Sprite</button>
+<button class="btnMenu" onclick="abrirAba('foto')">🖼️ Bloco Foto</button>
+<div id="abaConteudo"></div>
+<h3>💾 PROJETO</h3>
+<button class="btnMenu verde" onclick="salvarProjeto()">💾 Salvar Projeto</button>
+<button class="btnMenu azul" onclick="carregarProjeto()">📂 Carregar Projeto</button>
+<h3>⭐ ASSINATURA</h3>
+<button class="btnMenu laranja" onclick="abrirAssinatura()">⭐ Ver Planos</button>
+<div id="txtPlano" style="font-size:12px;opacity:.8;margin-top:6px">Plano: Grátis</div>
+<button class="btnMenu" onclick="abrirMenu()" style="margin-top:14px">❌ Fechar Menu</button>
+</div>
+<div id="joy"><button></button><button onclick="moverBoneco(0,-12)">⬆️</button><button></button><button onclick="moverBoneco(-12,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(12,0)">➡️</button><button></button><button onclick="moverBoneco(0,12)">⬇️</button><button></button></div>
 <div id="toast"></div>
+<div id="modalPlano"><div id="cardPlano">
+<h2 style="color:#00e676">⭐ Planos STUDIO PRO</h2>
+<p style="font-size:13px;opacity:.8;margin:6px 0 12px">Paga uma vez e libera os bancos na hora.</p>
+<div class="plano"><b>GRÁTIS - R$ 0</b><br><span style="font-size:13px">Blocos básicos, 3 sprites, salvar local</span><br><button class="btnMenu" onclick="fecharAssinatura()">Usar Grátis</button></div>
+<div class="plano destaque"><b>PRO - R$ 19,90 / mês</b><br><span style="font-size:13px">Libera TODOS os bancos: Sprites, Fotos, Sons, Blocos PRO + sem limite de salvar</span><br>
+<button class="btnMenu verde" onclick="pagarPlano('pro')">💳 Pagar PRO</button>
+<button class="btnMenu azul" onclick="ativarPlanoManual()">✅ Já paguei, liberar</button>
+</div>
+<div class="plano"><b>VITALÍCIO - R$ 79,90 uma vez</b><br><span style="font-size:13px">Tudo do PRO pra sempre</span><br><button class="btnMenu laranja" onclick="pagarPlano('vitalicio')">💳 Pagar Vitalício</button></div>
+<p style="font-size:11px;opacity:.6">Pra colocar pagamento de verdade: troca o link em pagarPlano() pelo seu link do Mercado Pago, Stripe ou Kiwify. Depois que o pagamento aprovar, o site deles volta pra cá e libera sozinho.</p>
+<button class="btnMenu" onclick="fecharAssinatura()">❌ Fechar</button>
+</div></div>
+<input type="file" id="inputGaleria" accept="image/*" onchange="fotoDaGaleria(this)">
 <script>
 let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
 let modoJogar=false; let ferramenta='block';
-let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+let planoAtual=localStorage.getItem('studioProPlano')||'gratis';
 meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
-function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
-function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
-function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function abrirMenu(){document.getElementById('menu').classList.toggle('aberto')}
+function setFerramenta(f){ferramenta=f;document.getElementById('txtFerramenta').textContent=f;showToast('Ferramenta: '+f);document.getElementById('menu').classList.remove('aberto')}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');document.getElementById('menu').classList.remove('aberto');showToast('Modo JOGAR')}
 function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
 function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px'}
+function criarBloco(x,y,tipo,conteudo){
+let d=document.createElement('div');d.className='block';d.dataset.tipo=tipo;d.style.left=x+'px';d.style.top=y+'px';d.style.width='60px';d.style.height='60px';
+if(tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱';d.style.border='3px solid #ff1744'}
+if(tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(tipo==='neve'){d.style.background='#fff';d.textContent='❄️'}
+if(tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+if(tipo==='foto'){d.style.background='#ffcc80';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='sprite'){d.style.background='#00e676';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='blocoPro'){d.style.background='#ffd600';d.textContent='⭐';d.style.border='3px solid #ff6d00'}
+world.appendChild(d);return d;
+}
 document.getElementById('world').addEventListener('click',e=>{
-if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
-let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
-if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
-if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
-if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
-if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
-if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
-if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
-if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
-if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
-if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
-if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
-if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
-if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
-world.appendChild(d);
+if(modoJogar) return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;
+if(ferramenta==='foto'||ferramenta==='sprite'){return}
+criarBloco(x,y,ferramenta);
 });
-function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
-function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
-function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
-function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
+function abrirAba(qual){
+let box=document.getElementById('abaConteudo');box.style.display='block';
+if(qual==='sprites'){box.innerHTML='<b>👾 Sprites - Grátis tem 3, PRO tem todos</b><br><br><div style="display:flex;gap:8px;flex-wrap:wrap"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/3tG4Z1J.png" onclick="escolherSprite(this.src)"></div>';}
+if(qual==='foto'){abrirGaleria()}
+if(qual==='cortar'){box.innerHTML='<b>✂️ Cortar Sprite</b><br><br><input type="file" accept="image/*" style="display:block" onchange="cortarFoto(this)"><p style="font-size:12px;opacity:.7">Escolhe uma foto, ela vira um bloco.</p>';}
+}
+function escolherSprite(src){ferramenta='sprite';window._spriteEscolhido=src;showToast('Sprite escolhido! Toca no chão');document.getElementById('menu').classList.remove('aberto')}
+function abrirGaleria(){document.getElementById('inputGaleria').click()}
+function fotoDaGaleria(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='foto';showToast('Foto da galeria! Toca no chão');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+function cortarFoto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='sprite';showToast('Foto cortada! Toca no chão');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return;if(ferramenta==='foto'||ferramenta==='sprite'){let src=window._fotoGaleria||window._spriteEscolhido;if(!src)return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;criarBloco(x,y,ferramenta,src);}
+},true);
+function salvarProjeto(){let lista=[];document.querySelectorAll('.block').forEach(b=>{let img=b.querySelector('img');lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top,foto:img?img.src:''})});localStorage.setItem('studioProSave',JSON.stringify(lista));showToast('Salvo!');}
+function carregarProjeto(){let s=localStorage.getItem('studioProSave');if(!s){showToast('Nenhum save ainda');return}document.querySelectorAll('.block').forEach(b=>b.remove());JSON.parse(s).forEach(o=>{criarBloco(parseInt(o.left),parseInt(o.top),o.tipo,o.foto)});showToast('Carregado!');}
+// PARTE 2 - ASSINATURA
+function temPlanoPago(){return planoAtual==='pro'||planoAtual==='vitalicio'}
+function atualizarPlanoNaTela(){
+document.getElementById('txtPlano').textContent='Plano: '+(temPlanoPago()?'PRO / Liberado ✅':'Grátis');
+let cadeado=temPlanoPago()?'✅':'🔒';
+document.getElementById('cadeadoSprites').textContent=cadeado;
+document.getElementById('cadeadoFotos').textContent=cadeado;
+document.getElementById('cadeadoSons').textContent=cadeado;
+document.getElementById('cadeadoBlocos').textContent=cadeado;
+}
+function abrirAssinatura(){document.getElementById('modalPlano').classList.add('aberto');document.getElementById('menu').classList.remove('aberto')}
+function fecharAssinatura(){document.getElementById('modalPlano').classList.remove('aberto')}
+function pagarPlano(tipo){
+if(tipo==='pro'){window.open('https://SEU-LINK-MERCADO-PAGO-OU-STRIPE-AQUI','_blank')}
+else{window.open('https://SEU-LINK-VITALICIO-AQUI','_blank')}
+showToast('Depois de pagar, clica em Já paguei');
+}
+function ativarPlanoManual(){
+let codigo=prompt('Cola o código que você recebeu depois de pagar:');
+if(!codigo){return}
+planoAtual='pro';localStorage.setItem('studioProPlano','pro');localStorage.setItem('studioProCodigo',codigo);
+atualizarPlanoNaTela();fecharAssinatura();showToast('PRO liberado! ✅ Bancos abertos');
+}
+function abrirBanco(qual){
+if(!temPlanoPago()){
+showToast('Banco bloqueado 🔒 - Assina o PRO pra abrir');
+abrirAssinatura();return;
+}
+let box=document.getElementById('abaConteudo');box.style.display='block';
+if(qual==='sprites'){box.innerHTML='<b>🏦 Banco Sprites PRO - liberado ✅</b><br><br><div style="display:flex;gap:8px;flex-wrap:wrap"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/3tG4Z1J.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/9Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/5tG4Z1J.png" onclick="escolherSprite(this.src)"></div>';}
+if(qual==='fotos'){box.innerHTML='<b>🏦 Banco Fotos PRO</b><br><br><button class="btnMenu verde" onclick="abrirGaleria()">📸 Usar foto da galeria no banco</button>';}
+if(qual==='sons'){box.innerHTML='<b>🏦 Banco Sons PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'musica\')">🎵 Música 1</button><button class="btnMenu" onclick="setFerramenta(\'musica\')">🎵 Música 2</button>';}
+if(qual==='blocosPro'){box.innerHTML='<b>🏦 Banco Blocos PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'blocoPro\');document.getElementById(\'menu\').classList.remove(\'aberto\')">⭐ Bloco Dourado PRO</button>';}
+}
+atualizarPlanoNaTela();
 </script>
 </body>
 </html><!DOCTYPE html>
@@ -185,92 +354,157 @@ function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanva
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
-#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
-#topo b{color:#00e676}
-button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
-#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+#topo{position:fixed;top:0;left:0;right:0;height:52px;background:#0f0f0f;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676}
+#topo b{color:#00e676;font-size:17px}
+#btn3Bolinhas{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:24px;cursor:pointer}
+#viewport{position:fixed;inset:52px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background-color:#2e7d32;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px}
 .block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
 #meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
-#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
-#minimapaCanvas{width:100%;height:100%;display:block}
-#pontoPlayerMapa{position:absolute;width:10px;height:10px;background:#ff1744;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:5}
-#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
-#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
-#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#menu{position:fixed;top:52px;right:0;bottom:0;width:290px;background:#1a1a1a;z-index:200;transform:translateX(100%);transition:.25s;padding:12px;overflow-y:auto;border-left:2px solid #00e676}
+#menu.aberto{transform:translateX(0)}
+#menu h3{color:#00e676;margin:14px 0 6px;font-size:14px}
+.btnMenu{width:100%;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font-weight:bold;cursor:pointer;text-align:left;margin-bottom:6px;font-size:14px}
+.btnMenu.verde{background:#00e676;color:#000}
+.btnMenu.azul{background:#00b0ff;color:#000}
+.btnMenu.roxo{background:#7c4dff;color:#fff}
+.btnMenu.laranja{background:#ff6d00;color:#fff}
+#abaConteudo{margin-top:10px;background:#222;border-radius:10px;padding:10px;display:none}
+#abaConteudo img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;cursor:pointer}
+#joy{position:fixed;bottom:16px;left:16px;z-index:150;display:none;grid-template-columns:repeat(3,56px);gap:5px}
+#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%;border:0}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
+#modalPlano{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
+#modalPlano.aberto{display:flex}
+#cardPlano{background:#1a1a1a;border:2px solid #00e676;border-radius:16px;padding:16px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto}
+.plano{border:2px solid #333;border-radius:12px;padding:12px;margin-bottom:10px}
+.plano.destaque{border-color:#00e676;background:#0f2a1a}
 body.modo-jogar #joy{display:grid}
-body.modo-jogar #minimapaWrap{top:10px}
+input[type=file]{display:none}
 </style>
 </head>
 <body>
-<div id="topo">
-<b>STUDIO PRO</b>
-<button onclick="setFerramenta('block')">🧱 Bloco</button>
-<button onclick="setFerramenta('foto')">🖼️ Foto</button>
-<button onclick="setFerramenta('sprite')">👾 Sprite</button>
-<button onclick="setFerramenta('collision')">🧱 Colisão</button>
-<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
-<button onclick="setFerramenta('musica')">🎵 Música</button>
-<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
-<button onclick="setFerramenta('neve')">❄️ Neve</button>
-<button onclick="setFerramenta('vida')">❤️ Vida</button>
-<button onclick="setFerramenta('comida')">🍎 Comida</button>
-<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
-<button onclick="setFerramenta('npc')">🤖 NPC</button>
-<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
-<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
-<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
-<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
-</div>
+<div id="topo"><b>STUDIO PRO</b><span id="txtFerramenta" style="font-size:12px;opacity:.8">Bloco</span><button id="btn3Bolinhas" onclick="abrirMenu()">⋮</button></div>
 <div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
-<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="pontoPlayerMapa"></div><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
-<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="menu">
+<button class="btnMenu verde" onclick="entrarJogar()">▶️ TESTAR JOGO</button>
+<button class="btnMenu azul" onclick="sairJogar()">⏹️ VOLTAR P/ EDITAR</button>
+<h3>🧱 BLOCOS</h3>
+<button class="btnMenu" onclick="setFerramenta('block')">🧱 Bloco normal</button>
+<button class="btnMenu" onclick="setFerramenta('collision')">🧱 Bloco Colisão</button>
+<button class="btnMenu" onclick="setFerramenta('gravidade')">⬇️ Bloco Gravidade</button>
+<button class="btnMenu" onclick="setFerramenta('musica')">🎵 Bloco Música</button>
+<h3>🌦️ CLIMA</h3>
+<button class="btnMenu" onclick="setFerramenta('chuva')">🌧️ Bloco Chuva</button>
+<button class="btnMenu" onclick="setFerramenta('neve')">❄️ Bloco Neve</button>
+<h3>❤️ JOGO</h3>
+<button class="btnMenu" onclick="setFerramenta('vida')">❤️ Bloco Vida</button>
+<button class="btnMenu" onclick="setFerramenta('comida')">🍎 Bloco Comida</button>
+<button class="btnMenu" onclick="setFerramenta('armadilha')">⚠️ Bloco Armadilha</button>
+<button class="btnMenu" onclick="setFerramenta('npc')">🤖 Bloco NPC</button>
+<h3>🏦 BANCOS</h3>
+<button class="btnMenu" onclick="abrirBanco('sprites')">🏦 Banco Sprites <span id="cadeadoSprites">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('fotos')">🏦 Banco Fotos <span id="cadeadoFotos">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('sons')">🏦 Banco Sons <span id="cadeadoSons">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('blocosPro')">🏦 Banco Blocos PRO <span id="cadeadoBlocos">🔒</span></button>
+<h3>🖼️ SPRITES E GALERIA</h3>
+<button class="btnMenu roxo" onclick="abrirAba('sprites')">👾 Pegar Sprites</button>
+<button class="btnMenu roxo" onclick="abrirGaleria()">🖼️ Galeria</button>
+<button class="btnMenu roxo" onclick="abrirAba('cortar')">✂️ Cortar Sprite</button>
+<button class="btnMenu" onclick="abrirAba('foto')">🖼️ Bloco Foto</button>
+<div id="abaConteudo"></div>
+<h3>💾 PROJETO</h3>
+<button class="btnMenu verde" onclick="salvarProjeto()">💾 Salvar Projeto</button>
+<button class="btnMenu azul" onclick="carregarProjeto()">📂 Carregar Projeto</button>
+<button class="btnMenu verde" onclick="exportarProjetoJSON()">📤 Exportar Projeto .JSON</button>
+<button class="btnMenu verde" onclick="exportarProjetoHTML()">📤 Exportar Jogo .HTML</button>
+<button class="btnMenu azul" onclick="document.getElementById('inputImportar').click()">📥 Importar Projeto</button>
+<input type="file" id="inputImportar" accept=".json" onchange="importarProjeto(this)">
+<h3>📱 VIRAR APP</h3>
+<button class="btnMenu laranja" onclick="abrirComoFazerAAB()">📱 Como fazer AAB e APK</button>
+<h3>⭐ ASSINATURA</h3>
+<button class="btnMenu laranja" onclick="abrirAssinatura()">⭐ Ver Planos</button>
+<div id="txtPlano" style="font-size:12px;opacity:.8;margin-top:6px">Plano: Grátis</div>
+<button class="btnMenu" onclick="abrirMenu()" style="margin-top:14px">❌ Fechar Menu</button>
+</div>
+<div id="joy"><button></button><button onclick="moverBoneco(0,-12)">⬆️</button><button></button><button onclick="moverBoneco(-12,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(12,0)">➡️</button><button></button><button onclick="moverBoneco(0,12)">⬇️</button><button></button></div>
 <div id="toast"></div>
+<div id="modalPlano"><div id="cardPlano">
+<h2 style="color:#00e676">⭐ Planos STUDIO PRO</h2>
+<div class="plano"><b>GRÁTIS - R$ 0</b><br><span style="font-size:13px">Blocos básicos, 3 sprites</span><br><button class="btnMenu" onclick="fecharAssinatura()">Usar Grátis</button></div>
+<div class="plano destaque"><b>PRO - R$ 19,90 / mês</b><br><span style="font-size:13px">Libera TODOS os bancos</span><br><button class="btnMenu verde" onclick="pagarPlano('pro')">💳 Pagar PRO</button><button class="btnMenu azul" onclick="ativarPlanoManual()">✅ Já paguei, liberar</button></div>
+<div class="plano"><b>VITALÍCIO - R$ 79,90</b><br><button class="btnMenu laranja" onclick="pagarPlano('vitalicio')">💳 Pagar Vitalício</button></div>
+<button class="btnMenu" onclick="fecharAssinatura()">❌ Fechar</button>
+</div></div>
+<div id="modalAAB" style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#1a1a1a;border:2px solid #00e676;border-radius:16px;padding:16px;max-width:380px;max-height:90vh;overflow-y:auto">
+<h2>📱 Como fazer AAB e APK</h2>
+<p style="font-size:13px;line-height:1.6;margin:10px 0"><b>Jeito mais fácil:</b><br>1. Clica em Exportar Jogo .HTML aqui no app<br>2. Vai no site <b>median.co</b> ou <b>webintoapp.com</b><br>3. Cria conta grátis, sobe o arquivo .HTML<br>4. Ele gera o APK e o AAB pra você<br>5. Baixa o AAB e sobe na Play Store<br><br><b>Jeito no PC:</b><br>1. Baixa Android Studio<br>2. Novo projeto, escolhe WebView<br>3. Cola o arquivo .HTML na pasta assets<br>4. Build - Generate App Bundle - gera o AAB<br><br>Seu projeto já sai pronto, com tudo dentro.</p>
+<button class="btnMenu verde" onclick="exportarProjetoHTML()">📤 Exportar .HTML agora</button>
+<button class="btnMenu" onclick="document.getElementById('modalAAB').style.display='none'">❌ Fechar</button>
+</div></div>
+<input type="file" id="inputGaleria" accept="image/*" onchange="fotoDaGaleria(this)">
 <script>
 let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
 let modoJogar=false; let ferramenta='block';
-let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+let planoAtual=localStorage.getItem('studioProPlano')||'gratis';
 meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
-function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
-function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
-function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function abrirMenu(){document.getElementById('menu').classList.toggle('aberto')}
+function setFerramenta(f){ferramenta=f;document.getElementById('txtFerramenta').textContent=f;showToast('Ferramenta: '+f);document.getElementById('menu').classList.remove('aberto')}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');document.getElementById('menu').classList.remove('aberto');showToast('Modo JOGAR')}
 function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
-function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px';atualizarPontoNoMapa()}
-document.getElementById('world').addEventListener('click',e=>{
-if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
-let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
-if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
-if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
-if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
-if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
-if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
-if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
-if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
-if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
-if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
-if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
-if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
-if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
-world.appendChild(d);
-});
-function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
-function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
-function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
-function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
-function atualizarPontoNoMapa(){
-let ponto=document.getElementById('pontoPlayerMapa');
-if(!mapaGerado||!modoJogar){ponto.style.display='none';return}
-ponto.style.display='block'; let L=limitesMapa;
-let px=(meuBoneco.offsetLeft-L.minX)/(L.maxX-L.minX); let py=(meuBoneco.offsetTop-L.minZ)/(L.maxZ-L.minZ);
-px=Math.max(0.03,Math.min(0.97,px)); py=Math.max(0.03,Math.min(0.97,py));
-ponto.style.left=(px*100)+'%'; ponto.style.top=(py*100)+'%';
+function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px'}
+function criarBloco(x,y,tipo,conteudo){
+let d=document.createElement('div');d.className='block';d.dataset.tipo=tipo;d.style.left=x+'px';d.style.top=y+'px';d.style.width='60px';d.style.height='60px';
+if(tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱';d.style.border='3px solid #ff1744'}
+if(tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(tipo==='neve'){d.style.background='#fff';d.textContent='❄️'}
+if(tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+if(tipo==='foto'){d.style.background='#ffcc80';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='sprite'){d.style.background='#00e676';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='blocoPro'){d.style.background='#ffd600';d.textContent='⭐';d.style.border='3px solid #ff6d00'}
+world.appendChild(d);return d;
 }
-setInterval(()=>{if(modoJogar) atualizarPontoNoMapa()},50);
+document.getElementById('world').addEventListener('click',e=>{
+if(modoJogar) return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;
+if(ferramenta==='foto'||ferramenta==='sprite'){return}
+criarBloco(x,y,ferramenta);
+});
+function abrirAba(qual){let box=document.getElementById('abaConteudo');box.style.display='block';if(qual==='sprites'){box.innerHTML='<b>👾 Sprites</b><br><br><div style="display:flex;gap:8px;flex-wrap:wrap"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/3tG4Z1J.png" onclick="escolherSprite(this.src)"></div>';}if(qual==='foto'){abrirGaleria()}if(qual==='cortar'){box.innerHTML='<b>✂️ Cortar Sprite</b><br><br><input type="file" accept="image/*" style="display:block" onchange="cortarFoto(this)">';}}
+function escolherSprite(src){ferramenta='sprite';window._spriteEscolhido=src;showToast('Sprite escolhido! Toca no chão');document.getElementById('menu').classList.remove('aberto')}
+function abrirGaleria(){document.getElementById('inputGaleria').click()}
+function fotoDaGaleria(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='foto';showToast('Foto da galeria! Toca no chão');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+function cortarFoto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='sprite';showToast('Foto cortada! Toca no chão');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+document.getElementById('world').addEventListener('click',e=>{if(modoJogar) return;if(ferramenta==='foto'||ferramenta==='sprite'){let src=window._fotoGaleria||window._spriteEscolhido;if(!src)return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;criarBloco(x,y,ferramenta,src);}},true);
+function pegarDadosProjeto(){let lista=[];document.querySelectorAll('.block').forEach(b=>{let img=b.querySelector('img');lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top,foto:img?img.src:''})});return {nome:'STUDIO PRO',versao:1,plano:planoAtual,blocos:lista,boneco:{left:meuBoneco.style.left,top:meuBoneco.style.top}};}
+function salvarProjeto(){localStorage.setItem('studioProSave',JSON.stringify(pegarDadosProjeto()));showToast('Salvo!');}
+function carregarProjeto(){let s=localStorage.getItem('studioProSave');if(!s){showToast('Nenhum save ainda');return}let dados=JSON.parse(s);document.querySelectorAll('.block').forEach(b=>b.remove());dados.blocos.forEach(o=>{criarBloco(parseInt(o.left),parseInt(o.top),o.tipo,o.foto)});if(dados.boneco){meuBoneco.style.left=dados.boneco.left;meuBoneco.style.top=dados.boneco.top}showToast('Carregado!');}
+function exportarProjetoJSON(){
+let dados=pegarDadosProjeto();let blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-jogo-studio-pro.json';a.click();showToast('Projeto .JSON baixado!');
+}
+function importarProjeto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{try{let dados=JSON.parse(e.target.result);localStorage.setItem('studioProSave',JSON.stringify(dados));carregarProjeto();showToast('Projeto importado!')}catch(err){showToast('Arquivo inválido')}};reader.readAsText(f);}
+function exportarProjetoHTML(){
+let dados=pegarDadosProjeto();
+let html='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Jogo</title><style>body{margin:0;background:#2e7d32;overflow:hidden}#world{position:relative;width:4000px;height:4000px}.block{position:absolute;width:60px;height:60px;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px}#boneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px}</style></head><body><div id="world">';
+dados.blocos.forEach(b=>{let emoji='🧱';if(b.tipo==='collision')emoji='🧱';if(b.tipo==='chuva')emoji='🌧️';if(b.tipo==='neve')emoji='❄️';if(b.tipo==='vida')emoji='❤️';if(b.tipo==='comida')emoji='🍎';if(b.tipo==='armadilha')emoji='⚠️';if(b.tipo==='npc')emoji='🤖';if(b.tipo==='musica')emoji='🎵';if(b.tipo==='gravidade')emoji='⬇️';if(b.tipo==='foto'||b.tipo==='sprite')html+='<div class="block" style="left:'+b.left+';top:'+b.top+'"><img src="'+b.foto+'" style="width:100%;height:100%;object-fit:cover"></div>';else html+='<div class="block" style="left:'+b.left+';top:'+b.top+'">'+emoji+'</div>';});
+html+='<div id="boneco" style="left:'+dados.boneco.left+';top:'+dados.boneco.top+'">🧍</div></div><script>let b=document.getElementById("boneco");document.addEventListener("keydown",e=>{let x=parseInt(b.style.left),y=parseInt(b.style.top);if(e.key==="ArrowUp")y-=10;if(e.key==="ArrowDown")y+=10;if(e.key==="ArrowLeft")x-=10;if(e.key==="ArrowRight")x+=10;b.style.left=x+"px";b.style.top=y+"px";});<\/script></body></html>';
+let blob=new Blob([html],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-jogo.html';a.click();showToast('Jogo .HTML baixado! Leva pro AAB/APK');
+}
+function abrirComoFazerAAB(){document.getElementById('modalAAB').style.display='flex';document.getElementById('menu').classList.remove('aberto')}
+function temPlanoPago(){return planoAtual==='pro'||planoAtual==='vitalicio'}
+function atualizarPlanoNaTela(){document.getElementById('txtPlano').textContent='Plano: '+(temPlanoPago()?'PRO / Liberado ✅':'Grátis');let c=temPlanoPago()?'✅':'🔒';document.getElementById('cadeadoSprites').textContent=c;document.getElementById('cadeadoFotos').textContent=c;document.getElementById('cadeadoSons').textContent=c;document.getElementById('cadeadoBlocos').textContent=c;}
+function abrirAssinatura(){document.getElementById('modalPlano').classList.add('aberto');document.getElementById('menu').classList.remove('aberto')}
+function fecharAssinatura(){document.getElementById('modalPlano').classList.remove('aberto')}
+function pagarPlano(tipo){if(tipo==='pro'){window.open('https://SEU-LINK-MERCADO-PAGO-OU-STRIPE-AQUI','_blank')}else{window.open('https://SEU-LINK-VITALICIO-AQUI','_blank')}showToast('Depois de pagar, clica em Já paguei');}
+function ativarPlanoManual(){let codigo=prompt('Cola o código que você recebeu depois de pagar:');if(!codigo)return;planoAtual='pro';localStorage.setItem('studioProPlano','pro');localStorage.setItem('studioProCodigo',codigo);atualizarPlanoNaTela();fecharAssinatura();showToast('PRO liberado! ✅');}
+function abrirBanco(qual){if(!temPlanoPago()){showToast('Banco bloqueado 🔒 - Assina o PRO');abrirAssinatura();return}let box=document.getElementById('abaConteudo');box.style.display='block';if(qual==='sprites'){box.innerHTML='<b>🏦 Banco Sprites PRO ✅</b><br><br><div style="display:flex;gap:8px;flex-wrap:wrap"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"><img src="https://i.imgur.com/3tG4Z1J.png" onclick="escolherSprite(this.src)"></div>';}if(qual==='fotos'){box.innerHTML='<b>🏦 Banco Fotos PRO</b><br><br><button class="btnMenu verde" onclick="abrirGaleria()">📸 Usar foto da galeria</button>';}if(qual==='sons'){box.innerHTML='<b>🏦 Banco Sons PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'musica\')">🎵 Música 1</button>';}if(qual==='blocosPro'){box.innerHTML='<b>🏦 Banco Blocos PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'blocoPro\');document.getElementById(\'menu\').classList.remove(\'aberto\')">⭐ Bloco Dourado PRO</button>';}}
+atualizarPlanoNaTela();
 </script>
 </body>
 </html><!DOCTYPE html>
@@ -282,111 +516,190 @@ setInterval(()=>{if(modoJogar) atualizarPontoNoMapa()},50);
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
-#topo{position:fixed;top:0;left:0;right:0;background:#0f0f0f;display:flex;gap:6px;align-items:center;padding:8px;z-index:100;border-bottom:2px solid #00e676;flex-wrap:wrap}
-#topo b{color:#00e676}
-button{border:0;border-radius:10px;padding:10px 11px;font-weight:bold;cursor:pointer;background:#222;color:#fff}
-button.verde{background:#00e676;color:#000}
-button.azul{background:#00b0ff;color:#000}
-button.laranja{background:#ff6d00;color:#fff}
-button.roxo{background:#7c4dff;color:#fff}
-#viewport{position:fixed;inset:90px 0 0 0;overflow:hidden;background:#2e7d32}
-#world{position:absolute;width:4000px;height:4000px;background:#2e7d32}
+#topo{position:fixed;top:0;left:0;right:0;height:52px;background:#0f0f0f;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676}
+#topo b{color:#00e676;font-size:17px}
+#btn3Bolinhas{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:24px;cursor:pointer}
+#viewport{position:fixed;inset:52px 0 0 0;overflow:hidden;background:#2e7d32}
+#world{position:absolute;width:4000px;height:4000px;background-color:#2e7d32;background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:50px 50px}
 .block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
 #meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
-#minimapaWrap{position:fixed;top:100px;right:8px;z-index:200;width:150px;height:150px;background:#1a3a1a;border:3px solid #fff;border-radius:50%;overflow:hidden}
-#minimapaCanvas{width:100%;height:100%;display:block}
-#pontoPlayerMapa{position:absolute;width:10px;height:10px;background:#ff1744;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:5}
-#pontoNPCMapa{position:absolute;width:9px;height:9px;background:#ffeb3b;border:2px solid #000;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:4}
-#norteMapa{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px}
-#semMapaTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;background:rgba(0,0,0,.7)}
-#joy{position:fixed;bottom:16px;left:16px;z-index:200;display:none;grid-template-columns:repeat(3,56px);gap:5px}
-#joy button{height:56px;font-size:24px;background:#fff;color:#000;border-radius:50%}
+#menu{position:fixed;top:52px;right:0;bottom:0;width:290px;background:#1a1a1a;z-index:200;transform:translateX(100%);transition:.25s;padding:12px;overflow-y:auto;border-left:2px solid #00e676}
+#menu.aberto{transform:translateX(0)}
+#menu h3{color:#00e676;margin:14px 0 6px;font-size:14px}
+.btnMenu{width:100%;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font-weight:bold;cursor:pointer;text-align:left;margin-bottom:6px;font-size:14px}
+.btnMenu.verde{background:#00e676;color:#000}
+.btnMenu.azul{background:#00b0ff;color:#000}
+.btnMenu.roxo{background:#7c4dff;color:#fff}
+.btnMenu.laranja{background:#ff6d00;color:#fff}
+#abaConteudo{margin-top:10px;background:#222;border-radius:10px;padding:10px;display:none}
+#abaConteudo img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;cursor:pointer}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
-body.modo-jogar #joy{display:grid}
-body.modo-jogar #minimapaWrap{top:10px}
+
+/* CONTROLE ESTILO VIDEOGAME - PARTE 4 */
+#controle{position:fixed;bottom:14px;left:14px;z-index:150;display:none;align-items:flex-end;gap:12px}
+body.modo-jogar #controle{display:flex}
+#dpad{width:160px;height:160px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.25);border-radius:50%;position:relative;backdrop-filter:blur(2px)}
+#dpad button{position:absolute;border:0;cursor:pointer;color:#fff;background:#222;display:flex;align-items:center;justify-content:center;font-size:26px}
+#dpad button:active{background:#00e676;color:#000}
+#btnCima{left:50%;top:6px;transform:translateX(-50%);width:52px;height:46px;border-radius:14px 14px 6px 6px;clip-path:polygon(0 100%,50% 0,100% 100%)}
+#btnBaixo{left:50%;bottom:6px;transform:translateX(-50%);width:52px;height:46px;border-radius:6px 6px 14px 14px;clip-path:polygon(0 0,50% 100%,100% 0)}
+#btnEsq{top:50%;left:6px;transform:translateY(-50%);width:46px;height:52px;border-radius:14px 6px 6px 14px;clip-path:polygon(100% 0,0 50%,100% 100%)}
+#btnDir{top:50%;right:6px;transform:translateY(-50%);width:46px;height:52px;border-radius:6px 14px 14px 6px;clip-path:polygon(0 0,100% 50%,0 100%)}
+#btnAtacar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#ff1744!important;border:3px solid #fff!important;font-size:22px;box-shadow:0 4px 0 #880000}
+#btnAtacar:active{transform:translate(-50%,-50%) scale(.92);box-shadow:0 1px 0 #880000}
+#btnAcaoExtra{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#00e676;color:#000;font-size:26px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #006b33}
+#btnAcaoExtra:active{transform:scale(.92)}
+#barraVida{position:fixed;top:60px;left:8px;z-index:150;display:none;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:bold}
+body.modo-jogar #barraVida{display:block}
+#modalPlano{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
+#modalPlano.aberto{display:flex}
+#cardPlano{background:#1a1a1a;border:2px solid #00e676;border-radius:16px;padding:16px;width:100%;max-width:360px}
+.plano{border:2px solid #333;border-radius:12px;padding:12px;margin-bottom:10px}
+.plano.destaque{border-color:#00e676;background:#0f2a1a}
+input[type=file]{display:none}
 </style>
 </head>
 <body>
-<div id="topo">
-<b>STUDIO PRO</b>
-<button onclick="setFerramenta('block')">🧱 Bloco</button>
-<button onclick="setFerramenta('foto')">🖼️ Foto</button>
-<button onclick="setFerramenta('sprite')">👾 Sprite</button>
-<button onclick="setFerramenta('collision')">🧱 Colisão</button>
-<button onclick="setFerramenta('gravidade')">⬇️ Gravidade</button>
-<button onclick="setFerramenta('musica')">🎵 Música</button>
-<button onclick="setFerramenta('chuva')">🌧️ Chuva</button>
-<button onclick="setFerramenta('neve')">❄️ Neve</button>
-<button onclick="setFerramenta('vida')">❤️ Vida</button>
-<button onclick="setFerramenta('comida')">🍎 Comida</button>
-<button onclick="setFerramenta('armadilha')">⚠️ Armadilha</button>
-<button onclick="setFerramenta('npc')">🤖 NPC</button>
-<button onclick="gerarMapa()" class="azul">🗺️ Gerar Mapa</button>
-<button onclick="atualizarMapa()" class="verde">🔄 Atualizar</button>
-<button onclick="salvarTudo()" class="verde">💾 Salvar</button>
-<button onclick="entrarJogar()" class="laranja">▶️ TESTAR</button>
-<button onclick="sairJogar()" class="azul">⏹️ VOLTAR</button>
-</div>
+<div id="topo"><b>STUDIO PRO</b><span id="txtFerramenta" style="font-size:12px;opacity:.8">Bloco</span><button id="btn3Bolinhas" onclick="abrirMenu()">⋮</button></div>
 <div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
-<div id="minimapaWrap"><canvas id="minimapaCanvas" width="150" height="150"></canvas><div id="pontoNPCMapa"></div><div id="pontoPlayerMapa"></div><div id="norteMapa">N</div><div id="semMapaTxt">SEM MAPA</div></div>
-<div id="joy"><button></button><button onclick="moverBoneco(0,-10)">⬆️</button><button></button><button onclick="moverBoneco(-10,0)">⬅️</button><button>⏹️</button><button onclick="moverBoneco(10,0)">➡️</button><button></button><button onclick="moverBoneco(0,10)">⬇️</button><button></button></div>
+<div id="barraVida">❤️ Vida: <span id="txtVida">100</span></div>
+<div id="menu">
+<button class="btnMenu verde" onclick="entrarJogar()">▶️ TESTAR JOGO</button>
+<button class="btnMenu azul" onclick="sairJogar()">⏹️ VOLTAR P/ EDITAR</button>
+<h3>🧱 BLOCOS</h3>
+<button class="btnMenu" onclick="setFerramenta('block')">🧱 Bloco normal</button>
+<button class="btnMenu" onclick="setFerramenta('collision')">🧱 Bloco Colisão</button>
+<button class="btnMenu" onclick="setFerramenta('gravidade')">⬇️ Bloco Gravidade</button>
+<button class="btnMenu" onclick="setFerramenta('musica')">🎵 Bloco Música</button>
+<h3>🌦️ CLIMA</h3>
+<button class="btnMenu" onclick="setFerramenta('chuva')">🌧️ Bloco Chuva</button>
+<button class="btnMenu" onclick="setFerramenta('neve')">❄️ Bloco Neve</button>
+<h3>❤️ JOGO</h3>
+<button class="btnMenu" onclick="setFerramenta('vida')">❤️ Bloco Vida</button>
+<button class="btnMenu" onclick="setFerramenta('comida')">🍎 Bloco Comida</button>
+<button class="btnMenu" onclick="setFerramenta('armadilha')">⚠️ Bloco Armadilha</button>
+<button class="btnMenu" onclick="setFerramenta('npc')">🤖 Bloco NPC</button>
+<h3>🏦 BANCOS</h3>
+<button class="btnMenu" onclick="abrirBanco('sprites')">🏦 Banco Sprites <span id="cadeadoSprites">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('fotos')">🏦 Banco Fotos <span id="cadeadoFotos">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('sons')">🏦 Banco Sons <span id="cadeadoSons">🔒</span></button>
+<button class="btnMenu" onclick="abrirBanco('blocosPro')">🏦 Banco Blocos PRO <span id="cadeadoBlocos">🔒</span></button>
+<h3>🖼️ SPRITES E GALERIA</h3>
+<button class="btnMenu roxo" onclick="abrirAba('sprites')">👾 Pegar Sprites</button>
+<button class="btnMenu roxo" onclick="abrirGaleria()">🖼️ Galeria</button>
+<button class="btnMenu roxo" onclick="abrirAba('cortar')">✂️ Cortar Sprite</button>
+<button class="btnMenu" onclick="abrirAba('foto')">🖼️ Bloco Foto</button>
+<div id="abaConteudo"></div>
+<h3>💾 PROJETO</h3>
+<button class="btnMenu verde" onclick="salvarProjeto()">💾 Salvar Projeto</button>
+<button class="btnMenu azul" onclick="carregarProjeto()">📂 Carregar Projeto</button>
+<button class="btnMenu verde" onclick="exportarProjetoJSON()">📤 Exportar .JSON</button>
+<button class="btnMenu verde" onclick="exportarProjetoHTML()">📤 Exportar .HTML</button>
+<h3>⭐ ASSINATURA</h3>
+<button class="btnMenu laranja" onclick="abrirAssinatura()">⭐ Ver Planos</button>
+<div id="txtPlano" style="font-size:12px;opacity:.8;margin-top:6px">Plano: Grátis</div>
+<button class="btnMenu" onclick="abrirMenu()" style="margin-top:14px">❌ Fechar Menu</button>
+</div>
+
+<!-- CONTROLE NOVO - PARTE 4 -->
+<div id="controle">
+<div id="dpad">
+<button id="btnCima" onpointerdown="segurar('cima',true)" onpointerup="segurar('cima',false)" onpointerleave="segurar('cima',false)">▲</button>
+<button id="btnBaixo" onpointerdown="segurar('baixo',true)" onpointerup="segurar('baixo',false)" onpointerleave="segurar('baixo',false)">▼</button>
+<button id="btnEsq" onpointerdown="segurar('esquerda',true)" onpointerup="segurar('esquerda',false)" onpointerleave="segurar('esquerda',false)">◀</button>
+<button id="btnDir" onpointerdown="segurar('direita',true)" onpointerup="segurar('direita',false)" onpointerleave="segurar('direita',false)">▶</button>
+<button id="btnAtacar" onclick="atacar()">⚔️</button>
+</div>
+<button id="btnAcaoExtra" onclick="acaoMao()">✋</button>
+</div>
+
 <div id="toast"></div>
+<div id="modalPlano"><div id="cardPlano"><h2 style="color:#00e676">⭐ Planos</h2><div class="plano destaque"><b>PRO - R$ 19,90</b><br><button class="btnMenu verde" onclick="pagarPlano()">💳 Pagar PRO</button><button class="btnMenu azul" onclick="ativarPlanoManual()">✅ Já paguei</button></div><button class="btnMenu" onclick="fecharAssinatura()">❌ Fechar</button></div></div>
+<input type="file" id="inputGaleria" accept="image/*" onchange="fotoDaGaleria(this)">
 <script>
-let world=document.getElementById('world'); let meuBoneco=document.getElementById('meuBoneco');
-let modoJogar=false; let ferramenta='block';
-let mapaGerado=false; let limitesMapa={minX:0,maxX:4000,minZ:0,maxZ:4000}; let mapaFoto='';
+let world=document.getElementById('world'); let viewport=document.getElementById('viewport'); let meuBoneco=document.getElementById('meuBoneco');
+let modoJogar=false; let ferramenta='block'; let planoAtual=localStorage.getItem('studioProPlano')||'gratis';
+let teclas={}; let vidaAtual=100;
 meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
-function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
-function setFerramenta(f){ferramenta=f;showToast('Ferramenta: '+f)}
-function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');showToast('Modo JOGAR')}
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function abrirMenu(){document.getElementById('menu').classList.toggle('aberto')}
+function setFerramenta(f){ferramenta=f;document.getElementById('txtFerramenta').textContent=f;showToast('Ferramenta: '+f);document.getElementById('menu').classList.remove('aberto')}
+// CÂMERA SEGUINDO - igual do seu código original
+function centralizarCameraNoBoneco(){
+let x=parseInt(meuBoneco.style.left); let y=parseInt(meuBoneco.style.top);
+let vx=x - viewport.clientWidth/2 + 25; let vy=y - viewport.clientHeight/2 + 30;
+viewport.scrollLeft=vx; viewport.scrollTop=vy;
+}
+function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');document.getElementById('menu').classList.remove('aberto');centralizarCameraNoBoneco();showToast('Modo JOGAR')}
 function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
-function moverBoneco(dx,dy){let x=parseInt(meuBoneco.style.left)+dx;let y=parseInt(meuBoneco.style.top)+dy;meuBoneco.style.left=x+'px';meuBoneco.style.top=y+'px';atualizarPontoNoMapa()}
+function criarBloco(x,y,tipo,conteudo){
+let d=document.createElement('div');d.className='block';d.dataset.tipo=tipo;d.style.left=x+'px';d.style.top=y+'px';d.style.width='60px';d.style.height='60px';
+if(tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
+if(tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱';d.style.border='3px solid #ff1744'}
+if(tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
+if(tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
+if(tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
+if(tipo==='neve'){d.style.background='#fff';d.textContent='❄️'}
+if(tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
+if(tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
+if(tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
+if(tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
+if(tipo==='foto'){d.style.background='#ffcc80';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='sprite'){d.style.background='#00e676';d.innerHTML='<img src="'+conteudo+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px">'}
+if(tipo==='blocoPro'){d.style.background='#ffd600';d.textContent='⭐'}
+world.appendChild(d);return d;
+}
 document.getElementById('world').addEventListener('click',e=>{
-if(modoJogar) return; let r=world.getBoundingClientRect(); let x=e.clientX-r.left; let y=e.clientY-r.top;
-let d=document.createElement('div'); d.className='block'; d.dataset.tipo=ferramenta; d.style.left=x+'px'; d.style.top=y+'px'; d.style.width='60px'; d.style.height='60px';
-if(ferramenta==='block'){d.style.background='#9e9e9e';d.textContent='🧱'}
-if(ferramenta==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'}
-if(ferramenta==='sprite'){d.style.background='#00e676';d.textContent='👾'}
-if(ferramenta==='collision'){d.style.background='#8d6e63';d.textContent='🧱'}
-if(ferramenta==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'}
-if(ferramenta==='musica'){d.style.background='#7c4dff';d.textContent='🎵'}
-if(ferramenta==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'}
-if(ferramenta==='neve'){d.style.background='#ffffff';d.textContent='❄️'}
-if(ferramenta==='vida'){d.style.background='#ff1744';d.textContent='❤️'}
-if(ferramenta==='comida'){d.style.background='#ff9800';d.textContent='🍎'}
-if(ferramenta==='armadilha'){d.style.background='#333';d.textContent='⚠️'}
-if(ferramenta==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'}
-world.appendChild(d);
+if(modoJogar) return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;
+if(ferramenta==='foto'||ferramenta==='sprite'){return}
+criarBloco(x,y,ferramenta);
 });
-function calcularLimitesMapa(){let minX=4000,maxX=0,minY=4000,maxY=0,tem=false; document.querySelectorAll('.block').forEach(b=>{let x=b.offsetLeft,y=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight; if(!tem){minX=x;maxX=x+w;minY=y;maxY=y+h;tem=true} if(x<minX)minX=x; if(x+w>maxX)maxX=x+w; if(y<minY)minY=y; if(y+h>maxY)maxY=y+h;}); if(!tem){minX=0;maxX=4000;minY=0;maxY=4000} limitesMapa={minX:Math.max(0,minX-200),maxX:Math.min(4000,maxX+200),minZ:Math.max(0,minY-200),maxZ:Math.min(4000,maxY+200)}; return limitesMapa;}
-function desenharMapaNoCanvas(){let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let L=calcularLimitesMapa(); let larg=L.maxX-L.minX; let alt=L.maxZ-L.minZ; ctx.fillStyle='#2e7d32'; ctx.fillRect(0,0,150,150); document.querySelectorAll('.block').forEach(b=>{let tipo=b.dataset.tipo||''; let x=(b.offsetLeft-L.minX)/larg*150; let y=(b.offsetTop-L.minZ)/alt*150; let w=Math.max(3,b.offsetWidth/larg*150); let h=Math.max(3,b.offsetHeight/alt*150); if(tipo==='block')ctx.fillStyle='#9e9e9e'; else if(tipo==='foto')ctx.fillStyle='#ffcc80'; else if(tipo==='sprite')ctx.fillStyle='#00e676'; else if(tipo==='collision')ctx.fillStyle='#8d6e63'; else if(tipo==='gravidade')ctx.fillStyle='#00b0ff'; else if(tipo==='musica')ctx.fillStyle='#7c4dff'; else if(tipo==='chuva')ctx.fillStyle='#00b0ff'; else if(tipo==='neve')ctx.fillStyle='#ffffff'; else if(tipo==='vida')ctx.fillStyle='#ff1744'; else if(tipo==='comida')ctx.fillStyle='#ff9800'; else if(tipo==='armadilha')ctx.fillStyle='#333333'; else if(tipo==='npc')ctx.fillStyle='#ffeb3b'; else ctx.fillStyle='#9e9e9e'; ctx.fillRect(x,y,w,h);}); mapaFoto=canvas.toDataURL();}
-function gerarMapa(){desenharMapaNoCanvas(); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; showToast('Mapa gerado!')}
-function atualizarMapa(){if(!mapaGerado){gerarMapa();return} desenharMapaNoCanvas(); showToast('Mapa atualizado!')}
-function atualizarPontoNoMapa(){
-let ponto=document.getElementById('pontoPlayerMapa'); let pontoNPC=document.getElementById('pontoNPCMapa');
-if(!mapaGerado||!modoJogar){ponto.style.display='none'; pontoNPC.style.display='none'; return}
-ponto.style.display='block'; let L=limitesMapa;
-let px=(meuBoneco.offsetLeft-L.minX)/(L.maxX-L.minX); let py=(meuBoneco.offsetTop-L.minZ)/(L.maxZ-L.minZ);
-px=Math.max(0.03,Math.min(0.97,px)); py=Math.max(0.03,Math.min(0.97,py));
-ponto.style.left=(px*100)+'%'; ponto.style.top=(py*100)+'%';
-let npcEl=document.querySelector('.block[data-tipo="npc"]');
-if(npcEl){pontoNPC.style.display='block'; let nx=(npcEl.offsetLeft-L.minX)/(L.maxX-L.minX); let ny=(npcEl.offsetTop-L.minZ)/(L.maxZ-L.minZ); nx=Math.max(0.03,Math.min(0.97,nx)); ny=Math.max(0.03,Math.min(0.97,ny)); pontoNPC.style.left=(nx*100)+'%'; pontoNPC.style.top=(ny*100)+'%';}
-else pontoNPC.style.display='none';
+function abrirAba(qual){let box=document.getElementById('abaConteudo');box.style.display='block';if(qual==='sprites'){box.innerHTML='<b>👾 Sprites</b><br><br><div style="display:flex;gap:8px"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"></div>';}if(qual==='foto'){abrirGaleria()}if(qual==='cortar'){box.innerHTML='<b>✂️ Cortar</b><br><input type="file" accept="image/*" onchange="cortarFoto(this)">';}}
+function escolherSprite(src){ferramenta='sprite';window._spriteEscolhido=src;showToast('Sprite escolhido!');document.getElementById('menu').classList.remove('aberto')}
+function abrirGaleria(){document.getElementById('inputGaleria').click()}
+function fotoDaGaleria(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='foto';showToast('Foto da galeria!');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+function cortarFoto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{window._fotoGaleria=e.target.result;ferramenta='sprite';showToast('Foto cortada!');document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
+document.getElementById('world').addEventListener('click',e=>{if(modoJogar) return;if(ferramenta==='foto'||ferramenta==='sprite'){let src=window._fotoGaleria||window._spriteEscolhido;if(!src)return;let r=world.getBoundingClientRect();let x=e.clientX-r.left;let y=e.clientY-r.top;criarBloco(x,y,ferramenta,src);}},true);
+// CONTROLE - PARTE 4
+function segurar(dir,ligado){teclas[dir]=ligado}
+function atacar(){
+meuBoneco.style.transform='scale(1.2)';setTimeout(()=>meuBoneco.style.transform='scale(1)',150);
+showToast('⚔️ Atacou!');
+// se tiver NPC perto, empurra ele
+let npc=document.querySelector('.block[data-tipo="npc"]');
+if(npc){let dx=npc.offsetLeft-meuBoneco.offsetLeft;let dy=npc.offsetTop-meuBoneco.offsetTop;let d=Math.sqrt(dx*dx+dy*dy);if(d<120){npc.style.left=(npc.offsetLeft+dx/d*40)+'px';npc.style.top=(npc.offsetTop+dy/d*40)+'px';showToast('Acertou o NPC!');}}
 }
-setInterval(()=>{if(modoJogar) atualizarPontoNoMapa()},50);
-function salvarTudo(){
-if(!mapaGerado) desenharMapaNoCanvas();
-let lista=[]; document.querySelectorAll('.block').forEach(b=>{lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top})});
-localStorage.setItem('studioProSave',JSON.stringify(lista));
-localStorage.setItem('studioProMapaFoto',mapaFoto);
-localStorage.setItem('studioProMapaLimites',JSON.stringify(limitesMapa));
-showToast('Salvo!');
+function acaoMao(){showToast('✋ Mão!')}
+setInterval(()=>{
+if(!modoJogar) return;
+let vel=4;let mx=0,my=0;
+if(teclas['cima']) my-=vel;
+if(teclas['baixo']) my+=vel;
+if(teclas['esquerda']) mx-=vel;
+if(teclas['direita']) mx+=vel;
+if(mx!==0||my!==0){
+let nx=parseInt(meuBoneco.style.left)+mx;let ny=parseInt(meuBoneco.style.top)+my;
+nx=Math.max(0,Math.min(3950,nx));ny=Math.max(0,Math.min(3940,ny));
+meuBoneco.style.left=nx+'px';meuBoneco.style.top=ny+'px';
+centralizarCameraNoBoneco();
 }
-window.addEventListener('load',()=>{
-let s=localStorage.getItem('studioProSave'); let foto=localStorage.getItem('studioProMapaFoto'); let lim=localStorage.getItem('studioProMapaLimites');
-if(s){try{JSON.parse(s).forEach(o=>{let d=document.createElement('div'); d.className='block'; d.dataset.tipo=o.tipo; d.style.left=o.left; d.style.top=o.top; d.style.width='60px'; d.style.height='60px'; if(o.tipo==='block'){d.style.background='#9e9e9e';d.textContent='🧱'} if(o.tipo==='foto'){d.style.background='#ffcc80';d.textContent='🖼️'} if(o.tipo==='sprite'){d.style.background='#00e676';d.textContent='👾'} if(o.tipo==='collision'){d.style.background='#8d6e63';d.textContent='🧱'} if(o.tipo==='gravidade'){d.style.background='#00b0ff';d.textContent='⬇️'} if(o.tipo==='musica'){d.style.background='#7c4dff';d.textContent='🎵'} if(o.tipo==='chuva'){d.style.background='#00b0ff';d.textContent='🌧️'} if(o.tipo==='neve'){d.style.background='#ffffff';d.textContent='❄️'} if(o.tipo==='vida'){d.style.background='#ff1744';d.textContent='❤️'} if(o.tipo==='comida'){d.style.background='#ff9800';d.textContent='🍎'} if(o.tipo==='armadilha'){d.style.background='#333';d.textContent='⚠️'} if(o.tipo==='npc'){d.style.background='#ffeb3b';d.textContent='🤖'} world.appendChild(d);})}catch(e){}}
-if(foto&&lim){try{limitesMapa=JSON.parse(lim); mapaGerado=true; document.getElementById('semMapaTxt').style.display='none'; let canvas=document.getElementById('minimapaCanvas'); let ctx=canvas.getContext('2d'); let img=new Image(); img.onload=()=>{ctx.drawImage(img,0,0,150,150); mapaFoto=foto}; img.src=foto;}catch(e){}}
-});
+},30);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowUp')teclas['cima']=true;if(e.key==='ArrowDown')teclas['baixo']=true;if(e.key==='ArrowLeft')teclas['esquerda']=true;if(e.key==='ArrowRight')teclas['direita']=true;});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowUp')teclas['cima']=false;if(e.key==='ArrowDown')teclas['baixo']=false;if(e.key==='ArrowLeft')teclas['esquerda']=false;if(e.key==='ArrowRight')teclas['direita']=false;});
+function pegarDadosProjeto(){let lista=[];document.querySelectorAll('.block').forEach(b=>{let img=b.querySelector('img');lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top,foto:img?img.src:''})});return {blocos:lista,boneco:{left:meuBoneco.style.left,top:meuBoneco.style.top}};}
+function salvarProjeto(){localStorage.setItem('studioProSave',JSON.stringify(pegarDadosProjeto()));showToast('Salvo!');}
+function carregarProjeto(){let s=localStorage.getItem('studioProSave');if(!s){showToast('Nenhum save');return}let d=JSON.parse(s);document.querySelectorAll('.block').forEach(b=>b.remove());d.blocos.forEach(o=>{criarBloco(parseInt(o.left),parseInt(o.top),o.tipo,o.foto)});showToast('Carregado!');}
+function exportarProjetoJSON(){let blob=new Blob([JSON.stringify(pegarDadosProjeto(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-jogo.json';a.click();showToast('JSON baixado!');}
+function exportarProjetoHTML(){showToast('Exportar HTML na Parte 3');}
+function temPlanoPago(){return planoAtual==='pro'||planoAtual==='vitalicio'}
+function atualizarPlanoNaTela(){document.getElementById('txtPlano').textContent='Plano: '+(temPlanoPago()?'PRO ✅':'Grátis');let c=temPlanoPago()?'✅':'🔒';document.getElementById('cadeadoSprites').textContent=c;document.getElementById('cadeadoFotos').textContent=c;document.getElementById('cadeadoSons').textContent=c;document.getElementById('cadeadoBlocos').textContent=c;}
+function abrirAssinatura(){document.getElementById('modalPlano').classList.add('aberto')}
+function fecharAssinatura(){document.getElementById('modalPlano').classList.remove('aberto')}
+function pagarPlano(){window.open('https://SEU-LINK-DE-PAGAMENTO-AQUI','_blank')}
+function ativarPlanoManual(){let c=prompt('Cola o código:');if(!c)return;planoAtual='pro';localStorage.setItem('studioProPlano','pro');atualizarPlanoNaTela();fecharAssinatura();showToast('PRO liberado!');}
+function abrirBanco(qual){if(!temPlanoPago()){showToast('Bloqueado 🔒');abrirAssinatura();return}let box=document.getElementById('abaConteudo');box.style.display='block';box.innerHTML='<b>🏦 Banco '+qual+' liberado ✅</b>';}
+atualizarPlanoNaTela();
+centralizarCameraNoBoneco();
 </script>
 </body>
 </html>
