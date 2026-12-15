@@ -1,192 +1,119 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STUDIO PRO</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial;background:#111;color:#fff;overflow:hidden}
-#topo{position:fixed;top:0;left:0;right:0;height:52px;background:#0f0f0f;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:100;border-bottom:2px solid #00e676}
-#topo b{color:#00e676;font-size:17px}
-#btn3Bolinhas{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#222;color:#fff;font-size:24px;cursor:pointer}
-#viewport{position:fixed;inset:52px 0 0 0;overflow:auto;background:#1a1a1a;cursor:grab}
-#viewport.arrastando{cursor:grabbing}
-#world{position:relative;width:4000px;height:4000px;background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:50px 50px;transform-origin:0 0}
-.block{position:absolute;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:move;touch-action:none}
-.block img{width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none}
-.btnLixeira{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#ff1744;color:#fff;font-size:13px;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center}
-.btnMover{position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#00b0ff;color:#fff;font-size:13px;z-index:5;display:flex;align-items:center;justify-content:center}
-.alcaEsticar{position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#00e676;border:2px solid #fff;border-radius:4px;cursor:nwse-resize;z-index:5}
-#meuBoneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;z-index:10;display:flex;align-items:center;justify-content:center;font-size:28px}
-#menu{position:fixed;top:52px;right:0;bottom:0;width:290px;background:#1a1a1a;z-index:200;transform:translateX(100%);transition:.25s;padding:12px;overflow-y:auto;border-left:2px solid #00e676}
-#menu.aberto{transform:translateX(0)}
-#menu h3{color:#00e676;margin:14px 0 6px;font-size:14px}
-.btnMenu{width:100%;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font-weight:bold;cursor:pointer;text-align:left;margin-bottom:6px;font-size:14px}
-.btnMenu.verde{background:#00e676;color:#000}
-.btnMenu.azul{background:#00b0ff;color:#000}
-.btnMenu.roxo{background:#7c4dff;color:#fff}
-.btnMenu.laranja{background:#ff6d00;color:#fff}
-#abaConteudo{margin-top:10px;background:#222;border-radius:10px;padding:10px;display:none}
-#abaConteudo img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;cursor:pointer}
-#zoomBar{position:fixed;top:60px;left:8px;z-index:150;display:flex;gap:6px;background:rgba(0,0,0,.7);padding:6px;border-radius:12px;align-items:center}
-#zoomBar button{width:36px;height:36px;border-radius:50%;border:0;background:#222;color:#fff;font-size:20px;font-weight:bold;cursor:pointer}
-#zoomBar span{font-size:12px;font-weight:bold;min-width:38px;text-align:center}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:10px 16px;border-radius:20px;font-weight:bold;display:none;z-index:300}
-#controle{position:fixed;bottom:14px;left:14px;z-index:150;display:none;align-items:flex-end;gap:12px}
-body.modo-jogar #controle{display:flex}
-body.modo-jogar #zoomBar{display:none}
-#dpad{width:160px;height:160px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.25);border-radius:50%;position:relative}
-#dpad button{position:absolute;border:0;cursor:pointer;color:#fff;background:#222;display:flex;align-items:center;justify-content:center;font-size:26px}
-#dpad button:active{background:#00e676;color:#000}
-#btnCima{left:50%;top:6px;transform:translateX(-50%);width:52px;height:46px;border-radius:14px 14px 6px 6px;clip-path:polygon(0 100%,50% 0,100% 100%)}
-#btnBaixo{left:50%;bottom:6px;transform:translateX(-50%);width:52px;height:46px;border-radius:6px 6px 14px 14px;clip-path:polygon(0 0,50% 100%,100% 0)}
-#btnEsq{top:50%;left:6px;transform:translateY(-50%);width:46px;height:52px;border-radius:14px 6px 6px 14px;clip-path:polygon(100% 0,0 50%,100% 100%)}
-#btnDir{top:50%;right:6px;transform:translateY(-50%);width:46px;height:52px;border-radius:6px 14px 14px 6px;clip-path:polygon(0 0,100% 50%,0 100%)}
-#btnAtacar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#ff1744!important;border:3px solid #fff!important;font-size:22px}
-#btnAcaoExtra{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#00e676;color:#000;font-size:26px;cursor:pointer}
-#modalPlano,#modalAAB{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
-#modalPlano.aberto,#modalAAB.aberto{display:flex}
-#cardPlano,#cardAAB{background:#1a1a1a;border:2px solid #00e676;border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow-y:auto}
-.plano{border:2px solid #333;border-radius:12px;padding:12px;margin-bottom:10px}
-.plano.destaque{border-color:#00e676;background:#0f2a1a}
-input[type=file]{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inglês Fácil Pro</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background-color: #FFF7ED; color: #1F2937; }
+    .container { max-width: 500px; margin: 0 auto; padding-bottom: 40px; }
+
+    /* Topo e Streak */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .brand { text-align: left; }
+    h1 { color: #EA580C; font-size: 24px; margin: 0; letter-spacing: 1px; }
+    .subtitle { color: #9A3412; font-size: 11px; font-weight: 700; }
+    .streak-badge { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #B45309; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; }
+
+    /* Botão Violão */
+    .music-toggle { width: 100%; margin-bottom: 12px; background: #FFEDD5; border: 1.5px solid #FDBA74; color: #9A3412; font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 14px; border-radius: 12px; }
+
+    /* Abas de Navegação Principais */
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #FED7AA; padding: 5px; border-radius: 14px; }
+    .nav-btn { background: transparent; border: none; padding: 10px 4px; border-radius: 10px; font-size: 12px; font-weight: 800; color: #9A3412; cursor: pointer; transition: 0.2s; }
+    .nav-btn.active { background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234,88,12,0.3); }
+
+    /* Palavra do Dia */
+    .wod-card { background: linear-gradient(135deg, #EA580C, #C2410C); color: #FFFFFF; border-radius: 15px; padding: 14px 16px; margin-bottom: 14px; text-align: left; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25); }
+    .wod-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; font-weight: 700; }
+    .wod-main { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .wod-en { font-size: 19px; font-weight: 800; }
+    .wod-pt { font-size: 13px; opacity: 0.95; margin-top: 2px; }
+    .wod-speak { background: rgba(255,255,255,0.2); border: none; color: #FFFFFF; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+    /* Busca e Tradução */
+    input[type="text"] { width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; border: 2px solid #FDBA74; outline: none; background: #FFFFFF; margin-bottom: 10px; }
+    input[type="text"]:focus { border-color: #EA580C; }
+    .btn-primary { width: 100%; padding: 14px; font-size: 15px; font-weight: bold; color: #FFFFFF; background-color: #EA580C; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 3px 6px rgba(234, 88, 12, 0.25); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; }
+    .result-box { margin-top: 14px; padding: 16px; background: #FFFFFF; border: 2px solid #EA580C; border-radius: 15px; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .searched-word { color: #4B5563; font-style: italic; font-size: 14px; text-align: left; }
+    .btn-fav { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #B45309; padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .translation-text { color: #9A3412; font-size: 20px; font-weight: bold; margin: 8px 0 14px; }
+    .voice-buttons { display: flex; gap: 8px; justify-content: center; }
+    .btn-speak-en { flex: 1; background-color: #16A34A; color: #FFFFFF; border: none; padding: 12px 10px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+    .btn-speak-pt { flex: 1; background-color: #2563EB; color: #FFFFFF; border: none; padding: 12px 10px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+
+    /* Categorias de Frases */
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin: 14px 0 10px; }
+    .cat-pill { background: #FFFFFF; border: 1.5px solid #FDBA74; color: #9A3412; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: #9A3412; color: #FFFFFF; border-color: #9A3412; }
+
+    /* Cards de Frases */
+    .phrases-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .phrase-card { background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .phrase-info { flex: 1; cursor: pointer; }
+    .phrase-pt { font-weight: 700; color: #1F2937; font-size: 14px; }
+    .phrase-en { color: #EA580C; font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .card-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 7px 9px; font-size: 15px; cursor: pointer; }
+
+    /* Quiz e Verbos Desbloqueados */
+    .quiz-box { background: #FFFFFF; border: 2px solid #EA580C; border-radius: 15px; padding: 18px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .quiz-score { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #9A3412; margin-bottom: 14px; background: #FFEDD5; padding: 8px 12px; border-radius: 10px; }
+    .quiz-question { font-size: 18px; font-weight: 800; color: #1F2937; margin-bottom: 16px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #FED7AA; background: #FFF7ED; color: #1F2937; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .quiz-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #15803D; }
+    .quiz-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #B91C1C; }
+    .quiz-feedback { margin-top: 12px; font-weight: 800; font-size: 14px; min-height: 20px; }
+    .verbos-box { margin-top: 16px; background: #FFFFFF; border: 2px solid #FDBA74; border-radius: 15px; padding: 16px; text-align: left; }
+    .verbos-title { font-size: 15px; font-weight: 800; color: #9A3412; margin-bottom: 4px; }
+    .verbos-sub { font-size: 12px; color: #6B7280; margin-bottom: 12px; }
+    .verbo-card { background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .verbo-card.locked { background: #F3F4F6; border-color: #D1D5DB; opacity: 0.85; }
+    .verbo-header { font-weight: 800; font-size: 14px; color: #EA580C; margin-bottom: 4px; }
+    .verbo-card.locked .verbo-header { color: #4B5563; }
+    .verbo-texto { font-size: 13px; color: #1F2937; line-height: 1.45; }
+
+    /* Tela de Bloqueio / Assinatura */
+    .blocked-box { background: #FFFFFF; border: 2px solid #EA580C; color: #1F2937; padding: 22px 18px; border-radius: 15px; display: none; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .blocked-title { color: #DC2626; font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+    .blocked-desc { font-size: 14px; color: #4B5563; margin-bottom: 18px; line-height: 1.4; }
+    .btn-restore { margin-top: 10px; width: 100%; padding: 12px; font-size: 13px; font-weight: bold; color: #9A3412; background: #FFEDD5; border: 1px solid #FDBA74; border-radius: 10px; cursor: pointer; }
+    .empty-msg { text-align: center; color: #6B7280; font-size: 14px; padding: 24px 10px; background: #FFFFFF; border-radius: 12px; border: 1px dashed #FDBA74; }
+
+    /* Rodapé Legal e Modal (Política de Privacidade, Termos e Direitos) */
+    .legal-footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid #FED7AA; text-align: center; font-size: 11px; color: #6B7280; line-height: 1.6; }
+    .legal-link { color: #9A3412; font-weight: 700; text-decoration: underline; background: none; border: none; padding: 0 4px; font-size: 11px; cursor: pointer; }
+    .legal-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; padding: 16px; overflow-y: auto; }
+    .legal-modal-box { background: #FFFFFF; max-width: 480px; margin: 20px auto; border-radius: 15px; padding: 18px; border: 2px solid #EA580C; text-align: left; }
+    .legal-modal-title { font-size: 16px; font-weight: 800; color: #EA580C; margin-bottom: 10px; }
+    .legal-modal-body { font-size: 13px; color: #374151; line-height: 1.5; max-height: 60vh; overflow-y: auto; }
+  </style>
 </head>
 <body>
-<div id="topo"><b>STUDIO PRO</b><span id="txtFerramenta" style="font-size:12px;opacity:.8">Bloco</span><button id="btn3Bolinhas" onclick="abrirMenu()">⋮</button></div>
-<div id="viewport"><div id="world"><div id="meuBoneco">🧍</div></div></div>
-<div id="zoomBar"><button onclick="mudarZoom(-0.2)">-</button><span id="txtZoom">100%</span><button onclick="mudarZoom(0.2)">+</button><button onclick="resetarZoom()" style="width:auto;padding:0 10px;font-size:12px">Reset</button></div>
-<div id="menu">
-<button class="btnMenu verde" onclick="entrarJogar()">▶️ TESTAR JOGO</button>
-<button class="btnMenu azul" onclick="sairJogar()">⏹️ VOLTAR P/ EDITAR</button>
-<h3>🧱 BLOCOS</h3>
-<button class="btnMenu" onclick="setFerramenta('block')">🧱 Bloco normal</button>
-<button class="btnMenu" onclick="setFerramenta('collision')">🧱 Bloco Colisão</button>
-<button class="btnMenu" onclick="setFerramenta('gravidade')">⬇️ Bloco Gravidade</button>
-<button class="btnMenu" onclick="setFerramenta('musica')">🎵 Bloco Música</button>
-<h3>🌦️ CLIMA</h3>
-<button class="btnMenu" onclick="setFerramenta('chuva')">🌧️ Bloco Chuva</button>
-<button class="btnMenu" onclick="setFerramenta('neve')">❄️ Bloco Neve</button>
-<h3>❤️ JOGO</h3>
-<button class="btnMenu" onclick="setFerramenta('vida')">❤️ Bloco Vida</button>
-<button class="btnMenu" onclick="setFerramenta('comida')">🍎 Bloco Comida</button>
-<button class="btnMenu" onclick="setFerramenta('armadilha')">⚠️ Bloco Armadilha</button>
-<button class="btnMenu" onclick="setFerramenta('npc')">🤖 Bloco NPC</button>
-<h3>🏦 BANCOS</h3>
-<button class="btnMenu" onclick="abrirBanco('sprites')">🏦 Banco Sprites <span id="cadeadoSprites">🔒</span></button>
-<button class="btnMenu" onclick="abrirBanco('fotos')">🏦 Banco Fotos <span id="cadeadoFotos">🔒</span></button>
-<button class="btnMenu" onclick="abrirBanco('sons')">🏦 Banco Sons <span id="cadeadoSons">🔒</span></button>
-<button class="btnMenu" onclick="abrirBanco('blocosPro')">🏦 Banco Blocos PRO <span id="cadeadoBlocos">🔒</span></button>
-<h3>🖼️ SPRITES E GALERIA</h3>
-<button class="btnMenu roxo" onclick="abrirAba('sprites')">👾 Pegar Sprites</button>
-<button class="btnMenu roxo" onclick="abrirGaleria()">🖼️ Galeria</button>
-<button class="btnMenu roxo" onclick="abrirAba('cortar')">✂️ Cortar Sprite</button>
-<button class="btnMenu" onclick="abrirAba('foto')">🖼️ Bloco Foto</button>
-<div id="abaConteudo"></div>
-<h3>💾 PROJETO</h3>
-<button class="btnMenu verde" onclick="salvarProjeto()">💾 Salvar Projeto</button>
-<button class="btnMenu azul" onclick="carregarProjeto()">📂 Carregar Projeto</button>
-<button class="btnMenu verde" onclick="exportarProjetoJSON()">📤 Exportar .JSON</button>
-<button class="btnMenu verde" onclick="exportarProjetoHTML()">📤 Exportar Jogo .HTML</button>
-<button class="btnMenu azul" onclick="document.getElementById('inputImportar').click()">📥 Importar Projeto</button>
-<input type="file" id="inputImportar" accept=".json" onchange="importarProjeto(this)">
-<h3>📱 VIRAR APP</h3>
-<button class="btnMenu laranja" onclick="abrirComoFazerAAB()">📱 Como fazer AAB e APK</button>
-<h3>⭐ ASSINATURA</h3>
-<button class="btnMenu laranja" onclick="abrirAssinatura()">⭐ Ver Planos</button>
-<div id="txtPlano" style="font-size:12px;opacity:.8;margin-top:6px">Plano: Grátis</div>
-<button class="btnMenu" onclick="abrirMenu()" style="margin-top:14px">❌ Fechar Menu</button>
-</div>
-<div id="controle">
-<div id="dpad">
-<button id="btnCima" onpointerdown="segurar('cima',true)" onpointerup="segurar('cima',false)" onpointerleave="segurar('cima',false)">▲</button>
-<button id="btnBaixo" onpointerdown="segurar('baixo',true)" onpointerup="segurar('baixo',false)" onpointerleave="segurar('baixo',false)">▼</button>
-<button id="btnEsq" onpointerdown="segurar('esquerda',true)" onpointerup="segurar('esquerda',false)" onpointerleave="segurar('esquerda',false)">◀</button>
-<button id="btnDir" onpointerdown="segurar('direita',true)" onpointerup="segurar('direita',false)" onpointerleave="segurar('direita',false)">▶</button>
-<button id="btnAtacar" onclick="atacar()">⚔️</button>
-</div>
-<button id="btnAcaoExtra" onclick="acaoMao()">✋</button>
-</div>
-<div id="toast"></div>
-<div id="modalPlano"><div id="cardPlano"><h2 style="color:#00e676">⭐ Planos</h2><div class="plano"><b>GRÁTIS</b><br><button class="btnMenu" onclick="fecharAssinatura()">Usar Grátis</button></div><div class="plano destaque"><b>PRO - R$ 19,90 / mês</b><br><span style="font-size:13px">Libera todos os bancos</span><br><button class="btnMenu verde" onclick="pagarPlano('pro')">💳 Pagar PRO</button><button class="btnMenu azul" onclick="ativarPlanoManual()">✅ Já paguei, liberar</button></div><div class="plano"><b>VITALÍCIO - R$ 79,90</b><br><button class="btnMenu laranja" onclick="pagarPlano('vitalicio')">💳 Pagar Vitalício</button></div><button class="btnMenu" onclick="fecharAssinatura()">❌ Fechar</button></div></div>
-<div id="modalAAB"><div id="cardAAB"><h2>📱 Como fazer AAB e APK</h2><p style="font-size:13px;line-height:1.6;margin:10px 0">1. Clica em Exportar Jogo .HTML<br>2. Vai no median.co ou webintoapp.com<br>3. Sobe o arquivo .HTML<br>4. Ele gera APK e AAB<br>5. Baixa o AAB e sobe na Play Store<br><br>Jeito no PC: Android Studio, projeto WebView, cola o .HTML em assets, Build - Generate App Bundle.</p><button class="btnMenu verde" onclick="exportarProjetoHTML()">📤 Exportar .HTML agora</button><button class="btnMenu" onclick="document.getElementById('modalAAB').classList.remove('aberto')">❌ Fechar</button></div></div>
-<input type="file" id="inputGaleria" accept="image/*" onchange="fotoDaGaleria(this)">
-<script>
-let world=document.getElementById('world'); let viewport=document.getElementById('viewport'); let meuBoneco=document.getElementById('meuBoneco');
-let modoJogar=false; let ferramenta='block'; let planoAtual=localStorage.getItem('studioProPlano')||'gratis';
-let teclas={}; let zoomAtual=1;
-meuBoneco.style.left='2000px'; meuBoneco.style.top='2000px';
-function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
-function abrirMenu(){document.getElementById('menu').classList.toggle('aberto')}
-function setFerramenta(f){ferramenta=f;document.getElementById('txtFerramenta').textContent=f;showToast('Ferramenta: '+f);document.getElementById('menu').classList.remove('aberto')}
-function mudarZoom(d){zoomAtual=Math.max(0.3,Math.min(2,zoomAtual+d));aplicarZoom()}
-function resetarZoom(){zoomAtual=1;aplicarZoom()}
-function aplicarZoom(){world.style.transform='scale('+zoomAtual+')';document.getElementById('txtZoom').textContent=Math.round(zoomAtual*100)+'%'}
-let arrastandoTela=false, sx=0, sy=0, sl=0, st=0, clicouTela=false;
-viewport.addEventListener('pointerdown',e=>{if(modoJogar)return;if(e.target.closest('.block'))return;arrastandoTela=true;clicouTela=true;sx=e.clientX;sy=e.clientY;sl=viewport.scrollLeft;st=viewport.scrollTop;viewport.classList.add('arrastando')});
-window.addEventListener('pointermove',e=>{if(!arrastandoTela)return;if(Math.abs(e.clientX-sx)>5||Math.abs(e.clientY-sy)>5)clicouTela=false;viewport.scrollLeft=sl-(e.clientX-sx);viewport.scrollTop=st-(e.clientY-sy)});
-window.addEventListener('pointerup',()=>{arrastandoTela=false;viewport.classList.remove('arrastando')});
-function centralizarCameraNoBoneco(){let x=parseInt(meuBoneco.style.left);let y=parseInt(meuBoneco.style.top);viewport.scrollLeft=x-viewport.clientWidth/2+25;viewport.scrollTop=y-viewport.clientHeight/2+30}
-function entrarJogar(){modoJogar=true;document.body.classList.add('modo-jogar');document.getElementById('menu').classList.remove('aberto');centralizarCameraNoBoneco();showToast('Modo JOGAR')}
-function sairJogar(){modoJogar=false;document.body.classList.remove('modo-jogar');showToast('Modo EDITAR')}
-function criarBloco(x,y,tipo,conteudo){
-let d=document.createElement('div');d.className='block';d.dataset.tipo=tipo;d.style.left=x+'px';d.style.top=y+'px';d.style.width='60px';d.style.height='60px';
-let emoji='🧱';let cor='#9e9e9e';
-if(tipo==='block'){cor='#9e9e9e';emoji='🧱'}
-if(tipo==='collision'){cor='#8d6e63';emoji='🧱';d.style.border='3px solid #ff1744'}
-if(tipo==='gravidade'){cor='#00b0ff';emoji='⬇️'}
-if(tipo==='musica'){cor='#7c4dff';emoji='🎵'}
-if(tipo==='chuva'){cor='#00b0ff';emoji='🌧️'}
-if(tipo==='neve'){cor='#fff';emoji='❄️'}
-if(tipo==='vida'){cor='#ff1744';emoji='❤️'}
-if(tipo==='comida'){cor='#ff9800';emoji='🍎'}
-if(tipo==='armadilha'){cor='#333';emoji='⚠️'}
-if(tipo==='npc'){cor='#ffeb3b';emoji='🤖'}
-if(tipo==='blocoPro'){cor='#ffd600';emoji='⭐'}
-d.style.background=cor;
-if(tipo==='foto'||tipo==='sprite'){d.innerHTML='<img src="'+conteudo+'">';}else{d.textContent=emoji;}
-let lix=document.createElement('button');lix.className='btnLixeira';lix.textContent='🗑️';lix.onclick=(ev)=>{ev.stopPropagation();d.remove();showToast('Bloco apagado 🗑️')};
-let mv=document.createElement('div');mv.className='btnMover';mv.textContent='↕️';
-let alca=document.createElement('div');alca.className='alcaEsticar';
-d.appendChild(lix);d.appendChild(mv);d.appendChild(alca);
-let movendo=false,mx=0,my=0,ox=0,oy=0;
-mv.addEventListener('pointerdown',e=>{e.stopPropagation();movendo=true;mx=e.clientX;my=e.clientY;ox=parseInt(d.style.left);oy=parseInt(d.style.top);mv.setPointerCapture(e.pointerId)});
-mv.addEventListener('pointermove',e=>{if(!movendo)return;d.style.left=(ox+(e.clientX-mx)/zoomAtual)+'px';d.style.top=(oy+(e.clientY-my)/zoomAtual)+'px'});
-mv.addEventListener('pointerup',()=>movendo=false);
-let esticando=false,ex=0,ey=0,ow=0,oh=0;
-alca.addEventListener('pointerdown',e=>{e.stopPropagation();esticando=true;ex=e.clientX;ey=e.clientY;ow=parseInt(d.style.width);oh=parseInt(d.style.height);alca.setPointerCapture(e.pointerId)});
-alca.addEventListener('pointermove',e=>{if(!esticando)return;d.style.width=Math.max(30,ow+(e.clientX-ex)/zoomAtual)+'px';d.style.height=Math.max(30,oh+(e.clientY-ey)/zoomAtual)+'px'});
-alca.addEventListener('pointerup',()=>esticando=false);
-world.appendChild(d);return d;
-}
-viewport.addEventListener('click',e=>{if(modoJogar)return;if(!clicouTela)return;if(e.target.closest('.block'))return;let r=world.getBoundingClientRect();let x=(e.clientX-r.left)/zoomAtual;let y=(e.clientY-r.top)/zoomAtual;if(ferramenta==='foto'||ferramenta==='sprite')return;criarBloco(x,y,ferramenta)});
-function colocarNoCentro(tipo,src){let cx=(viewport.scrollLeft+viewport.clientWidth/2)/zoomAtual-30;let cy=(viewport.scrollTop+viewport.clientHeight/2)/zoomAtual-30;criarBloco(cx,cy,tipo,src);showToast('Colocado no meio da grade ✅')}
-function abrirAba(qual){let box=document.getElementById('abaConteudo');box.style.display='block';if(qual==='sprites'){box.innerHTML='<b>👾 Sprites</b><br><br><div style="display:flex;gap:8px"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"></div>';}if(qual==='foto'){abrirGaleria()}if(qual==='cortar'){box.innerHTML='<b>✂️ Cortar</b><br><input type="file" accept="image/*" onchange="cortarFoto(this)">';}}
-function escolherSprite(src){colocarNoCentro('sprite',src);document.getElementById('menu').classList.remove('aberto')}
-function abrirGaleria(){document.getElementById('inputGaleria').click()}
-function fotoDaGaleria(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{colocarNoCentro('foto',e.target.result);document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
-function cortarFoto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{colocarNoCentro('sprite',e.target.result);document.getElementById('menu').classList.remove('aberto')};reader.readAsDataURL(f);}
-function segurar(dir,ligado){teclas[dir]=ligado}
-function atacar(){meuBoneco.style.transform='scale(1.2)';setTimeout(()=>meuBoneco.style.transform='scale(1)',150);showToast('⚔️ Atacou!');let npc=document.querySelector('.block[data-tipo="npc"]');if(npc){let dx=npc.offsetLeft-meuBoneco.offsetLeft;let dy=npc.offsetTop-meuBoneco.offsetTop;let d=Math.sqrt(dx*dx+dy*dy);if(d<120){npc.style.left=(npc.offsetLeft+dx/d*40)+'px';npc.style.top=(npc.offsetTop+dy/d*40)+'px';}}}
-function acaoMao(){showToast('✋ Mão!')}
-setInterval(()=>{if(!modoJogar)return;let vel=4;let mx=0,my=0;if(teclas['cima'])my-=vel;if(teclas['baixo'])my+=vel;if(teclas['esquerda'])mx-=vel;if(teclas['direita'])mx+=vel;if(mx!==0||my!==0){let nx=parseInt(meuBoneco.style.left)+mx;let ny=parseInt(meuBoneco.style.top)+my;meuBoneco.style.left=nx+'px';meuBoneco.style.top=ny+'px';centralizarCameraNoBoneco();}},30);
-function pegarDadosProjeto(){let lista=[];document.querySelectorAll('.block').forEach(b=>{let img=b.querySelector('img');lista.push({tipo:b.dataset.tipo,left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,foto:img?img.src:''})});return {nome:'STUDIO PRO',versao:1,plano:planoAtual,blocos:lista,boneco:{left:meuBoneco.style.left,top:meuBoneco.style.top}};}
-function salvarProjeto(){localStorage.setItem('studioProSave',JSON.stringify(pegarDadosProjeto()));showToast('Salvo!');}
-function carregarProjeto(){let s=localStorage.getItem('studioProSave');if(!s){showToast('Nenhum save');return}let d=JSON.parse(s);document.querySelectorAll('.block').forEach(b=>b.remove());d.blocos.forEach(o=>{let b=criarBloco(parseInt(o.left),parseInt(o.top),o.tipo,o.foto);b.style.width=o.width;b.style.height=o.height});if(d.boneco){meuBoneco.style.left=d.boneco.left;meuBoneco.style.top=d.boneco.top}showToast('Carregado!');}
-function exportarProjetoJSON(){let blob=new Blob([JSON.stringify(pegarDadosProjeto(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-jogo-studio-pro.json';a.click();showToast('JSON baixado!');}
-function importarProjeto(input){let f=input.files[0];if(!f)return;let reader=new FileReader();reader.onload=e=>{try{let dados=JSON.parse(e.target.result);localStorage.setItem('studioProSave',JSON.stringify(dados));carregarProjeto();showToast('Importado!')}catch(err){showToast('Arquivo inválido')}};reader.readAsText(f);}
-function exportarProjetoHTML(){let dados=pegarDadosProjeto();let html='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Jogo</title><style>body{margin:0;background:#1a1a1a;overflow:hidden}#world{position:relative;width:4000px;height:4000px}.block{position:absolute;width:60px;height:60px;border:1px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px}#boneco{position:absolute;width:50px;height:60px;background:#ff1744;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px}</style></head><body><div id="world">';dados.blocos.forEach(b=>{let emoji='🧱';if(b.tipo==='collision')emoji='🧱';if(b.tipo==='chuva')emoji='🌧️';if(b.tipo==='neve')emoji='❄️';if(b.tipo==='vida')emoji='❤️';if(b.tipo==='comida')emoji='🍎';if(b.tipo==='armadilha')emoji='⚠️';if(b.tipo==='npc')emoji='🤖';if(b.tipo==='musica')emoji='🎵';if(b.tipo==='gravidade')emoji='⬇️';if(b.tipo==='foto'||b.tipo==='sprite')html+='<div class="block" style="left:'+b.left+';top:'+b.top+';width:'+b.width+';height:'+b.height+'"><img src="'+b.foto+'" style="width:100%;height:100%;object-fit:cover"></div>';else html+='<div class="block" style="left:'+b.left+';top:'+b.top+';width:'+b.width+';height:'+b.height+'">'+emoji+'</div>';});html+='<div id="boneco" style="left:'+dados.boneco.left+';top:'+dados.boneco.top+'">🧍</div></div><script>let b=document.getElementById("boneco");document.addEventListener("keydown",e=>{let x=parseInt(b.style.left),y=parseInt(b.style.top);if(e.key==="ArrowUp")y-=10;if(e.key==="ArrowDown")y+=10;if(e.key==="ArrowLeft")x-=10;if(e.key==="ArrowRight")x+=10;b.style.left=x+"px";b.style.top=y+"px";});<\/script></body></html>';let blob=new Blob([html],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-jogo.html';a.click();showToast('HTML baixado! Leva pro AAB/APK');}
-function abrirComoFazerAAB(){document.getElementById('modalAAB').classList.add('aberto');document.getElementById('menu').classList.remove('aberto')}
-function temPlanoPago(){return planoAtual==='pro'||planoAtual==='vitalicio'}
-function atualizarPlanoNaTela(){document.getElementById('txtPlano').textContent='Plano: '+(temPlanoPago()?'PRO ✅':'Grátis');let c=temPlanoPago()?'✅':'🔒';document.getElementById('cadeadoSprites').textContent=c;document.getElementById('cadeadoFotos').textContent=c;document.getElementById('cadeadoSons').textContent=c;document.getElementById('cadeadoBlocos').textContent=c;}
-function abrirAssinatura(){document.getElementById('modalPlano').classList.add('aberto');document.getElementById('menu').classList.remove('aberto')}
-function fecharAssinatura(){document.getElementById('modalPlano').classList.remove('aberto')}
-function pagarPlano(tipo){if(tipo==='pro'){window.open('https://SEU-LINK-MERCADO-PAGO-AQUI','_blank')}else{window.open('https://SEU-LINK-VITALICIO-AQUI','_blank')}showToast('Depois de pagar, clica em Já paguei');}
-function ativarPlanoManual(){let c=prompt('Cola o código que recebeu:');if(!c)return;planoAtual='pro';localStorage.setItem('studioProPlano','pro');atualizarPlanoNaTela();fecharAssinatura();showToast('PRO liberado!');}
-function abrirBanco(qual){if(!temPlanoPago()){showToast('Bloqueado 🔒');abrirAssinatura();return}let box=document.getElementById('abaConteudo');box.style.display='block';if(qual==='sprites'){box.innerHTML='<b>🏦 Banco Sprites PRO ✅</b><br><br><div style="display:flex;gap:8px"><img src="https://i.imgur.com/8Qm8Z7L.png" onclick="escolherSprite(this.src)"></div>';}if(qual==='fotos'){box.innerHTML='<b>🏦 Banco Fotos PRO</b><br><br><button class="btnMenu verde" onclick="abrirGaleria()">📸 Usar foto da galeria</button>';}if(qual==='sons'){box.innerHTML='<b>🏦 Banco Sons PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'musica\')">🎵 Música 1</button>';}if(qual==='blocosPro'){box.innerHTML='<b>🏦 Banco Blocos PRO</b><br><br><button class="btnMenu" onclick="setFerramenta(\'blocoPro\');document.getElementById(\'menu\').classList.remove(\'aberto\')">⭐ Bloco Dourado PRO</button>';}}
-atualizarPlanoNaTela();
-viewport.scrollLeft=1800; viewport.scrollTop=1800;
-</script>
-</body>
-</html>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <h1>INGLÊS FÁCIL</h1>
+        <div class="subtitle">TRADUTOR, VOZ &amp; TREINO</div>
+      </div>
+      <div class="streak-badge" id="streakBadge">🔥 1 dia</div>
+    </div>
+
+    <div id="blockedBox" class="blocked-box">
+      <div class="blocked-title">Acesso Exclusivo para Assinantes</div>
+      <div id="blockedMsg" class="blocked-desc">
+        Assine o plano mensal na Google Play Store para liberar traduções ilimitadas, pronúncia nativa, favoritos e modo treino.
+      </div>
+      <button id="btnAssinar" class="btn-primary" onclick="assinarMensal()">ASSINAR AGORA</button>
+      <button class="btn-restore" onclick="restaurarAssinatura()">Já sou assinante (Verificar)</button>
+      <div class="legal-footer">
+        <div>
+          <button class="legal-link" onclick="abrirLegal('privacidade')">Política de Privacidade</button> •
+          <button class="legal-link" onclick="abrirLegal('termos')">Termos de Uso</button>
+        </div>
