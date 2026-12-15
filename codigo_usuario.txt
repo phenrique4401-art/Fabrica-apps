@@ -397,12 +397,12 @@
       if (aba === "favoritos") renderizarFavoritos();
       if (aba === "historico") renderizarHistorico();
     }
-
     function obterLista(chave) {
       try {
-        return JSON.parse(localStorage.getItem(chave) || "[]");
+        const salvo = localStorage.getItem(chave);
+        return salvo ? JSON.parse(salvo) : new Array();
       } catch (e) {
-        return [];
+        return new Array();
       }
     }
 
@@ -456,10 +456,8 @@
     function criarCardItem(pt, en, indiceHistorico) {
       const favs = obterLista("ingles_favoritos");
       const ehFav = favs.some(function(item) { return item.pt.toLowerCase() === pt.toLowerCase(); });
-
       const card = document.createElement("div");
       card.className = "phrase-card";
-
       const info = document.createElement("div");
       info.className = "phrase-info";
       info.innerHTML = '<div class="phrase-pt">' + pt + '</div><div class="phrase-en">' + en + '</div>';
@@ -470,39 +468,25 @@
         falarIngles();
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
-
       const actions = document.createElement("div");
       actions.className = "card-actions";
-
       const btnSpeak = document.createElement("button");
       btnSpeak.className = "icon-btn";
       btnSpeak.textContent = "🔊";
-      btnSpeak.onclick = function() {
-        textoAtualPortugues = pt;
-        textoAtualIngles = en;
-        falarIngles();
-      };
-
+      btnSpeak.onclick = function() { textoAtualPortugues = pt; textoAtualIngles = en; falarIngles(); };
       const btnStar = document.createElement("button");
       btnStar.className = "icon-btn";
       btnStar.textContent = ehFav ? "⭐" : "☆";
-      btnStar.onclick = function() {
-        alternarFavorito(pt, en);
-      };
-
+      btnStar.onclick = function() { alternarFavorito(pt, en); };
       actions.appendChild(btnSpeak);
       actions.appendChild(btnStar);
-
       if (typeof indiceHistorico === "number") {
         const btnTrash = document.createElement("button");
         btnTrash.className = "icon-btn";
         btnTrash.textContent = "🗑️";
-        btnTrash.onclick = function() {
-          mandarPraLixeira(indiceHistorico);
-        };
+        btnTrash.onclick = function() { mandarPraLixeira(indiceHistorico); };
         actions.appendChild(btnTrash);
       }
-
       card.appendChild(info);
       card.appendChild(actions);
       return card;
@@ -518,10 +502,8 @@
     function renderizarCategorias() {
       const lista = document.getElementById("phrasesList");
       lista.innerHTML = "";
-      const itens = bancoCategorias[categoriaAtual] || [];
-      itens.forEach(function(item) {
-        lista.appendChild(criarCardItem(item.pt, item.en));
-      });
+      const itens = bancoCategorias[categoriaAtual] || new Array();
+      itens.forEach(function(item) { lista.appendChild(criarCardItem(item.pt, item.en)); });
     }
 
     function renderizarFavoritos() {
@@ -532,9 +514,7 @@
         lista.innerHTML = '<div class="empty-msg">Você ainda não salvou nenhuma palavra.<br>Toque na estrela ⭐ ao lado de qualquer frase para guardar aqui e treinar no Quiz!</div>';
         return;
       }
-      favs.forEach(function(item) {
-        lista.appendChild(criarCardItem(item.pt, item.en));
-      });
+      favs.forEach(function(item) { lista.appendChild(criarCardItem(item.pt, item.en)); });
     }
 
     function renderizarHistorico() {
@@ -545,9 +525,7 @@
         lista.innerHTML = '<div class="empty-msg">Suas últimas 20 palavras pesquisadas na lupa aparecerão aqui.</div>';
         return;
       }
-      hist.forEach(function(item, i) {
-        lista.appendChild(criarCardItem(item.pt, item.en, i));
-      });
+      hist.forEach(function(item, i) { lista.appendChild(criarCardItem(item.pt, item.en, i)); });
     }
 
     function mostrarResultado(pt, en) {
@@ -565,9 +543,7 @@
         const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
         if (capHttp) {
           const resp = await capHttp.get({ url: url });
-          if (resp && resp.data) {
-            return typeof resp.data === "string" ? JSON.parse(resp.data) : resp.data;
-          }
+          if (resp && resp.data) return typeof resp.data === "string" ? JSON.parse(resp.data) : resp.data;
         }
       } catch (e) {}
       const res = await fetch(url);
@@ -578,32 +554,21 @@
       const input = document.getElementById("wordInput");
       const p = input.value.trim();
       const btn = document.getElementById("btnTraduzir");
-
       if (!p) {
         document.getElementById("searchedWord").textContent = "";
         document.getElementById("translationText").textContent = "Digite uma palavra ou frase acima primeiro!";
         document.getElementById("resultBox").style.display = "block";
         return;
       }
-
       const busca = p.toLowerCase();
       let achouOffline = null;
       Object.keys(bancoCategorias).forEach(function(cat) {
-        bancoCategorias[cat].forEach(function(item) {
-          if (item.pt.toLowerCase() === busca) achouOffline = item.en;
-        });
+        bancoCategorias[cat].forEach(function(item) { if (item.pt.toLowerCase() === busca) achouOffline = item.en; });
       });
-
-      if (achouOffline) {
-        mostrarResultado(p, achouOffline);
-        falarIngles();
-        return;
-      }
-
+      if (achouOffline) { mostrarResultado(p, achouOffline); falarIngles(); return; }
       btn.disabled = true;
       btn.textContent = "TRADUZINDO E FALANDO...";
       let traducaoFinal = "";
-
       try {
         const urlGoogle = ["https://", "https://googleapis.com", "/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&q="].join("") + encodeURIComponent(p);
         const dataG = await fazerRequisicaoJson(urlGoogle);
@@ -611,9 +576,25 @@
           traducaoFinal = dataG[0].map(function(parte) { return parte[0]; }).join("");
         }
       } catch (e) {}
-
       if (!traducaoFinal) {
-     function verbosDesbloqueados() {
+        try {
+          const urlMy = ["https://", "api.mymemory.translated.net", "/get?q="].join("") + encodeURIComponent(p) + "&langpair=pt|en";
+          const dataM = await fazerRequisicaoJson(urlMy);
+          if (dataM && dataM.responseData && dataM.responseData.translatedText) traducaoFinal = dataM.responseData.translatedText;
+        } catch (e) {}
+      }
+      btn.disabled = false;
+      btn.textContent = "TRADUZIR E OUVIR AGORA";
+      if (traducaoFinal) {
+        mostrarResultado(p, traducaoFinal);
+        falarIngles();
+      } else {
+        document.getElementById("searchedWord").textContent = '"' + p + '"';
+        document.getElementById("translationText").textContent = "Não foi possível traduzir agora. Verifique sua conexão.";
+        document.getElementById("resultBox").style.display = "block";
+      }
+    }
+    function verbosDesbloqueados() {
       let qtd = Math.floor(pontosQuiz / 300);
       return verbos.slice(0, qtd);
     }
@@ -623,18 +604,15 @@
       if (!container) return;
       container.innerHTML = "";
       const liberados = verbosDesbloqueados();
-
       verbos.forEach(function(v, idx) {
         const desbloqueado = idx < liberados.length;
         const pontosNecessarios = (idx + 1) * 300;
         const card = document.createElement("div");
         card.className = "verbo-card" + (desbloqueado ? "" : " locked");
         if (desbloqueado) {
-          card.innerHTML = '<div class="verbo-header">✅ ' + v.nome + ' (Desbloqueado!)</div>' +
-            '<div class="verbo-texto">' + v.texto + '</div>';
+          card.innerHTML = '<div class="verbo-header">✅ ' + v.nome + ' (Desbloqueado!)</div><div class="verbo-texto">' + v.texto + '</div>';
         } else {
-          card.innerHTML = '<div class="verbo-header">🔒 ' + v.nome + ' — Bloqueado</div>' +
-            '<div class="verbo-texto">Alcance <strong>' + pontosNecessarios + ' pontos</strong> no Quiz para liberar este verbo e aprender como usar!</div>';
+          card.innerHTML = '<div class="verbo-header">🔒 ' + v.nome + ' — Bloqueado</div><div class="verbo-texto">Alcance <strong>' + pontosNecessarios + ' pontos</strong> no Quiz para liberar este verbo e aprender como usar!</div>';
         }
         container.appendChild(card);
       });
@@ -644,12 +622,8 @@
       document.getElementById("quizFeedback").textContent = "";
       document.getElementById("quizPontos").textContent = "🏆 Pontos: " + pontosQuiz;
       renderizarVerbos();
-
-      let pool = [];
-      Object.keys(bancoCategorias).forEach(function(cat) {
-        pool = pool.concat(bancoCategorias[cat]);
-      });
-
+      let pool = new Array();
+      Object.keys(bancoCategorias).forEach(function(cat) { pool = pool.concat(bancoCategorias[cat]); });
       const favs = obterLista("ingles_favoritos");
       if (favs.length >= 2) {
         document.getElementById("quizFonte").textContent = "Modo: Favoritos + Geral";
@@ -657,21 +631,16 @@
       } else {
         document.getElementById("quizFonte").textContent = "Modo: Geral";
       }
-
       const basePergunta = favs.length > 0 && Math.random() < 0.6 ? favs : pool;
       const sorteada = basePergunta[Math.floor(Math.random() * basePergunta.length)];
       respostaCertaAtual = sorteada.en;
       document.getElementById("quizPergunta").textContent = 'Como se diz "' + sorteada.pt + '" em inglês?';
-
       let opcoes = [sorteada.en];
       while (opcoes.length < 4) {
         const candidata = pool[Math.floor(Math.random() * pool.length)].en;
-        if (!opcoes.includes(candidata)) {
-          opcoes.push(candidata);
-        }
+        if (!opcoes.includes(candidata)) opcoes.push(candidata);
       }
       opcoes.sort(function() { return Math.random() - 0.5; });
-
       const containerOpcoes = document.getElementById("quizOpcoes");
       containerOpcoes.innerHTML = "";
       opcoes.forEach(function(opt) {
@@ -698,9 +667,7 @@
             falarTexto(opt, "en-US");
           } else {
             btn.classList.add("wrong");
-            todosBotoes.forEach(function(b) {
-              if (b.textContent === respostaCertaAtual) b.classList.add("correct");
-            });
+            todosBotoes.forEach(function(b) { if (b.textContent === respostaCertaAtual) b.classList.add("correct"); });
             document.getElementById("quizFeedback").style.color = "#B91C1C";
             document.getElementById("quizFeedback").textContent = "❌ Resposta certa: " + respostaCertaAtual;
             falarTexto(respostaCertaAtual, "en-US");
@@ -719,7 +686,6 @@
           return;
         }
       } catch (e) {}
-
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
@@ -730,7 +696,6 @@
           return;
         }
       } catch (e) {}
-
       const voz = idioma.startsWith("en") ? "Brian" : "Ricardo";
       const ttsUrl = ["https://", "https://streamelements.com", "/kappa/v2/speech?voice="].join("") + voz + "&text=" + encodeURIComponent(texto);
       const audio = new Audio(ttsUrl);
@@ -879,5 +844,3 @@
   </script>
 </body>
 </html>
-
-
